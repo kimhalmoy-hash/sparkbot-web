@@ -3,8 +3,8 @@ export const WORLDS = [
   {
     id: 'sunny', name: 'Soløy-bukta', en: 'Sunny Cove', music: 'sunny', gadget: null,
     card: ['#4fd1ff', '#ffe08a'],
-    env: { skyTop: '#2f9cff', skyHor: '#c4f4ff', skyBot: '#eafcff', fog: '#c8f0ff', fogNear: 70, fogFar: 260, sun: '#fff0d2', sunI: 3.4, sunDir: [-0.45, 1, 0.4], hemiSky: '#d2efff', hemiGround: '#f4d9a2', hemiI: 1.5,
-      sea: { y: -2, deep: '#0a86b8', shallow: '#43e6d6', spark: '#ffffff', speed: 1 }, clouds: 14, particles: 'sparkle' },
+    env: { skyTop: '#0a6cff', skyHor: '#7fdcff', skyBot: '#b8f0ff', fog: '#9fe0ff', fogNear: 80, fogFar: 280, sun: '#fff2d6', sunI: 3.5, sunDir: [-0.45, 1, 0.4], hemiSky: '#b6e2ff', hemiGround: '#e8b660', hemiI: 1.45,
+      sea: { y: -2, deep: '#0046b4', shallow: '#00b8d4', spark: '#ffffff', speed: 1 }, clouds: 14, particles: 'sparkle' },
     start: [0, 0, 3],
     build(W) {
       W.island(0, 0, 0, 7, 'grass', { depth: 5 });
@@ -50,8 +50,8 @@ export const WORLDS = [
   {
     id: 'sky', name: 'Sky-verkstedet', en: 'Sky Workshop', music: 'sky', gadget: 'turbo',
     card: ['#ffb7d9', '#ffd56b'],
-    env: { skyTop: '#5d8cff', skyHor: '#ffd3e6', skyBot: '#fff6ee', fog: '#ffe3ee', fogNear: 60, fogFar: 240, sun: '#ffe2bf', sunI: 3.3, sunDir: [0.5, 0.9, 0.35], hemiSky: '#e5e4ff', hemiGround: '#ffcfb0', hemiI: 1.6,
-      sea: { y: -7, deep: '#f3d9f5', shallow: '#ffffff', spark: '#fff7c2', speed: 0.35, cloud: true }, clouds: 24, particles: 'sparkle' },
+    env: { skyTop: '#2f5bff', skyHor: '#ff8fbf', skyBot: '#ffc9a0', fog: '#ffb8d4', fogNear: 70, fogFar: 250, sun: '#ffd9a8', sunI: 3.4, sunDir: [0.5, 0.9, 0.35], hemiSky: '#c9c4ff', hemiGround: '#ffaa70', hemiI: 1.5,
+      sea: { y: -7, deep: '#f59ad8', shallow: '#fff0f8', spark: '#ffe27a', speed: 0.35, cloud: true }, clouds: 24, particles: 'sparkle' },
     start: [0, 0, 3],
     build(W) {
       W.island(0, 0, 0, 6, 'brass', { depth: 4 }); W.gearDeco(-7.5, 3, -2, 3, 'z', 0.4); W.gearDeco(7, 2, 1, 2.2, 'z', -0.6); W.pipe(-4, 0, 3, 3); W.lamp(4.3, 0, 3);
@@ -87,8 +87,8 @@ export const WORLDS = [
   {
     id: 'jungle', name: 'Krystall-jungelen', en: 'Crystal Jungle', music: 'jungle', gadget: 'magnet',
     card: ['#3ff7e0', '#ff5ee8'],
-    env: { skyTop: '#071d3a', skyHor: '#1f9a96', skyBot: '#0c3a4a', fog: '#195a66', fogNear: 40, fogFar: 170, sun: '#c8fff2', sunI: 2.2, sunDir: [0.3, 1, 0.5], hemiSky: '#5fe8d8', hemiGround: '#6a2a7a', hemiI: 1.5,
-      sea: { y: -2, deep: '#05343f', shallow: '#18d6c0', spark: '#ff8cf2', speed: 0.8, glow: 0.6 }, clouds: 0, particles: 'fireflies' },
+    env: { skyTop: '#05093a', skyHor: '#00b59a', skyBot: '#081e5a', fog: '#0a3560', fogNear: 45, fogFar: 175, sun: '#c8fff2', sunI: 2.3, sunDir: [0.3, 1, 0.5], hemiSky: '#3fffe0', hemiGround: '#9a1ac0', hemiI: 1.5,
+      sea: { y: -2, deep: '#03205e', shallow: '#00a080', spark: '#ff4fe8', speed: 0.8, glow: 0.55 }, clouds: 0, particles: 'fireflies' },
     start: [0, 0, 3],
     build(W) {
       W.island(0, 0, 0, 6, 'jungle', { depth: 4 }); W.crystal(-4.5, 0, -1, 1.2, '#3ff7e0'); W.crystal(4.2, 0, 2, 0.9, '#ff5ee8'); W.fern(-3, 0, 3.5, 1); W.fern(4.5, 0, -2.5, 1.1); W.glowShroom(3, 0, 4, 0.8); W.ruinArch(0, 0, -4.6, 1);
@@ -120,8 +120,8 @@ export const WORLDS = [
   {
     id: 'neon', name: 'Neon-borgen', en: 'Neon Fortress', music: 'neon', gadget: 'turbo',
     card: ['#8a5cff', '#ff4fd8'],
-    env: { skyTop: '#140838', skyHor: '#ff6fae', skyBot: '#2a0c48', fog: '#4a1a6a', fogNear: 55, fogFar: 230, sun: '#ffc6ea', sunI: 2.4, sunDir: [-0.4, 0.8, -0.6], hemiSky: '#a08cff', hemiGround: '#3a1050', hemiI: 1.5,
-      sea: { y: -7, deep: '#2a0a5e', shallow: '#ff3fd0', spark: '#7ff0ff', speed: 0.7, glow: 0.9 }, clouds: 0, particles: 'embers' },
+    env: { skyTop: '#07022e', skyHor: '#ff1f9a', skyBot: '#14055a', fog: '#2a0c6a', fogNear: 60, fogFar: 230, sun: '#ffc6ea', sunI: 2.5, sunDir: [-0.4, 0.8, -0.6], hemiSky: '#8f7cff', hemiGround: '#2a0a6a', hemiI: 1.55,
+      sea: { y: -7, deep: '#0e0450', shallow: '#9a0c8c', spark: '#40f0ff', speed: 0.7, glow: 0.7 }, clouds: 0, particles: 'embers' },
     start: [0, 0, 3],
     build(W) {
       W.island(0, 0, 0, 6, 'neon', { depth: 5 }); W.neonPillar(-5, 0, -2, '#40e8ff'); W.neonPillar(5, 0, -2, '#ff4fd8'); W.neonPillar(-4, 0, 4, '#ff4fd8'); W.neonPillar(4.4, 0, 3.6, '#40e8ff');
@@ -157,8 +157,8 @@ export const TOASTS = {
   move: { touch: 'Dra spaken for å gå – følg myntene!', key: 'Gå med WASD / piltaster – følg myntene!' },
   jump: { touch: 'Trykk HOPP for å hoppe!', key: 'Hopp med MELLOMROM!' },
   hover: { touch: 'Hopp – og HOLD HOPP i lufta for å sveve med jet-laseren!', key: 'Hopp – og HOLD MELLOMROM i lufta for å sveve!' },
-  punch: { touch: 'Trykk SLAG for å knuse kassa!', key: 'Slå kassa med F (eller klikk)!' },
-  enemy: { touch: 'Hopp på boten – eller SLAG den!', key: 'Hopp på boten – eller slå den med F!' },
+  punch: { touch: 'Trykk SLAG – Sparkbot snurrer rundt og knuser kassa!', key: 'Trykk F (eller klikk) – Sparkbot snurrer rundt og knuser kassa!' },
+  enemy: { touch: 'Hopp på boten – eller snurr-slå den med SLAG!', key: 'Hopp på boten – eller snurr-slå den med F!' },
   spring: { touch: 'Sprett høyt på soppen!', key: 'Sprett høyt på soppen!' },
   spinner: { touch: 'Hold balansen på tannhjulet!', key: 'Hold balansen på tannhjulet!' },
   turbo: { touch: 'Turbo-Rakett! Trykk ⚡ for å knuse den sprukne veggen!', key: 'Turbo-Rakett! Trykk E for å knuse den sprukne veggen!' },
@@ -166,6 +166,6 @@ export const TOASTS = {
   crumble: { touch: 'Krystallene smuldrer – løp fort over!', key: 'Krystallene smuldrer – løp fort over!' },
   laser: { touch: 'Hopp over laserstrålen!', key: 'Hopp over laserstrålen!' },
   magnet: { touch: 'Magnet-Puls! Trykk 🧲 for å bygge broen!', key: 'Magnet-Puls! Trykk E for å bygge broen!' },
-  boost: { touch: 'Fartsplate! Hold SLAG inne for spinn-angrep.', key: 'Fartsplate! Hold F inne for spinn-angrep.' },
+  boost: { touch: 'Fartsplate! Hold SLAG inne for SUPERSPINN!', key: 'Fartsplate! Hold F inne for SUPERSPINN!' },
   boss: { touch: 'Mecha-billen venter oppe! Treff den glødende kjernen 3 ganger.', key: 'Mecha-billen venter oppe! Treff den glødende kjernen 3 ganger.' },
 };

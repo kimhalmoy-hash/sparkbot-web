@@ -6,18 +6,18 @@ let scene, camera, hero, skyM, bots = [], ship, t = 0, mode = 'title', camPos = 
 const gloss = (c, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: c, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 }, o));
 const COLS = ['#ff7eb6', '#ffd23f', '#7ce36b', '#a18bff', '#3fd0ff', '#ff9a2e', '#ff5f7a', '#2ed3a0'];
 export function initHub(renderer, h) {
-  hero = h; scene = new THREE.Scene(); scene.fog = new THREE.Fog('#ffd9c4', 40, 140);
-  skyM = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color('#3567ff') }, hor: { value: new THREE.Color('#ffc9b0') }, bot: { value: new THREE.Color('#ffe9da') } },
+  hero = h; scene = new THREE.Scene(); scene.fog = new THREE.Fog('#ffc0a0', 45, 150);
+  skyM = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color('#1f56ff') }, hor: { value: new THREE.Color('#ffa07a') }, bot: { value: new THREE.Color('#ffd0b0') } },
     vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position = projectionMatrix*viewMatrix*w; gl_Position.z = gl_Position.w*0.9999; }',
     fragmentShader: 'uniform vec3 top,hor,bot; varying vec3 vW; void main(){ vec3 d = normalize(vW - cameraPosition); float h=d.y; vec3 c = h>0.0? mix(hor, top, pow(clamp(h,0.0,1.0),0.5)) : mix(hor, bot, pow(clamp(-h,0.0,1.0),0.5)); vec3 sd = normalize(vec3(-0.6,0.25,-1.0)); float s = max(dot(d,sd),0.0); c += vec3(1.0,0.85,0.6)*(pow(s,300.0)*2.0+pow(s,10.0)*0.3); gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}' });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), skyM); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky); scene.userData.sky = sky;
   const env = new THREE.Scene(); env.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyM)); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.02).texture; pm.dispose(); scene.environmentIntensity = 0.9;
-  scene.add(new THREE.HemisphereLight('#dfe8ff', '#f4c9a0', 1.6));
+  scene.add(new THREE.HemisphereLight('#cfdcff', '#f0a860', 1.5));
   const sun = new THREE.DirectionalLight('#fff0dc', 3.2); sun.position.set(-12, 22, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -18; sc.right = 18; sc.top = 18; sc.bottom = -18; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; scene.add(sun);
   // planet-øy
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(14, 13.8, 0.6, 72), [new THREE.MeshStandardMaterial({ color: '#57bf45', roughness: 0.9 }), new THREE.MeshStandardMaterial({ map: rep(grassTex(), 5), roughness: 0.9 }), new THREE.MeshStandardMaterial({ color: '#57bf45' })]); top.position.y = -0.3; top.receiveShadow = true; scene.add(top);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(13.98, 0.28, 12, 96), new THREE.MeshStandardMaterial({ color: '#57bf45', roughness: 0.85 })); rim.rotation.x = Math.PI / 2; rim.position.y = -0.12; scene.add(rim);
-  const body = new THREE.Mesh(islandBody(14.2, 9, 4, '#f0cf93', '#8a5e45'), new THREE.MeshStandardMaterial({ vertexColors: true, map: rockTex('#f2f2f2', '#c8c8c8'), roughness: 0.95 })); body.position.y = -0.55; scene.add(body);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(14, 13.8, 0.6, 72), [new THREE.MeshStandardMaterial({ color: '#36d02a', roughness: 0.9 }), new THREE.MeshStandardMaterial({ map: rep(grassTex(), 5), roughness: 0.9 }), new THREE.MeshStandardMaterial({ color: '#36d02a' })]); top.position.y = -0.3; top.receiveShadow = true; scene.add(top);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(13.98, 0.28, 12, 96), new THREE.MeshStandardMaterial({ color: '#36d02a', roughness: 0.85 })); rim.rotation.x = Math.PI / 2; rim.position.y = -0.12; scene.add(rim);
+  const body = new THREE.Mesh(islandBody(14.2, 9, 4, '#ffc46a', '#b0552c'), new THREE.MeshStandardMaterial({ vertexColors: true, map: rockTex('#f2f2f2', '#c8c8c8'), roughness: 0.95 })); body.position.y = -0.55; scene.add(body);
   const path = new THREE.Mesh(new THREE.RingGeometry(3.2, 4.2, 64), new THREE.MeshStandardMaterial({ map: rep(sandTex(), 2), roughness: 0.95 })); path.rotation.x = -Math.PI / 2; path.position.y = 0.02; path.receiveShadow = true; scene.add(path);
   // stjerneskip
   ship = new THREE.Group(); ship.position.set(0, 0, -3.5); ship.rotation.set(0, 0.5, 0); scene.add(ship);
@@ -39,15 +39,15 @@ export function initHub(renderer, h) {
   for (let i = 0; i < 160; i++) { const a = r() * Math.PI * 2, rr = 5 + r() * 8; d.position.set(Math.cos(a) * rr, 0.2, Math.sin(a) * rr); d.scale.set(1.2, 0.7, 1.2); d.updateMatrix(); fm.setMatrixAt(i, d.matrix); fm.setColorAt(i, c.set(COLS[i % COLS.length])); } scene.add(fm);
   for (let i = 0; i < 6; i++) { const a = Math.PI + 0.5 + i / 6 * Math.PI * 1.2; const g = new THREE.Group(); g.position.set(Math.cos(a) * 6.5, 0, Math.sin(a) * 6.5 - 1); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.4, 8), gloss('#2c3550')); p.position.y = 0.7; g.add(p); const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshBasicMaterial({ color: COLS[i], toneMapped: false })); b.position.y = 1.5; g.add(b); const h2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex(), color: COLS[i], blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.6 })); h2.scale.setScalar(1.2); h2.position.y = 1.5; g.add(h2); scene.add(g); }
   // flytende småøyer i bakgrunnen
-  for (let i = 0; i < 5; i++) { const a = -0.6 + i * 0.5; const isl = new THREE.Group(); const tp = new THREE.Mesh(new THREE.CylinderGeometry(3, 2.9, 0.5, 32), [new THREE.MeshStandardMaterial({ color: '#57bf45' }), new THREE.MeshStandardMaterial({ map: grassTex() }), new THREE.MeshStandardMaterial({ color: '#57bf45' })]); isl.add(tp); const bd = new THREE.Mesh(islandBody(3, 3.5, i + 2), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })); bd.position.y = -0.25; isl.add(bd); isl.position.set(Math.sin(a) * 40, 4 + i * 2, -Math.cos(a) * 40); scene.add(isl); isl.userData.base = isl.position.y; smoke.push(isl); }
+  for (let i = 0; i < 5; i++) { const a = -0.6 + i * 0.5; const isl = new THREE.Group(); const tp = new THREE.Mesh(new THREE.CylinderGeometry(3, 2.9, 0.5, 32), [new THREE.MeshStandardMaterial({ color: '#36d02a' }), new THREE.MeshStandardMaterial({ map: grassTex() }), new THREE.MeshStandardMaterial({ color: '#36d02a' })]); isl.add(tp); const bd = new THREE.Mesh(islandBody(3, 3.5, i + 2), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })); bd.position.y = -0.25; isl.add(bd); isl.position.set(Math.sin(a) * 40, 4 + i * 2, -Math.cos(a) * 40); scene.add(isl); isl.userData.base = isl.position.y; smoke.push(isl); }
   camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 600);
   return scene;
 }
 function palm(x, z, s) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g);
-  for (let i = 0; i < 7; i++) { const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.2 - i * 0.012, 0.24 - i * 0.012, 0.62, 10), new THREE.MeshStandardMaterial({ color: i % 2 ? '#b07a4a' : '#8a5a32' })); seg.position.set(Math.sin(i * 0.22) * 0.09 * i, 0.31 + i * 0.58, 0); seg.castShadow = true; g.add(seg); }
+  for (let i = 0; i < 7; i++) { const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.2 - i * 0.012, 0.24 - i * 0.012, 0.62, 10), new THREE.MeshStandardMaterial({ color: i % 2 ? '#c4783a' : '#8a5a32' })); seg.position.set(Math.sin(i * 0.22) * 0.09 * i, 0.31 + i * 0.58, 0); seg.castShadow = true; g.add(seg); }
   const crown = new THREE.Group(); crown.position.set(0.5, 4.06, 0); g.add(crown);
-  for (let i = 0; i < 7; i++) { const shp = new THREE.Shape(); shp.moveTo(0, 0); shp.quadraticCurveTo(0.5, 0.35, 2.1, 0); shp.quadraticCurveTo(0.5, -0.35, 0, 0); const geo = new THREE.ShapeGeometry(shp, 8); const p = geo.attributes.position; for (let k = 0; k < p.count; k++) { const lx = p.getX(k); p.setZ(k, -lx * lx * 0.16); } geo.computeVertexNormals(); const leaf = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: i % 2 ? '#3dbb46' : '#7be05a', side: THREE.DoubleSide })); leaf.rotation.order = 'YXZ'; leaf.rotation.y = i / 7 * Math.PI * 2; leaf.rotation.x = Math.PI / 2 + 0.15; leaf.castShadow = true; crown.add(leaf); }
+  for (let i = 0; i < 7; i++) { const shp = new THREE.Shape(); shp.moveTo(0, 0); shp.quadraticCurveTo(0.5, 0.35, 2.1, 0); shp.quadraticCurveTo(0.5, -0.35, 0, 0); const geo = new THREE.ShapeGeometry(shp, 8); const p = geo.attributes.position; for (let k = 0; k < p.count; k++) { const lx = p.getX(k); p.setZ(k, -lx * lx * 0.16); } geo.computeVertexNormals(); const leaf = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: i % 2 ? '#14c43a' : '#66f03a', side: THREE.DoubleSide })); leaf.rotation.order = 'YXZ'; leaf.rotation.y = i / 7 * Math.PI * 2; leaf.rotation.x = Math.PI / 2 + 0.15; leaf.castShadow = true; crown.add(leaf); }
 }
 export function setHubBots(list) {
   for (const b of bots) scene.remove(b.bot.root); bots = [];
@@ -60,7 +60,7 @@ export function setHubBots(list) {
 }
 export function enterHub(m) {
   mode = m; scene.add(hero.root); hero.root.position.set(0, 0, 3.6); hero.root.rotation.set(0, 0.25, 0); hero.root.visible = true; hero.root.scale.setScalar(1); hero.body.rotation.set(0, 0, 0); hero.body.scale.setScalar(1); hero.body.position.y = 0;
-  hero.jetBeams.forEach(g => g.visible = false); hero.legs.forEach(l => l.rotation.set(0, 0, 0));
+  hero.jetBeams.forEach(g => g.visible = false); if (hero.fx) [...hero.fx.tap, ...hero.fx.big, hero.fx.disc].forEach(m => m.visible = false); hero.fists.forEach(f => f.visible = false); hero.flaps.forEach(f => f.rotation.z = 0); hero.look(0, 0, 1); hero.legs.forEach(l => l.rotation.set(0, 0, 0));
 }
 export function setHubMode(m) { mode = m; }
 export function updateHub(dt) {

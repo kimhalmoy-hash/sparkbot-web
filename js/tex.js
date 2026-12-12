@@ -7,7 +7,7 @@ const cache = {};
 function memo(k, f) { return cache[k] || (cache[k] = f()); }
 export function rep(t, x, y = x) { const c = t.clone(); c.repeat.set(x, y); c.needsUpdate = true; return c; }
 
-export function grassTex(a = '#5fc94a', b = '#3e9d36', flowers = ['#fff7a8', '#ff9ccf', '#ffffff']) {
+export function grassTex(a = '#44d62c', b = '#1fa82a', flowers = ['#fff7a8', '#ff9ccf', '#ffffff']) {
   return memo('grass' + a + b, () => {
     const [c, g] = cv(512); const r = rng(7);
     g.fillStyle = a; g.fillRect(0, 0, 512, 512);
@@ -18,7 +18,7 @@ export function grassTex(a = '#5fc94a', b = '#3e9d36', flowers = ['#fff7a8', '#f
     return finish(c);
   });
 }
-export function sandTex(a = '#ffe2a0', b = '#f3c776') {
+export function sandTex(a = '#ffc54e', b = '#ee9a2a') {
   return memo('sand' + a, () => {
     const [c, g] = cv(512); const r = rng(11);
     g.fillStyle = a; g.fillRect(0, 0, 512, 512);
@@ -58,7 +58,7 @@ export function brassTex() {
     const [c, g] = cv(512); const r = rng(9);
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
       const px = x * 128, py = y * 128, l = 52 + r() * 10;
-      const grd = g.createLinearGradient(px, py, px + 128, py + 128); grd.addColorStop(0, 'hsl(40,75%,' + (l + 12) + '%)'); grd.addColorStop(1, 'hsl(34,70%,' + (l - 8) + '%)');
+      const grd = g.createLinearGradient(px, py, px + 128, py + 128); grd.addColorStop(0, 'hsl(42,92%,' + (l + 10) + '%)'); grd.addColorStop(1, 'hsl(32,90%,' + (l - 10) + '%)');
       g.fillStyle = grd; g.fillRect(px, py, 128, 128);
       g.strokeStyle = 'rgba(255,250,210,0.7)'; g.lineWidth = 3; g.strokeRect(px + 4, py + 4, 120, 120);
       g.strokeStyle = 'rgba(90,50,10,0.6)'; g.lineWidth = 3; g.strokeRect(px + 1, py + 1, 126, 126);
@@ -74,7 +74,7 @@ export function neonTileTex() {
     ge.fillStyle = '#000'; ge.fillRect(0, 0, 512, 512);
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
       const px = x * 128, py = y * 128;
-      const grd = g.createLinearGradient(px, py, px + 128, py + 128); grd.addColorStop(0, '#5b4a9a'); grd.addColorStop(1, '#2e2160'); g.fillStyle = grd; g.fillRect(px, py, 128, 128);
+      const grd = g.createLinearGradient(px, py, px + 128, py + 128); grd.addColorStop(0, '#4a2fc0'); grd.addColorStop(1, '#170c5a'); g.fillStyle = grd; g.fillRect(px, py, 128, 128);
       g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(px + 10, py + 10, 108, 30);
       g.strokeStyle = '#1a1036'; g.lineWidth = 6; g.strokeRect(px + 3, py + 3, 122, 122);
       ge.strokeStyle = (x + y) % 2 ? '#ff4fd8' : '#40e8ff'; ge.lineWidth = 4; ge.shadowColor = ge.strokeStyle; ge.shadowBlur = 10; ge.strokeRect(px + 3, py + 3, 122, 122);
@@ -86,7 +86,7 @@ export function neonTileTex() {
 export function runeTex() {
   return memo('rune', () => {
     const [c, g] = cv(512); const [e, ge] = cv(512); const r = rng(21);
-    g.fillStyle = '#365d70'; g.fillRect(0, 0, 512, 512);
+    g.fillStyle = '#1f4f8c'; g.fillRect(0, 0, 512, 512);
     ge.fillStyle = '#000'; ge.fillRect(0, 0, 512, 512);
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
       const px = x * 128 + (y % 2) * 64, py = y * 128;

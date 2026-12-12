@@ -22,7 +22,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Game.isTouch ? 1.75 : 2));
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.92; renderer.outputColorSpace = THREE.SRGBColorSpace;
 addEventListener('resize', () => renderer.setSize(innerWidth, innerHeight, false));
 
 // ---------- UI-hooks ----------
@@ -33,7 +33,7 @@ const hooks = {
   hud(h) {
     if (h.bots !== lastHud.bots || h.total !== lastHud.total) { $('hBotsN').textContent = h.bots + '/' + h.total; if (lastHud.bots !== undefined) pop('hBots'); }
     if (h.coins !== lastHud.coins) { $('hCoinsN').textContent = h.coins; pop('hCoins'); }
-    if (h.hp !== lastHud.hp) $('hHearts').innerHTML = [0, 1, 2].map(i => '<i class="heart' + (i < h.hp ? '' : ' off') + '"></i>').join('');
+    if (h.hp !== lastHud.hp) $('hHearts').innerHTML = Array.from({ length: h.maxHp || 4 }, (_, i) => i).map(i => '<i class="heart' + (i < h.hp ? '' : ' off') + '"></i>').join('');
     $('hExtra').innerHTML = (h.golden ? '<span title="Gyllen bot">★</span>' : '') + (h.piece ? '<span title="Puslebit">✦</span>' : '');
     const gb = $('bGadget'); gb.hidden = !h.gadget; if (h.gadget) { $('gIco').textContent = h.gadget === 'turbo' ? '⚡' : '🧲'; $('gLbl').textContent = h.gadget === 'turbo' ? 'TURBO' : 'MAGNET'; }
     lastHud = Object.assign({}, h);
