@@ -1,5 +1,6 @@
 // Fire håndlagde diorama-verdener + miljø. Koordinater: sti går mot -z.
-export const WORLDS = [
+import { CORAL_LEVEL, NEW_LEVELS } from './levels.js';
+const BASE = [
   {
     id: 'sunny', name: 'Soløy-bukta', en: 'Sunny Cove', music: 'sunny', gadget: null,
     card: ['#4fd1ff', '#ffe08a'],
@@ -124,7 +125,7 @@ export const WORLDS = [
     },
   },
   {
-    id: 'neon', name: 'Neon-borgen', en: 'Neon Fortress', music: 'neon', gadget: 'turbo',
+    id: 'neon', name: 'Neon-borgen', en: 'Neon Fortress', music: 'neon', gadget: 'turbo', boss: 'beetle', bossName: 'MECHA-BILLEN',
     card: ['#8a5cff', '#ff4fd8'],
     env: { skyTop: '#07022e', skyHor: '#ff1f9a', skyBot: '#14055a', fog: '#2a0c6a', fogNear: 60, fogFar: 230, sun: '#ffc6ea', sunI: 2.5, sunDir: [-0.4, 0.8, -0.6], hemiSky: '#8f7cff', hemiGround: '#2a0a6a', hemiI: 1.55,
       sea: { y: -7, deep: '#0e0450', shallow: '#9a0c8c', spark: '#40f0ff', speed: 0.7, glow: 0.7 }, clouds: 0, particles: 'embers' },
@@ -159,6 +160,9 @@ export const WORLDS = [
     },
   },
 ];
+export const WORLDS = [BASE[0], BASE[1], BASE[2], CORAL_LEVEL, BASE[3], ...NEW_LEVELS];
+WORLDS.forEach((w, i) => { w.galaxy = Math.floor(i / 5); });
+export const GALAXIES = [{ name: 'Soløya', ico: '🏝️' }, { name: 'Nordlys-kvadranten', ico: '❄️' }, { name: 'Ild & Godteri', ico: '🌋' }, { name: 'Stjerne-riket', ico: '🌟' }];
 
 export const TOASTS = {
   move: { touch: 'Dra spaken for å gå – følg myntene!', key: 'Gå med WASD / piltaster – følg myntene!' },
@@ -174,5 +178,8 @@ export const TOASTS = {
   laser: { touch: 'Hopp over laserstrålen!', key: 'Hopp over laserstrålen!' },
   magnet: { touch: 'Magnet-Puls! Trykk 🧲 for å bygge broen!', key: 'Magnet-Puls! Trykk E for å bygge broen!' },
   boost: { touch: 'Fartsplate! Hold SLAG inne for SUPERSPINN!', key: 'Fartsplate! Hold F inne for SUPERSPINN!' },
+  boss2: { touch: 'Frost-Golemen venter oppe! Pass deg for frostbølgene – treff kjernen 3 ganger.', key: 'Frost-Golemen venter oppe! Pass deg for frostbølgene – treff kjernen 3 ganger.' },
+  boss3: { touch: 'Vulkan-Mecha venter! Hopp over ildringene – treff kjernen 3 ganger.', key: 'Vulkan-Mecha venter! Hopp over ildringene – treff kjernen 3 ganger.' },
+  boss4: { touch: 'FINALEN! Stjerne-Keiseren venter – hopp over laseren og treff kjernen 3 ganger!', key: 'FINALEN! Stjerne-Keiseren venter – hopp over laseren og treff kjernen 3 ganger!' },
   boss: { touch: 'Mecha-billen venter oppe! Treff den glødende kjernen 3 ganger.', key: 'Mecha-billen venter oppe! Treff den glødende kjernen 3 ganger.' },
 };

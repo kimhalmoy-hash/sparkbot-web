@@ -3,6 +3,7 @@ import { grassTex, sandTex, rockTex, woodTex, brassTex, neonTileTex, runeTex, cr
 import { makeBot, makeCrab, makeSpiky, makeHoverbot, makeBeetle, makeHat, coinGeo, coinMat } from './robot.js';
 import { sfx, hoverHum, startMusic } from './audio.js';
 import { WORLDS, TOASTS } from './worlds.js';
+import { installProps } from './props.js';
 
 export const input = { mx: 0, my: 0, jump: false, punch: false, gadget: false, hint: false, camDX: 0, camDY: 0, camKey: 0, lastCamInput: -10 };
 export const isTouch = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && matchMedia('(pointer: coarse)').matches;
@@ -27,6 +28,15 @@ function styleMats(style, r = 3) {
     case 'cloud': return { top: M('c', () => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#fff0f6', emissiveIntensity: 0.25 })), rim: M('crim', () => new THREE.MeshStandardMaterial({ color: '#fff7fb', roughness: 1, emissive: '#ffe6f0', emissiveIntensity: 0.25 })), body: null, cloud: true };
     case 'neon': { const [m, e] = neonTileTex(); return { top: M('n' + R, () => new THREE.MeshStandardMaterial({ map: rep(m, R), emissiveMap: rep(e, R), emissive: '#ffffff', emissiveIntensity: 1.6, metalness: 0.5, roughness: 0.35 })), rim: M('nrim', () => new THREE.MeshStandardMaterial({ color: '#40e8ff', emissive: '#40e8ff', emissiveIntensity: 1.4, metalness: 0.3, roughness: 0.3 })), body: ['#3a1fa8', '#120a4a'], metal: true }; }
     case 'wood': return { top: M('w', () => new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.7 })), rim: M('w', () => null), body: ['#a06a3c', '#5a3a22'] };
+    case 'snow': return { top: M('sn' + R, () => new THREE.MeshStandardMaterial({ map: rep(grassTex('#f4fbff', '#d2ecff', ['#9fe6ff', '#ffffff', '#c9f4ff']), R), roughness: 0.75, emissive: '#d8f2ff', emissiveIntensity: 0.12 })), rim: M('snrim', () => new THREE.MeshStandardMaterial({ color: '#eaf8ff', roughness: 0.7 })), body: ['#8fd8ff', '#2a4aa8'] };
+    case 'ice': return { top: M('ice', () => new THREE.MeshPhysicalMaterial({ color: '#8fe8ff', emissive: '#1a6ab0', emissiveIntensity: 0.3, roughness: 0.08, clearcoat: 1, metalness: 0.1 })), rim: M('icerim', () => new THREE.MeshPhysicalMaterial({ color: '#d8fbff', roughness: 0.1, clearcoat: 1, emissive: '#5fb8e8', emissiveIntensity: 0.3 })), body: ['#7fd6ff', '#1d3a9a'] };
+    case 'coral': return { top: M('co' + R, () => new THREE.MeshStandardMaterial({ map: rep(sandTex('#ffd9b0', '#ffb08a'), R), roughness: 0.9 })), rim: M('corim', () => new THREE.MeshStandardMaterial({ color: '#ff9ab0', roughness: 0.7 })), body: ['#ff8a8a', '#9a2a6a'] };
+    case 'basalt': return { top: M('ba' + R, () => new THREE.MeshStandardMaterial({ map: rep(rockTex('#5a4048', '#2e2228'), R), roughness: 0.75, metalness: 0.15 })), rim: M('barim', () => new THREE.MeshStandardMaterial({ color: '#d0782a', metalness: 0.85, roughness: 0.3, emissive: '#5a1a00', emissiveIntensity: 0.6 })), body: ['#4a3440', '#140a10'], metal: true };
+    case 'candy': return { top: M('ca' + R, () => new THREE.MeshStandardMaterial({ map: rep(grassTex('#ff9ccf', '#ff70b4', ['#ffffff', '#7ff0ff', '#fff36b']), R), roughness: 0.55 })), rim: M('carim', () => new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.3, clearcoat: 1 })), body: ['#fff2c8', '#ff7ab8'] };
+    case 'mint': return { top: M('mi' + R, () => new THREE.MeshStandardMaterial({ map: rep(grassTex('#8ff5c8', '#4fd9a0', ['#ffffff', '#ff9ccf', '#fff36b']), R), roughness: 0.55 })), rim: M('mirim', () => new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.3, clearcoat: 1 })), body: ['#fff2c8', '#3fc8a0'] };
+    case 'lemon': return { top: M('le' + R, () => new THREE.MeshStandardMaterial({ map: rep(sandTex('#fff3a0', '#ffd860'), R), roughness: 0.5 })), rim: M('lerim', () => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 })), body: ['#fff2c8', '#ffb03a'] };
+    case 'moon': return { top: M('mo' + R, () => new THREE.MeshStandardMaterial({ map: rep(sandTex('#d8d4ec', '#a8a2c8'), R), roughness: 0.95 })), rim: M('morim', () => new THREE.MeshStandardMaterial({ color: '#ecebff', roughness: 0.8 })), body: ['#b8b2d0', '#3a3460'] };
+    case 'cosmic': return { top: M('cs' + R, () => new THREE.MeshStandardMaterial({ map: rep(grassTex('#2e1e8a', '#1a0f60', ['#ffd23f', '#ffffff', '#7ff7ff']), R), roughness: 0.5, metalness: 0.3, emissive: '#1a0a5a', emissiveIntensity: 0.5 })), rim: M('csrim', () => new THREE.MeshStandardMaterial({ color: '#ffd23f', metalness: 0.9, roughness: 0.2, emissive: '#8a5a00', emissiveIntensity: 0.6 })), body: ['#3a2a8a', '#0e0830'], metal: true };
     case 'crystal': return { top: M('cr', () => new THREE.MeshPhysicalMaterial({ color: '#00a8ff', emissive: '#0050c8', emissiveIntensity: 0.5, roughness: 0.1, metalness: 0.2, clearcoat: 1, transparent: true, opacity: 0.85 })) };
     case 'glass': return { top: M('gl', () => new THREE.MeshPhysicalMaterial({ color: '#ff4fe0', emissive: '#9a107e', emissiveIntensity: 0.5, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.82 })) };
   }
@@ -90,7 +100,7 @@ function islandMesh(x, y, z, r, style, depth) {
     const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.985, 0.5, 56), [sm.rim, sm.top, sm.rim]); top.position.y = -0.25; g.add(top);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(r - 0.02, 0.22, 12, 72), sm.rim); rim.rotation.x = Math.PI / 2; rim.position.y = -0.1; g.add(rim);
     const body = new THREE.Mesh(islandBody(r * 1.02, depth, Math.floor(Math.abs(x * 3 + z * 5)) + 1, sm.body[0], sm.body[1]), bodyMat(sm.body[0], sm.body[1], sm.metal)); body.position.y = -0.4; g.add(body);
-    if (style === 'neon' || style === 'brass') { const band = new THREE.Mesh(new THREE.TorusGeometry(r * 0.93, 0.07, 8, 72), style === 'neon' ? glowMat('#ff4fd8') : M('brassband', () => new THREE.MeshStandardMaterial({ color: '#ffe08a', metalness: 1, roughness: 0.2 }))); band.rotation.x = Math.PI / 2; band.position.y = -0.9; g.add(band); }
+    if (style === 'neon' || style === 'brass' || style === 'basalt' || style === 'cosmic' || style === 'ice') { const band = new THREE.Mesh(new THREE.TorusGeometry(r * 0.93, 0.07, 8, 72), style === 'neon' ? glowMat('#ff4fd8') : style === 'basalt' ? glowMat('#ff7a1a') : style === 'cosmic' ? glowMat('#ffd23f') : style === 'ice' ? glowMat('#bff8ff') : M('brassband', () => new THREE.MeshStandardMaterial({ color: '#ffe08a', metalness: 1, roughness: 0.2 }))); band.rotation.x = Math.PI / 2; band.position.y = -0.9; g.add(band); }
     if (style === 'grass' || style === 'jungle') { const rr = rng(Math.floor(x * 11 + z * 3)); for (let i = 0; i < Math.round(r * 1.6); i++) { const a = rr() * Math.PI * 2; const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.5, 5), sm.rim); tuft.position.set(Math.cos(a) * (r + 0.05), -0.55 - rr() * 0.3, Math.sin(a) * (r + 0.05)); tuft.rotation.x = Math.PI; g.add(tuft); } }
   }
   shadowAll(g); add(g); return g;
@@ -102,6 +112,27 @@ function boxMesh(x, y, z, w, d, style, h) {
   else if (style === 'brass' || style === 'neon') { const base = sm.top; mat = M(style + 'box' + w + 'x' + d, () => { const m = base.clone(); m.map = rep(base.map, Math.max(1, w / 2.5), Math.max(1, d / 2.5)); if (base.emissiveMap) m.emissiveMap = rep(base.emissiveMap, Math.max(1, w / 2.5), Math.max(1, d / 2.5)); return m; }); }
   const m = new THREE.Mesh(roundedBox(w, h, d, Math.min(0.2, h / 2.2), 3), mat); m.position.set(x, y - h / 2, z); m.castShadow = true; m.receiveShadow = true; add(m); return m;
 }
+const BOSSK = {
+  beetle: { name: 'Mecha-billen', cap: 'KAPTEIN-BOT!', capCol: '#ffd23f', wave: '#ff4fd8' },
+  frost: { name: 'Frost-Golemen', cap: 'FROST-KAPTEIN!', capCol: '#5fd8ff', wave: '#bff4ff' },
+  vulkan: { name: 'Vulkan-Mecha', cap: 'LAVA-KAPTEIN!', capCol: '#ff7a1a', wave: '#ffb02e' },
+  emperor: { name: 'Stjerne-Keiseren', cap: 'GALAKSE-KAPTEIN!', capCol: '#a26bff', wave: '#ffd23f' },
+};
+function bossStyle(B, kind) {
+  if (kind === 'beetle') return; const m = B.mats;
+  const P = { frost: ['#5fd0ff', '#2a4a9a', '#d8f8ff', '#7ff7ff', '#3fe0ff', ['#bff8ff', '#ffffff']], vulkan: ['#ff4a1a', '#2a1410', '#ffb02e', '#ffd23f', '#ffe36b', ['#ff7a1a', '#ffd23f']], emperor: ['#3a2aa8', '#141040', '#ffd23f', '#ffe36b', '#7ff7ff', ['#ffd23f', '#a26bff']] }[kind];
+  m.shell.color.set(P[0]); m.dark.color.set(P[1]); m.gold.color.set(P[2]); m.pink.color.set(P[3]); m.eyeM.color.set(P[4]); B.vents.forEach((v, i) => v.material.color.set(P[5][i % 2]));
+  if (kind === 'frost') { const ice = new THREE.MeshPhysicalMaterial({ color: '#bff8ff', emissive: '#3a9ae8', emissiveIntensity: 0.6, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.9 });
+    B.plates.forEach((h, i) => { const sd = i ? -1 : 1; for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.2 + (k % 2) * 0.5, 6), ice); c.position.set(sd * 0.9, 0.2, -2 + k * 1.3); c.rotation.z = -sd * 0.5; h.add(c); } });
+    for (let k = 0; k < 5; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.8 + (k === 2 ? 0.5 : 0), 6), ice); c.position.set((k - 2) * 0.35, 0.95 + (k === 2 ? 0.2 : 0), 0.1); B.head.add(c); } }
+  if (kind === 'vulkan') { const fl = new THREE.MeshBasicMaterial({ color: '#ff8a1a', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    for (let k = 0; k < 5; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.6 + (k % 2) * 0.7, 10), fl); c.position.set(0, 3.5, -1.8 + k * 0.8); B.body.add(c); S.decorAnim.push({ o: c, type: 'sway', ph: k }); }
+    for (const sd of [-1, 1]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.1, 12), m.gold); h.position.set(sd * 0.85, 0.75, 0.3); h.rotation.z = -sd * 0.6; B.head.add(h); } }
+  if (kind === 'emperor') { const cr = new THREE.Group(); cr.position.set(0, 0.95, 0.05); B.head.add(cr); const band = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.85, 0.45, 10, 1, true), new THREE.MeshPhysicalMaterial({ color: '#ffd23f', metalness: 0.9, roughness: 0.2, side: THREE.DoubleSide, emissive: '#6a4a00' })); cr.add(band);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; const p = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), band.material); p.scale.y = 2; p.position.set(Math.cos(a) * 0.9, 0.55, Math.sin(a) * 0.9); cr.add(p); const j = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), glowMat(['#ff3a6a', '#7ff7ff', '#7cff6b'][i % 3])); j.position.set(Math.cos(a) * 0.93, 0.05, Math.sin(a) * 0.93); cr.add(j); }
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.1, 8, 64), glowMat('#ffd23f')); halo.position.set(0, 3.6, -2.4); B.body.add(halo); S.decorAnim.push({ o: halo, type: 'spinZ', speed: 0.6 }); for (let i = 0; i < 8; i++) { const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), glowMat('#ffffff')); const a = i / 8 * Math.PI * 2; st.position.set(Math.cos(a) * 2.6, Math.sin(a) * 2.6, 0); halo.add(st); } }
+}
+function bossWaves(b) { const n = b.kind === 'beetle' ? 1 : b.kind === 'vulkan' ? 2 : Math.min(3, b.hits + 1); b.wq = []; for (let i = 0; i < n; i++) b.wq.push({ r: 2.5, d: i * 0.42, dir: 1, m: b.wv[i] }); if (b.kind === 'vulkan') b.wq.push({ r: b.R - 0.6, d: 0.6, dir: -1, m: b.wv[2] }); }
 export const W = {
   island(x, y, z, r, style, o = {}) { const mesh = islandMesh(x, y, z, r, style, o.depth || 4); return solid({ type: 'cyl', x, y, z, r, h: 1.0, mesh, style, arena: o.arena }); },
   box(x, y, z, w, d, style, o = {}) {
@@ -259,13 +290,16 @@ export const W = {
     shadowAll(g); add(g); if (hidden) g.visible = false;
     S.goal = { x, y, z, g, ring, portal, star, active: !hidden };
   },
+  setRoute(r) { S.route = r; },
   toast(x, y, z, r, key, o = {}) { S.toasts.push({ x, y, z, r, key, done: false, auto: o.auto }); },
-  boss(x, y, z, R) {
-    const B = makeBeetle(); B.g.scale.setScalar(0.85); B.g.position.set(x, y, z); B.g.rotation.y = 0; add(B.g);
-    const wave = new THREE.Mesh(new THREE.TorusGeometry(1, 0.18, 8, 64), new THREE.MeshBasicMaterial({ color: '#ff4fd8', transparent: true, opacity: 0.9, toneMapped: false })); wave.rotation.x = Math.PI / 2; wave.visible = false; add(wave);
+  boss(x, y, z, R, o = {}) {
+    const kind = o.kind || 'beetle', BK = BOSSK[kind];
+    const B = makeBeetle(); B.g.scale.setScalar(kind === 'emperor' ? 0.95 : 0.85); B.g.position.set(x, y, z); B.g.rotation.y = 0; bossStyle(B, kind); add(B.g);
+    const wv = [0, 1, 2].map(i => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.18, 8, 64), new THREE.MeshBasicMaterial({ color: i === 2 && kind === 'vulkan' ? '#ff3a1a' : BK.wave, transparent: true, opacity: 0.9, toneMapped: false })); m.rotation.x = Math.PI / 2; m.visible = false; add(m); return m; }); const wave = wv[0];
+    let beam = null; if (kind === 'emperor') { beam = new THREE.Group(); beam.add(new THREE.Mesh(new THREE.BoxGeometry(1, 0.16, 0.16), glowMat('#fff6c0'))); beam.add(new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 0.5), addMat('#ffd23f', 0.45))); beam.visible = false; add(beam); }
     const s = solid({ type: 'cyl', x, y: y + 2.9, z, r: 2.2, h: 2.9, mesh: B.g, kind: 'boss' });
     const dizzy = new THREE.Group(); for (let i = 0; i < 4; i++) { const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), glowMat('#ffe36b')); st.position.set(Math.cos(i * 1.57) * 0.9, 0, Math.sin(i * 1.57) * 0.9); dizzy.add(st); } dizzy.visible = false; add(dizzy);
-    S.boss = { B, x, y, z, cx: x, cz: z + 2, R, yaw: Math.PI, state: 'sleep', t: 0, hits: 0, s, wave, waveR: 0, waveOn: false, laser: 0, dizzy, lower: 0, flash: 0 };
+    S.boss = { B, kind, name: BK.name, cap: BK.cap, capCol: BK.capCol, x, y, z, cx: x, cz: z + 2, R, yaw: Math.PI, state: 'sleep', t: 0, hits: 0, s, wave, wv, wq: [], waveR: 0, waveOn: false, laser: 0, dizzy, lower: 0, flash: 0, beam, beamA: 0 };
   },
 };
 
@@ -311,6 +345,7 @@ Object.assign(W, {
     const moon = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 20), new THREE.MeshBasicMaterial({ color: '#ffd6f2', fog: false, toneMapped: false })); moon.position.set(-80, 70, -260); add(moon); },
 });
 
+installProps(W, { add, M, gloss, glowMat, addMat, shadowAll, S });
 // ---------- Partikler ----------
 const PN = 900; let pts, pPos, pCol, pSize, pAlpha, pVel, pLife, pMax, pGrav, pIdx = 0;
 const CN = 260; let conf, cPos, cVel, cRot, cRV, cLife, cIdx = 0; const dummy = new THREE.Object3D();
@@ -356,6 +391,7 @@ function initJuice() {
 const TOY = {
   ball: { cols: ['#ff7cf0', '#ffd23f', '#3fd0ff'], note: 0 }, orb: { cols: ['#ffd23f', '#ffffff', '#ff9a2e'], note: 2 },
   spore: { cols: ['#7ff7ff', '#ff7cf0', '#ffffff'], note: 4 }, holo: { cols: ['#40e8ff', '#ff4fd8', '#ffffff'], note: 1 },
+  pearl: { cols: ['#ffffff', '#ffd9e8', '#7ff7ff'], note: 3 }, snowball: { cols: ['#ffffff', '#bfefff', '#7ff0ff'], note: 5 }, magma: { cols: ['#ff7a1a', '#ffd23f', '#ffffff'], note: 0 }, gummy: { cols: ['#ff3a6a', '#ffd23f', '#7cff6b'], note: 2 }, moon: { cols: ['#ffd23f', '#c9b8ff', '#ffffff'], note: 6 },
 };
 let ballTex = null;
 function beachTex() { if (ballTex) return ballTex; const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); const cols = ['#ff3b5c', '#ffffff', '#1e8bff', '#ffd21f', '#ffffff', '#1fc23a']; cols.forEach((cl, i) => { g.fillStyle = cl; g.fillRect(i * 256 / 6, 0, 256 / 6 + 1, 128); }); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 10); g.fillRect(0, 118, 256, 10); ballTex = new THREE.CanvasTexture(c); ballTex.colorSpace = THREE.SRGBColorSpace; return ballTex; }
@@ -378,6 +414,7 @@ Object.assign(W, {
     if (kind === 'ball') m = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 18), new THREE.MeshPhysicalMaterial({ map: beachTex(), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 }));
     else if (kind === 'orb') { m = new THREE.Mesh(new THREE.SphereGeometry(R, 28, 18), gloss('#ffb81f', { metalness: 0.85, roughness: 0.2 })); const band = new THREE.Mesh(new THREE.TorusGeometry(R * 1.01, 0.05, 8, 36), glowMat('#40e8ff')); m.add(band); const band2 = band.clone(); band2.rotation.y = Math.PI / 2; m.add(band2); }
     else if (kind === 'spore') { m = new THREE.Mesh(new THREE.IcosahedronGeometry(R, 1), new THREE.MeshPhysicalMaterial({ color: '#ff5ee8', emissive: '#c01aa8', emissiveIntensity: 0.9, roughness: 0.1, clearcoat: 1, flatShading: true })); const core = new THREE.Mesh(new THREE.SphereGeometry(R * 0.55, 14, 10), glowMat('#7ff7ff')); m.add(core); }
+    else if (W.toyMesh && W.toyMesh[kind]) m = W.toyMesh[kind](R);
     else { m = new THREE.Mesh(new THREE.SphereGeometry(R, 24, 16), new THREE.MeshPhysicalMaterial({ color: '#2a0a6a', emissive: '#7a1aff', emissiveIntensity: 0.6, roughness: 0.1, clearcoat: 1 })); const w = new THREE.Mesh(new THREE.IcosahedronGeometry(R * 1.04, 1), new THREE.MeshBasicMaterial({ color: '#40e8ff', wireframe: true, toneMapped: false })); m.add(w); }
     m.castShadow = true; m.position.set(x, y + R, z); add(m);
     S.toys.push({ m, x, y: y + R, z, vx: 0, vy: 0, vz: 0, r: R, home: [x, y + R, z], kind, cd: 0, hits: 0, sq: 0, pop: 1 });
@@ -401,9 +438,9 @@ Object.assign(W, {
     for (let i = 0; i < n; i++) { const g = new THREE.Group(); const wings = []; const mat = new THREE.MeshBasicMaterial({ color: cols[i % cols.length], side: THREE.DoubleSide }); for (const s of [-1, 1]) { const wg = new THREE.Group(); const w = new THREE.Mesh(new THREE.CircleGeometry(0.16, 10), mat); w.scale.set(1, 1.3, 1); w.rotation.x = -Math.PI / 2; w.position.x = s * 0.15; wg.add(w); g.add(wg); wings.push(wg); } add(g); S.decorAnim.push({ o: g, type: 'fly', cx, cy, cz, R, ph: i * 2.1, sp: 0.35 + (i % 3) * 0.12, wings }); }
   },
   steam(x, y, z) { S.emitters.push({ x, y, z, t: Math.random() }); },
-  eqRing(cx, y, cz, R, n) {
+  eqRing(cx, y, cz, R, n, cols) {
     const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.32, 1, 0.32), new THREE.MeshBasicMaterial({ toneMapped: false }), n); mesh.frustumCulled = false; const c = new THREE.Color();
-    for (let i = 0; i < n; i++) mesh.setColorAt(i, c.set(i % 2 ? '#ff4fd8' : '#40e8ff')); add(mesh); S.eq = { mesh, cx, y, cz, R, n, hot: false };
+    for (let i = 0; i < n; i++) mesh.setColorAt(i, c.set(cols ? cols[i % 2] : (i % 2 ? '#ff4fd8' : '#40e8ff'))); add(mesh); S.eq = { mesh, cx, y, cz, R, n, hot: false, cols };
   },
 });
 function updateJuice(dt, P) {
@@ -426,7 +463,7 @@ function updateJuice(dt, P) {
   }
   // kabler
   for (const c of S.cables) {
-    if (c.fT > 0) { c.fT -= dt; if (c.fT <= 0) { popCoins(c.x, c.y + 2.4, c.z, 10); confetti(c.x, c.y + 2.4, c.z, 40, 6); emit(c.x, c.y + 2.4, c.z, { n: 30, color: ['#ffe36b', '#ffffff'], speed: 6, size: 0.5 }); } }
+    if (c.fT > 0) { c.fT -= dt; if (c.fT <= 0) { popCoins(c.x, c.y + 2.4, c.z, 10); confetti(c.x, c.y + 2.4, c.z, 40, 6); emit(c.x, c.y + 2.4, c.z, { n: 30, color: ['#ffe36b', '#ffffff'], speed: 6, size: 0.34 }); } }
     if (!c.pulled) { c.handle.position.y = 0.72 + Math.sin(t * 3 + c.x) * 0.06; c.handle.rotation.y = t * 1.2; c.halo.material.opacity = 0.45 + Math.sin(t * 5 + c.z) * 0.25; if (Math.hypot(P.x - c.x, P.z - c.z) < 4 && S.t % 0.5 < dt) emit(c.x, c.y + 0.9, c.z, { n: 1, color: '#ffe36b', speed: 0.6, grav: -0.8, size: 0.3, life: 0.6 }); continue; }
     if (c.t > 2) continue; c.t += dt; const e = 1 - Math.pow(1 - Math.min(1, c.t / 0.35), 3);
     c.cable.scale.y = 0.5 + e * 4; c.cable.position.y = 0.12 + c.cable.scale.y / 2; c.handle.position.y = 0.2 + c.cable.scale.y; c.handle.rotation.y += dt * 20;
@@ -437,7 +474,7 @@ function updateJuice(dt, P) {
   // damp fra rør
   for (const e of S.emitters) { e.t -= dt; if (e.t <= 0) { e.t = 0.35 + Math.random() * 0.5; emit(e.x, e.y, e.z, { n: 2, color: ['#ffffff', '#ffe9f4'], speed: 0.4, grav: -2.2, up: 0.6, size: 0.9, life: 1.3 }); } }
   // neon-equalizer
-  if (S.eq) { const Q = S.eq, hot = S.boss && S.boss.hits >= 2 && S.boss.state !== 'dead'; if (hot !== Q.hot) { Q.hot = hot; const c = new THREE.Color(); for (let i = 0; i < Q.n; i++) Q.mesh.setColorAt(i, c.set(hot ? (i % 2 ? '#ff2a2a' : '#ffc21a') : (i % 2 ? '#ff4fd8' : '#40e8ff'))); Q.mesh.instanceColor.needsUpdate = true; }
+  if (S.eq) { const Q = S.eq, hot = S.boss && S.boss.hits >= 2 && S.boss.state !== 'dead'; if (hot !== Q.hot) { Q.hot = hot; const c = new THREE.Color(); for (let i = 0; i < Q.n; i++) Q.mesh.setColorAt(i, c.set(hot ? (i % 2 ? '#ff2a2a' : '#ffc21a') : (Q.cols ? Q.cols[i % 2] : (i % 2 ? '#ff4fd8' : '#40e8ff')))); Q.mesh.instanceColor.needsUpdate = true; }
     const beat = Math.pow(Math.abs(Math.sin(t * Math.PI / 0.48)), 3), spd = hot ? 14 : 8;
     for (let i = 0; i < Q.n; i++) { const a = i / Q.n * Math.PI * 2; const h = 0.25 + (0.5 + 0.5 * Math.sin(t * spd + i * 0.9)) * (0.6 + beat * 1.4) * (hot ? 1.4 : 1); dummy.position.set(Q.cx + Math.cos(a) * Q.R, Q.y + h / 2, Q.cz + Math.sin(a) * Q.R); dummy.rotation.set(0, -a, 0); dummy.scale.set(1, h, 1); dummy.updateMatrix(); Q.mesh.setMatrixAt(i, dummy.matrix); }
     Q.mesh.instanceMatrix.needsUpdate = true; }
@@ -501,7 +538,7 @@ export function applyCostume(b, eq) {
 export function loadWorld(wi, opts = {}) {
   disposeScene(scene);
   const def = WORLDS[wi]; const env = def.env;
-  Object.assign(S, { active: true, wi, def, t: 0, solids: [], coins: [], bots: [], enemies: [], crates: [], chests: [], rings: [], pads: [], lasers: [], walls: [], pylons: [], magnets: [], switches: [], toasts: [], movers: [], decorAnim: [], pieces: [], goal: null, boss: null, flowers: [], done: false, paused: false, plights: 0, toys: [], cables: [], shrooms: [], emitters: [], popups: [], rfx: [], popupLog: [], eq: null, spl: null, fovKick: 0, slowT: 0, fwT: 0, combo: 0, lastCoinT: -9, hitStop: 0 });
+  Object.assign(S, { active: true, wi, def, t: 0, solids: [], coins: [], bots: [], enemies: [], crates: [], chests: [], rings: [], pads: [], lasers: [], walls: [], pylons: [], magnets: [], switches: [], toasts: [], movers: [], decorAnim: [], pieces: [], goal: null, boss: null, route: null, flowers: [], done: false, paused: false, plights: 0, toys: [], cables: [], shrooms: [], emitters: [], popups: [], rfx: [], popupLog: [], eq: null, spl: null, fovKick: 0, slowT: 0, fwT: 0, combo: 0, lastCoinT: -9, hitStop: 0 });
   S.stats = { coins: 0, bots: 0, enemies: 0, golden: false, piece: false, captain: false, time: 0, chests: 0, kicks: 0, cables: 0, maxCombo: 0, notes: 0 };
   scene = new THREE.Scene(); scene.fog = new THREE.Fog(env.fog, env.fogNear, env.fogFar);
   scene.add(makeSky(env)); scene.add(makeSea(env));
@@ -554,7 +591,7 @@ function hurt(fromX, fromZ, src) {
 }
 function respawn(full) { const P = S.P; P.x = P.safe[0]; P.y = P.safe[1] + 0.2; P.z = P.safe[2]; P.vx = P.vy = P.vz = 0; if (full) P.hp = MAX_HP; P.inv = INV_TIME; P.hovering = false; hoverHum(false); emit(P.x, P.y + 0.8, P.z, { n: 24, color: ['#7ff7ff', '#ffffff'], speed: 3 }); updateHud(); }
 function addCoins(n, x, y, z) { S.stats.coins += n; if (S.P) S.P.happyT = 0.45; if (S.t - S.lastCoinT < 1.4) S.combo++; else S.combo = 1; S.lastCoinT = S.t; S.stats.maxCombo = Math.max(S.stats.maxCombo, S.combo); sfx.coinCombo(S.combo); if (S.combo >= 5 && S.combo % 5 === 0 && S.P) { popup('KOMBO x' + S.combo + '!', S.P.x, S.P.y + 2.3, S.P.z, '#7ff7ff', 0.85); buzz(12); } updateHud(); }
-function popCoins(x, y, z, n) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 3; S.coins.push({ x, y, z, alive: true, ph: Math.random() * 6, fly: 0.55, vx: Math.cos(a) * sp, vy: 7 + Math.random() * 4, vz: Math.sin(a) * sp }); } }
+function popCoins(x, y, z, n) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 3; S.coins.push({ x, y, z, alive: true, pop: true, ph: Math.random() * 6, fly: 0.55, vx: Math.cos(a) * sp, vy: 7 + Math.random() * 4, vz: Math.sin(a) * sp }); } }
 function breakCrate(c) { if (!c.alive) return; c.alive = false; c.s.active = false; c.g.visible = false; sfx.crate(); sfx.crunch(); splinters(c.x, c.y + 0.5, c.z, 16); popup('+' + c.coins, c.x, c.y + 1.6, c.z, '#ffe36b', 0.7); hooks.shake && hooks.shake(0.12); ringFx(c.x, c.y + 0.1, c.z, '#ffd23f', 0.6, 0.45, 2.2); emit(c.x, c.y + 0.5, c.z, { n: 22, color: ['#c98a4a', '#ffd23f', '#ffffff'], speed: 5, size: 0.4 }); popCoins(c.x, c.y + 0.6, c.z, c.coins); progress(); }
 function openChest(c) { if (c.open) return; c.open = true; sfx.chest(); const lucky = Math.random() < 0.35; popCoins(c.x, c.y + 1, c.z, lucky ? c.coins * 2 : c.coins); confetti(c.x, c.y + 1.2, c.z, 50, 6); emit(c.x, c.y + 1, c.z, { n: 40, color: ['#ffe36b', '#ffffff'], speed: 6, size: 0.5 }); S.stats.chests++; hooks.toast(lucky ? 'GYLLEN SKATT! Dobbelt mynter!' : 'Skattekiste! +' + c.coins + ' mynter', 1800); progress(); }
 function killEnemy(e, bounce) { if (!e.alive) return; e.alive = false; e.dieT = 0.75; if (e.g.userData.mat) e.g.userData.mat.emissive.setRGB(0.45, 0.45, 0.45); emit(e.g.position.x, e.g.position.y + 1.3, e.g.position.z, { n: 10, color: ['#ffe36b', '#ffffff'], speed: 3, size: 0.5, grav: 0 }); sfx.pop(); emit(e.g.position.x, e.g.position.y + 0.6, e.g.position.z, { n: 26, color: ['#ffffff', '#ffd23f', '#ff9a2e'], speed: 6, size: 0.45 }); popCoins(e.g.position.x, e.g.position.y + 0.8, e.g.position.z, 3); S.stats.enemies++; hooks.shake && hooks.shake(0.15); buzz(20); if (bounce) { S.P.vy = 13; S.P.hoverT = HOVER_TIME; } progress(); }
@@ -709,7 +746,7 @@ function updateEntities(dt, P) {
     if (c.mag) { const dx = P.x - c.x, dy = pc - c.y, dz = P.z - c.z, d = Math.hypot(dx, dy, dz) || 1; const sp = Math.min(d / dt, 16 + (c.magT = (c.magT || 0) + dt) * 30); c.x += dx / d * sp * dt; c.y += dy / d * sp * dt; c.z += dz / d * sp * dt; }
     if (!c.mag && !(c.fly > 0) && Math.hypot(c.x - P.x, c.y - pc, c.z - P.z) < 2.6) c.mag = true;
     if (Math.abs(c.x - P.x) < 1.35 && Math.abs(c.z - P.z) < 1.35 && Math.abs(c.y - pc) < 1.5) { c.alive = false; addCoins(1); emit(c.x, c.y, c.z, { n: 5, color: ['#ffe36b', '#ffffff'], speed: 2, size: 0.3, grav: 0 }); continue; }
-    if (ci < 520) { dummy.position.set(c.x, c.y + Math.sin(t * 3 + c.ph) * 0.1, c.z); dummy.rotation.set(0, t * 3 + c.ph, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); coinMesh.setMatrixAt(ci++, dummy.matrix); }
+    if (ci < 520) { dummy.position.set(c.x, c.y + Math.sin(t * 3 + c.ph) * 0.1, c.z); dummy.rotation.set(0, t * 3 + c.ph, 0); dummy.scale.setScalar(c.pop ? 0.72 : 1); dummy.updateMatrix(); coinMesh.setMatrixAt(ci++, dummy.matrix); }
   }
   coinMesh.count = ci; coinMesh.instanceMatrix.needsUpdate = true;
   // mini-boter
@@ -717,7 +754,7 @@ function updateEntities(dt, P) {
     const b = m.b; m.t += dt;
     if (m.state === 'stuck') {
       const dN = Math.hypot(P.x - m.x, P.z - m.z); const ex = dN < 8 && Math.abs(P.y - m.y) < 6; m.ex = (m.ex || 0) + ((ex ? 1 : 0) - (m.ex || 0)) * Math.min(1, dt * 5);
-      const hop = ex ? Math.abs(Math.sin(m.t * 7)) * 0.38 : Math.abs(Math.sin(m.t * 3)) * 0.05; if (m.drop > 0) { m.drop = Math.max(0, m.drop - dt * 9); if (m.drop === 0) { sfx.fanfare(); confetti(m.x, m.y + 2, m.z, 80, 8); ringFx(m.x, m.y + 0.1, m.z, '#ffe36b', 1, 0.8, 4); hooks.shake && hooks.shake(0.3); buzz(40); popup('KAPTEIN-BOT!', m.x, m.y + 3, m.z, '#ffe36b', 1); } } b.root.position.y = m.y + hop + (m.drop || 0);
+      const hop = ex ? Math.abs(Math.sin(m.t * 7)) * 0.38 : Math.abs(Math.sin(m.t * 3)) * 0.05; if (m.drop > 0) { m.drop = Math.max(0, m.drop - dt * 9); if (m.drop === 0) { sfx.fanfare(); confetti(m.x, m.y + 2, m.z, 80, 8); ringFx(m.x, m.y + 0.1, m.z, '#ffe36b', 1, 0.8, 4); hooks.shake && hooks.shake(0.3); buzz(40); popup(m.capName || 'KAPTEIN-BOT!', m.x, m.y + 3, m.z, '#ffe36b', 1); } } b.root.position.y = m.y + hop + (m.drop || 0);
       if (ex) { const w = Math.sin(m.t * 18) * 0.45; b.arms[0].rotation.z = -2.5 - w; b.arms[1].rotation.z = 2.5 + w; b.legs[0].rotation.x = Math.sin(m.t * 14) * 0.3; b.legs[1].rotation.x = -Math.sin(m.t * 14) * 0.3; b.body.rotation.z = Math.sin(m.t * 9) * 0.12; }
       else { b.arms[1].rotation.z = 2.4 + Math.sin(m.t * 9) * 0.5; b.arms[0].rotation.z = -0.35; b.legs[0].rotation.x = 0; b.legs[1].rotation.x = 0; b.body.rotation.z = 0; }
       b.root.rotation.y += angDiff(b.root.rotation.y, Math.atan2(P.x - m.x, P.z - m.z)) * Math.min(1, dt * 3);
@@ -813,6 +850,10 @@ function updateEntities(dt, P) {
   const pt = S.def.env.particles; if (S.t % 0.12 < dt) { const a = Math.random() * Math.PI * 2, d = 4 + Math.random() * 16; const x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d - 4;
     if (pt === 'fireflies') emit(x, P.y + Math.random() * 5, z, { n: 1, color: Math.random() < 0.5 ? '#7fffd0' : '#ff8cf2', speed: 0.5, grav: -0.1, life: 3, size: 0.35 });
     else if (pt === 'embers') emit(x, P.y - 2 + Math.random() * 3, z, { n: 1, color: Math.random() < 0.5 ? '#ff6fd8' : '#7ff0ff', speed: 0.3, grav: -0.8, life: 3, size: 0.3 });
+    else if (pt === 'snow') emit(x, P.y + 4 + Math.random() * 5, z, { n: 2, color: '#ffffff', speed: 0.35, grav: 0.7, life: 4, size: 0.3 });
+    else if (pt === 'lava') emit(x, P.y - 3 + Math.random() * 2, z, { n: 1, color: Math.random() < 0.6 ? '#ff7a1a' : '#ffd23f', speed: 0.4, grav: -1.8, life: 2.6, size: 0.34 });
+    else if (pt === 'candy') emit(x, P.y + Math.random() * 5, z, { n: 1, color: ['#ff7cf0', '#7ff7ff', '#fff36b', '#a8ff7a'][Math.floor(Math.random() * 4)], speed: 0.3, grav: -0.2, life: 2.6, size: 0.32 });
+    else if (pt === 'stars') emit(x, P.y + Math.random() * 6, z, { n: 1, color: Math.random() < 0.5 ? '#ffffff' : '#ffe36b', speed: 0.1, grav: 0, life: 2.5, size: 0.28 });
     else if (pt === 'workshop') emit(x, P.y - 1.5 + Math.random() * 2, z, { n: 1, color: Math.random() < 0.5 ? '#ffd23f' : '#ff9a2e', speed: 0.3, grav: -1.4, life: 2.6, size: 0.3 });
     else emit(x, P.y + 1 + Math.random() * 5, z, { n: 1, color: '#ffffff', speed: 0.2, grav: 0, life: 2, size: 0.22 }); }
   seaMat.uniforms.t.value = t;
@@ -831,13 +872,13 @@ function bossHit() {
   const dx = P.x - b.s.x, dz = P.z - b.s.z, d = Math.hypot(dx, dz) || 1; P.vy = 15; P.vx = dx / d * 9; P.vz = dz / d * 9; P.grounded = false; P.ground = null;
   emit(b.s.x, b.y + 3, b.s.z, { n: 60, color: ['#ffe36b', '#ff4fd8', '#ffffff'], speed: 10, size: 0.6 });
   hooks.boss && hooks.boss(b.hits); progress();
-  if (b.hits >= 3) { S.slowT = 1.0; popup('KNOCKOUT!', b.s.x, b.y + 6, b.s.z, '#ff4fd8', 1.4); buzz([60, 40, 120]); b.state = 'defeat'; b.t = 0; sfx.fanfare(); hooks.toast('Mecha-billen er slått! ★★★', 2500); }
+  if (b.hits >= 3) { S.slowT = 1.0; popup('KNOCKOUT!', b.s.x, b.y + 6, b.s.z, '#ff4fd8', 1.4); buzz([60, 40, 120]); b.state = 'defeat'; b.t = 0; sfx.fanfare(); hooks.toast(b.name + ' er slått! ★★★', 2500); }
   else hooks.toast(b.hits === 1 ? 'TREFF! 2 igjen!' : 'TREFF! Én til!', 1500);
 }
 function updateBoss(dt, P) {
   const b = S.boss, B = b.B, s = b.s; b.t += dt;
   const onArena = Math.hypot(P.x - b.cx, P.z - b.cz) < b.R && P.y > b.y - 1;
-  if (b.state === 'sleep') { B.g.position.y = b.y + Math.sin(S.t * 1.5) * 0.05; if (onArena) { b.state = 'roar'; b.t = 0; startMusic('boss'); hooks.boss && hooks.boss(0, true); hooks.toast('MECHA-BILLEN! Vent til den er svimmel – hopp så på den glødende kjernen!', 3400); sfx.slam(); } }
+  if (b.state === 'sleep') { B.g.position.y = b.y + Math.sin(S.t * 1.5) * 0.05; if (onArena) { b.state = 'roar'; b.t = 0; startMusic('boss'); hooks.boss && hooks.boss(0, true); hooks.toast(b.name.toUpperCase() + '! Vent til den er svimmel – hopp så på den glødende kjernen!' + (b.beam ? ' Hopp over laserstrålen!' : ''), 3400); sfx.slam(); } }
   else if (b.state === 'roar') { B.g.position.y = b.y + Math.abs(Math.sin(b.t * 14)) * 0.15; if (b.t > 1.6) { b.state = 'walk'; b.t = 0; } }
   else if (b.state === 'walk') {
     const ty = Math.atan2(P.x - s.x, P.z - s.z); b.yaw += angDiff(b.yaw, ty) * Math.min(1, dt * 1.8);
@@ -849,13 +890,13 @@ function updateBoss(dt, P) {
   }
   else if (b.state === 'slam') {
     const k = b.t; B.g.position.y = b.y + (k < 0.55 ? Math.sin(k / 0.55 * Math.PI / 2) * 1.8 : Math.max(0, 1.8 - (k - 0.55) * 14));
-    if (k > 0.68 && !b.waveOn && b.t < 0.8) { b.waveOn = true; b.waveR = 2.5; b.wave.visible = true; sfx.slam(); hooks.shake && hooks.shake(0.5); emit(s.x, b.y + 0.3, s.z, { n: 40, color: ['#ff4fd8', '#ffffff'], speed: 8, flat: true, size: 0.6 }); }
+    if (k < 0.3) b.slammed = false; if (k > 0.68 && !b.slammed) { b.slammed = true; bossWaves(b); sfx.slam(); hooks.shake && hooks.shake(0.5); emit(s.x, b.y + 0.3, s.z, { n: 40, color: [BOSSK[b.kind].wave, '#ffffff'], speed: 8, flat: true, size: 0.6 }); }
     if (k > 1.0) { b.state = 'stunned'; b.t = 0; hooks.toast('Den er svimmel! Hopp på den glødende kjernen!', 1800); }
   }
   else if (b.state === 'stunned') { b.lower += (1 - b.lower) * Math.min(1, dt * 6); if (b.t > 5.0) { b.state = 'walk'; b.t = 0; } }
   else if (b.state === 'hurt') { b.lower += (0 - b.lower) * Math.min(1, dt * 6); B.g.position.y = b.y + Math.abs(Math.sin(b.t * 20)) * 0.2; if (b.t > 1.2) { b.state = 'walk'; b.t = 0; } }
   else if (b.state === 'defeat') { B.g.rotation.z = Math.sin(b.t * 30) * 0.05 * (2.5 - b.t); if (S.t % 0.15 < dt) { emit(s.x + (Math.random() - 0.5) * 4, b.y + 2 + Math.random() * 2, s.z + (Math.random() - 0.5) * 4, { n: 30, color: ['#ffe36b', '#ff4fd8', '#40e8ff', '#ffffff'], speed: 8, size: 0.6 }); sfx.pop(); }
-    if (b.t > 2.4) { b.state = 'dead'; B.g.visible = false; s.active = false; confetti(s.x, b.y + 3, s.z, 120, 10); hooks.boss && hooks.boss(3, false); const cap = W.bot(s.x, b.y, s.z, { captain: true, color: '#ffd23f' }); cap.drop = 12; S.fwT = 3.2; popCoins(s.x, b.y + 5, s.z, 24); hooks.shake && hooks.shake(0.4); W.goal(b.cx, b.y, b.cz - 8, true); startMusic(S.def.music); } }
+    if (b.t > 2.4) { b.state = 'dead'; B.g.visible = false; s.active = false; confetti(s.x, b.y + 3, s.z, 120, 10); hooks.boss && hooks.boss(3, false); const cap = W.bot(s.x, b.y, s.z, { captain: true, color: b.capCol }); cap.capName = b.cap; cap.drop = 12; b.wq.forEach(q => { q.done = true; q.m.visible = false; }); S.fwT = 3.2; popCoins(s.x, b.y + 5, s.z, 24); hooks.shake && hooks.shake(0.4); W.goal(b.cx, b.y, b.cz - 8, true); startMusic(S.def.music); } }
   if (b.state !== 'stunned' && b.state !== 'hurt') b.lower += (0 - b.lower) * Math.min(1, dt * 4);
   // visuelt
   if (b.state !== 'slam' && b.state !== 'roar' && b.state !== 'hurt' && b.state !== 'sleep') B.g.position.y = b.y;
@@ -866,7 +907,9 @@ function updateBoss(dt, P) {
   const ce = b.state === 'stunned' ? 3 + Math.sin(S.t * 14) * 1.5 : 1.2; B.core.material.emissiveIntensity = ce; B.core.scale.setScalar(b.state === 'stunned' ? 1.15 + Math.sin(S.t * 10) * 0.08 : 0.9);
   b.flash = Math.max(0, b.flash - dt * 2); B.shell.emissive.setRGB(b.flash, b.flash * 0.3, b.flash * 0.8);
   b.dizzy.visible = b.state === 'stunned'; if (b.dizzy.visible) { b.dizzy.position.set(s.x, s.y + 1.6, s.z); b.dizzy.rotation.y += dt * 4; }
-  if (b.waveOn) { b.waveR += dt * 9; b.wave.position.set(s.x, b.y + 0.25, s.z); b.wave.scale.setScalar(b.waveR); b.wave.material.opacity = Math.max(0, 1 - b.waveR / b.R); const d = Math.hypot(P.x - s.x, P.z - s.z); if (P.grounded && Math.abs(d - b.waveR) < 0.5 && P.y < b.y + 0.5) hurt(s.x, s.z); if (b.waveR > b.R) { b.waveOn = false; b.wave.visible = false; } }
+  for (const q of b.wq) { if (q.done) continue; if (q.d > 0) { q.d -= dt; continue; } q.m.visible = true; q.r += dt * 9 * q.dir; const ox = q.dir > 0 ? s.x : b.cx, oz = q.dir > 0 ? s.z : b.cz; q.m.position.set(ox, b.y + 0.25, oz); q.m.scale.setScalar(Math.max(0.1, q.r)); q.m.material.opacity = q.dir > 0 ? Math.max(0, 1 - q.r / b.R) : 0.9; const d = Math.hypot(P.x - ox, P.z - oz); if (P.grounded && Math.abs(d - q.r) < 0.5 && P.y < b.y + 0.5) hurt(s.x, s.z); if (q.r > b.R || q.r < 1.2) { q.done = true; q.m.visible = false; } }
+  if (b.beam) { const on = b.state === 'walk'; b.beam.visible = on; if (on) { const live = b.t > 0.7; b.beamA += dt * (0.9 + 0.35 * b.hits) * (live ? 1 : 0.3); const L = b.R - 1.5, ca = Math.cos(b.beamA), sa = Math.sin(b.beamA); b.beam.scale.set(L, live ? 1 : 0.35, live ? 1 : 0.35); b.beam.position.set(s.x + ca * L / 2, b.y + 0.55, s.z + sa * L / 2); b.beam.rotation.y = -b.beamA;
+    if (live) { const rx = P.x - s.x, rz = P.z - s.z, tt = rx * ca + rz * sa, perp = Math.abs(-rx * sa + rz * ca); if (tt > 1.2 && tt < L && perp < 0.5 && P.y < b.y + 1.0) hurt(s.x, s.z); if (S.t % 0.08 < dt) emit(s.x + ca * L, b.y + 0.55, s.z + sa * L, { n: 2, color: ['#ffe36b', '#ffffff'], speed: 2, size: 0.4, life: 0.4 }); } } }
   if (b.state === 'stunned' && P.hovering && Math.hypot(P.x - s.x, P.z - s.z) < 1.8 && P.y > s.y - 0.5) { b.laser += dt; if (S.t % 0.05 < dt) emit(s.x, s.y + 0.4, s.z, { n: 4, color: ['#7ff7ff', '#ffe36b'], speed: 3 }); if (b.laser > 0.35) { b.laser = 0; bossHit(); } }
 }
 function complete() {
