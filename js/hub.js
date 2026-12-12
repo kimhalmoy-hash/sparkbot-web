@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { grassTex, sandTex, rep, roundedBox, islandBody, rockTex, rng, spriteTex } from './tex.js';
 import { makeBot } from './robot.js';
 
-let scene, camera, hero, skyM, bots = [], ship, t = 0, mode = 'title', camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), smoke = [];
+let crew = [], cheerT = 0; let scene, camera, hero, skyM, bots = [], ship, t = 0, mode = 'title', camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), smoke = [];
 const gloss = (c, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: c, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 }, o));
 const COLS = ['#ff7eb6', '#ffd23f', '#7ce36b', '#a18bff', '#3fd0ff', '#ff9a2e', '#ff5f7a', '#2ed3a0'];
 export function initHub(renderer, h) {
@@ -49,8 +49,10 @@ function palm(x, z, s) {
   const crown = new THREE.Group(); crown.position.set(0.5, 4.06, 0); g.add(crown);
   for (let i = 0; i < 7; i++) { const shp = new THREE.Shape(); shp.moveTo(0, 0); shp.quadraticCurveTo(0.5, 0.35, 2.1, 0); shp.quadraticCurveTo(0.5, -0.35, 0, 0); const geo = new THREE.ShapeGeometry(shp, 8); const p = geo.attributes.position; for (let k = 0; k < p.count; k++) { const lx = p.getX(k); p.setZ(k, -lx * lx * 0.16); } geo.computeVertexNormals(); const leaf = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: i % 2 ? '#14c43a' : '#66f03a', side: THREE.DoubleSide })); leaf.rotation.order = 'YXZ'; leaf.rotation.y = i / 7 * Math.PI * 2; leaf.rotation.x = Math.PI / 2 + 0.15; leaf.castShadow = true; crown.add(leaf); }
 }
+export function hubInfo() { return { crew: crew.length, bots: bots.length, cheer: cheerT > 0 }; }
 export function setHubBots(list) {
   for (const b of bots) scene.remove(b.bot.root); bots = [];
+  if (!crew.length) [['#ff9a2e', 2.9, -0.4, '#ffe36b'], ['#2ed3a0', 0.9, 0.3, '#5ff4ff']].forEach(([acc, x, z, eye], i) => { const b = makeBot({ accent: acc, eye, scale: 0.62, jet: false }); b.root.position.set(x, 0, z); b.root.rotation.y = 0.35; b.setEye('happy'); if (i === 0) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.16, 24), gloss('#1d2f63')); cap.position.y = 0.06; b.hatSlot.add(cap); } scene.add(b.root); crew.push({ bot: b, ph: i * 1.7 }); });
   list.forEach((kind, i) => {
     const golden = kind === 'golden', cap = kind === 'captain';
     const b = makeBot({ accent: golden ? '#ffb800' : COLS[i % COLS.length], shell: golden ? '#ffd84a' : '#f6f8fc', eye: golden ? '#fff27a' : '#5ff4ff', scale: cap ? 0.8 : 0.6, jet: false });
@@ -59,6 +61,7 @@ export function setHubBots(list) {
   });
 }
 export function enterHub(m) {
+  cheerT = 2.5;
   mode = m; scene.add(hero.root); hero.root.position.set(0, 0, 3.6); hero.root.rotation.set(0, 0.25, 0); hero.root.visible = true; hero.root.scale.setScalar(1); hero.body.rotation.set(0, 0, 0); hero.body.scale.setScalar(1); hero.body.position.y = 0;
   hero.jetBeams.forEach(g => g.visible = false); if (hero.fx) [...hero.fx.tap, ...hero.fx.big, hero.fx.disc].forEach(m => m.visible = false); hero.fists.forEach(f => f.visible = false); hero.flaps.forEach(f => f.rotation.z = 0); hero.look(0, 0, 1); hero.legs.forEach(l => l.rotation.set(0, 0, 0));
 }
@@ -81,6 +84,9 @@ export function updateHub(dt) {
   if (h.hatSlot.children[0] && h.hatSlot.children[0].userData.spin) h.hatSlot.children[0].userData.spin.rotation.y += dt * 18;
   // reddede boter hopper og jubler
   for (const b of bots) { b.a += dt * b.sp; const x = b.cx + Math.cos(b.a) * b.d, z = b.cz + Math.sin(b.a) * b.d; const r = b.bot.root; r.position.set(x, Math.abs(Math.sin(t * 5 + b.ph)) * 0.45, z); r.rotation.y = -b.a; b.bot.arms[0].rotation.z = -2.4 + Math.sin(t * 10 + b.ph) * 0.4; b.bot.arms[1].rotation.z = 2.4 - Math.sin(t * 10 + b.ph) * 0.4; b.bot.legs[0].rotation.x = Math.sin(t * 10 + b.ph) * 0.5; b.bot.legs[1].rotation.x = -Math.sin(t * 10 + b.ph) * 0.5; }
+  cheerT -= dt; const ch = cheerT > 0 ? 1 : 0;
+  for (const c of crew) { const b = c.bot; const w = Math.sin(t * 8 + c.ph); b.arms[1].rotation.z = 2.4 + w * 0.5; b.arms[0].rotation.z = ch ? -2.4 - w * 0.5 : -0.35; b.root.position.y = Math.abs(Math.sin(t * (ch ? 7 : 2.2) + c.ph)) * (ch ? 0.35 : 0.05); b.blinkT -= dt; b.setEye(b.blinkT < 0.12 ? 'blink' : 'happy'); if (b.blinkT < 0) b.blinkT = 2 + Math.random() * 2; b.antenna.rotation.z = Math.sin(t * 3 + c.ph) * 0.15; }
+  for (const b of bots) { if (ch) b.bot.root.position.y += Math.abs(Math.sin(t * 9 + b.ph)) * 0.35; b.bot.body.rotation.z = Math.sin(t * 6 + b.ph) * 0.12; b.bot.blinkT -= dt; b.bot.setEye(b.bot.blinkT < 0.12 ? 'blink' : 'happy'); if (b.bot.blinkT < 0) b.bot.blinkT = 2 + Math.random() * 3; }
   for (const s of smoke) s.position.y = s.userData.base + Math.sin(t * 0.6 + s.position.x) * 0.5;
   ship.position.y = Math.sin(t * 1.1) * 0.05;
 }

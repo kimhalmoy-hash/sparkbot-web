@@ -45,13 +45,15 @@ export const WORLDS = [
       W.crate(-2, 0, 2.5, { coins: 4 });
       W.chest(-6.2, 1.2, -46.8, { coins: 12 });
       W.decorIsland(26, -1, -40, 8); W.decorIsland(-30, -1, -70, 10); W.decorIsland(-24, -1, 8, 6); W.decorIsland(30, -1, -95, 7);
+      W.toy(2.8, 0, -1.8, 'ball'); W.toy(-2, 1.2, -48.5, 'ball'); W.toy(1.5, 2.4, -101.5, 'ball'); W.cable(3, 1.2, -23); W.cable(-2.5, 1.2, -56.5);
+      W.birds(0, 22, -50, 26, 5); W.butterflies(0, 0, -1, 4.5, 4); W.butterflies(0, 1.2, -52, 6, 5); W.butterflies(0, 2.4, -100, 5, 3);
     },
   },
   {
     id: 'sky', name: 'Sky-verkstedet', en: 'Sky Workshop', music: 'sky', gadget: 'turbo',
     card: ['#ffb7d9', '#ffd56b'],
     env: { skyTop: '#2f5bff', skyHor: '#ff8fbf', skyBot: '#ffc9a0', fog: '#ffb8d4', fogNear: 70, fogFar: 250, sun: '#ffd9a8', sunI: 3.4, sunDir: [0.5, 0.9, 0.35], hemiSky: '#c9c4ff', hemiGround: '#ffaa70', hemiI: 1.5,
-      sea: { y: -7, deep: '#f59ad8', shallow: '#fff0f8', spark: '#ffe27a', speed: 0.35, cloud: true }, clouds: 24, particles: 'sparkle' },
+      sea: { y: -7, deep: '#f59ad8', shallow: '#fff0f8', spark: '#ffe27a', speed: 0.35, cloud: true }, clouds: 24, particles: 'workshop' },
     start: [0, 0, 3],
     build(W) {
       W.island(0, 0, 0, 6, 'brass', { depth: 4 }); W.gearDeco(-7.5, 3, -2, 3, 'z', 0.4); W.gearDeco(7, 2, 1, 2.2, 'z', -0.6); W.pipe(-4, 0, 3, 3); W.lamp(4.3, 0, 3);
@@ -81,7 +83,9 @@ export const WORLDS = [
       W.island(0, 9, -106, 6, 'cloud', { depth: 3 }); W.bot(-2.4, 9, -104.6, { color: '#a18bff' });
       W.goal(0, 9, -109.5);
       W.gearDeco(14, 6, -30, 4, 'x', 0.25); W.gearDeco(-15, 12, -70, 5, 'z', -0.2); W.gearDeco(15, 14, -100, 4.5, 'z', 0.3);
-      W.balloon(-12, 10, -20); W.balloon(13, 16, -78); W.balloon(-14, 18, -110);
+      W.balloon(-12, 10, -20); W.balloon(13, 16, -78); W.balloon(-14, 18, -110); W.balloon(18, 6, -50);
+      W.toy(2.5, 0, -2, 'orb'); W.toy(-2.5, 8, -60, 'orb'); W.cable(-2.6, 0, -2.4); W.cable(1.5, 8, -60.5);
+      W.steam(-4, 1.75, 3); W.pipe(3, 8, -35.5, 2); W.steam(3, 9.1, -35.5);
     },
   },
   {
@@ -115,6 +119,8 @@ export const WORLDS = [
       W.goal(0, 3, -110);
       W.island(10, -0.5, -27, 2.5, 'jungle', { depth: 3 }); W.bot(10, -0.5, -27, { golden: true }); W.fern(11, -0.5, -25.6, 0.8);
       W.jungleBackdrop();
+      W.toy(2, 0, -1.5, 'spore'); W.toy(-1.5, 0, -50, 'spore'); W.cable(1.5, 0, -49); W.cable(-2, 3, -104.5);
+      W.glowShroom(4.5, 0, -55.5, 0.9); W.glowShroom(-4.2, 0, -54, 0.8); W.glowShroom(-3.6, 0, 1.5, 0.9); W.glowShroom(3.8, 3, -106.5, 1);
     },
   },
   {
@@ -149,6 +155,7 @@ export const WORLDS = [
       for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; W.neonPillar(Math.cos(a) * 13.6, 16, -114 + Math.sin(a) * 13.6, i % 2 ? '#ff4fd8' : '#40e8ff', 2.2); }
       W.boss(0, 16, -116, 12);
       W.neonBackdrop();
+      W.toy(2.2, 0, -1, 'holo'); W.toy(-5, 16, -110, 'holo'); W.cable(2.5, 0, -31.5); W.cable(-7, 16, -108); W.eqRing(0, 16, -114, 12.1, 36);
     },
   },
 ];

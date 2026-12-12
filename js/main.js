@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as Game from './game.js';
 import { WORLDS } from './worlds.js';
-import { initHub, enterHub, setHubMode, updateHub, renderHub, setHubBots } from './hub.js';
+import { initHub, enterHub, setHubMode, updateHub, renderHub, setHubBots, hubInfo } from './hub.js';
 import { unlockAudio, sfx, setMuted, isMuted, startMusic, hoverHum } from './audio.js';
 
 const $ = id => document.getElementById(id);
@@ -121,7 +121,7 @@ function renderHubUI() {
   $('hubCoins').textContent = save.coins;
   const tot = save.worlds.reduce((a, w) => a + w.bots.filter(Boolean).length, 0), gold = save.worlds.filter(w => w.golden).length, pcs = save.worlds.filter(w => w.piece).length;
   $('hubStats').innerHTML = 'Reddet mannskap: <b>' + tot + '/20</b> · Gylne boter: <b>' + gold + '/4</b> · Puslebiter: <b>' + pcs + '/3</b>';
-  $('worlds').innerHTML = WORLDS.map((w, i) => { const s = save.worlds[i]; const lk = !unlocked(i); return '<button class="wcard' + (lk ? ' locked' : '') + '" data-w="' + i + '" style="background:linear-gradient(135deg,' + w.card[0] + ',' + w.card[1] + ')"><div class="wn">' + (i + 1) + '. ' + w.name + '</div><div class="we">' + w.en + (w.gadget ? ' · ' + (w.gadget === 'turbo' ? '⚡ Turbo-Rakett' : '🧲 Magnet-Puls') : '') + '</div><div class="wb"><span class="dots">' + s.bots.map(b => '<i class="' + (b ? 'on' : '') + '"></i>').join('') + '</span>' + (s.golden ? '★' : '') + (s.piece ? '✦' : '') + '</div>' + (lk ? '<span class="lock">🔒</span>' : s.done ? '<span class="done">✔</span>' : '') + '</button>'; }).join('');
+  $('worlds').innerHTML = WORLDS.map((w, i) => { const s = save.worlds[i]; const lk = !unlocked(i); return '<button class="wcard' + (lk ? ' locked' : '') + '" data-w="' + i + '" style="background:linear-gradient(135deg,' + w.card[0] + ',' + w.card[1] + ')"><div class="wn">' + (i + 1) + '. ' + w.name + '</div><div class="we">' + w.en + (w.gadget ? ' · ' + (w.gadget === 'turbo' ? '⚡ Turbo-Rakett' : '🧲 Magnet-Puls') : '') + '</div><div class="wb"><span class="dots">' + s.bots.map(b => '<i class="' + (b ? 'on' : '') + '"></i>').join('') + '</span><b class="bcount">' + s.bots.filter(Boolean).length + '/5</b><span class="bdg' + (s.golden ? ' on' : '') + '" title="Gyllen bot">★</span>' + '<span class="bdg pz' + (s.piece ? ' on' : '') + '" title="Puslebit">✦</span>' + '</div>' + (lk ? '<span class="lock">🔒</span>' : s.done ? '<span class="done">✔</span>' : '') + '</button>'; }).join('');
   $('worlds').querySelectorAll('.wcard').forEach(b => b.onclick = () => { sfx.click(); startWorld(+b.dataset.w); });
   const c = daily();
   $('daily').innerHTML = '<b>★ Dagens stjerneutfordring</b>' + c.txt + ' · <b style="display:inline">+150</b>' + '<div class="dt">' + (save.daily.done ? '✔ Klart! Ny utfordring om ' + untilTomorrow() : 'Ny utfordring hver dag – kom tilbake i morgen!') + '</div>';
@@ -192,7 +192,7 @@ btn('bJump', v => touchJump = v); btn('bPunch', v => touchPunch = v); btn('bGadg
 const tz = $('touch');
 document.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' || screen !== 'play') return; if (e.target && e.target.closest && e.target.closest('button')) return;
-  if (e.clientX < innerWidth * 0.5 && stickId === null) { stickId = e.pointerId; stickO = { x: e.clientX, y: e.clientY }; const bw = base.offsetWidth; base.style.left = (e.clientX - bw / 2) + 'px'; base.style.top = (e.clientY - bw / 2) + 'px'; base.style.bottom = 'auto'; base.classList.add('on'); touchMove = true; }
+  if (e.clientX < innerWidth * 0.55 && stickId === null) { stickId = e.pointerId; stickO = { x: e.clientX, y: e.clientY }; const bw = base.offsetWidth; base.style.left = (e.clientX - bw / 2) + 'px'; base.style.top = (e.clientY - bw / 2) + 'px'; base.style.bottom = 'auto'; base.classList.add('on'); touchMove = true; }
   else if (camId === null) { camId = e.pointerId; camLast = { x: e.clientX, y: e.clientY }; }
 }, { passive: false });
 document.addEventListener('pointermove', e => {
@@ -213,6 +213,6 @@ function loop(now) {
   fpsAcc += dt; fpsN++;
 }
 // Testkrok
-window.SB = { Game, save: () => save, show, startWorld, screen: () => screen, WORLDS, setCoins: n => { save.coins = n; persist(); }, renderHubUI };
+window.SB = { Game, save: () => save, show, startWorld, screen: () => screen, WORLDS, setCoins: n => { save.coins = n; persist(); }, renderHubUI, hubInfo };
 show('title');
 requestAnimationFrame(t => { last = t; loop(t); setTimeout(() => $('loading').hidden = true, 150); });

@@ -104,8 +104,9 @@ body.touch .desk-only { display: none; }
 .wcard { border-radius: 18px; padding: 10px 10px 9px; text-align: left; color: #fff; position: relative; min-height: 96px; box-shadow: 0 5px 0 rgba(0,0,0,.25); border: 2px solid rgba(255,255,255,.55); overflow: hidden; }
 .wcard .wn { font-weight: 700; font-size: 18px; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
 .wcard .we { font-size: 12px; opacity: .9; }
-.wcard .wb { margin-top: 6px; font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.wcard .wb { margin-top: 6px; font-size: 14px; line-height: 16px; display: flex; gap: 5px; align-items: center; flex-wrap: nowrap; white-space: nowrap; }
 .wcard .dots { display: flex; gap: 3px; } .wcard .dots i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,.35); } .wcard .dots i.on { background: #fff; box-shadow: 0 0 6px #fff; }
+.wcard .bcount { font-size: 12px; line-height: 16px; background: rgba(0,0,0,.22); border-radius: 8px; padding: 0 6px; } .wcard .bdg { font-size: 11px; width: 16px; height: 16px; line-height: 1; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(0,0,0,.2); color: rgba(255,255,255,.45); } .wcard .bdg.on { background: #ffe36b; color: #8a5a00; box-shadow: 0 0 8px #ffe36b; } .wcard .bdg.pz.on { background: #7ff0ff; color: #0a5a7a; box-shadow: 0 0 8px #7ff0ff; }
 .wcard.locked { filter: grayscale(.7) brightness(.75); }
 .wcard .lock { position: absolute; right: 8px; top: 8px; font-size: 20px; }
 .wcard .done { position: absolute; right: 8px; top: 6px; font-size: 18px; color: #fff36b; }
@@ -114,7 +115,7 @@ body.touch .desk-only { display: none; }
 .daily b { font-size: 16px; display: block; } .daily .dt { opacity: .8; font-size: 12px; }
 .wardrobe { white-space: nowrap; }
 @media (orientation: portrait) { .worlds { grid-template-columns: 1fr 1fr; } .row2 { flex-direction: column; } }
-@media (orientation: landscape) and (max-height: 500px) { #hub { flex-direction: row; } .hub-top { position: absolute; left: 0; top: 0; right: 0; } .hub-panel { margin: 66px 10px 10px auto; width: 56%; overflow-y: auto; max-height: calc(100% - 76px); padding: 10px; } .worlds { grid-template-columns: 1fr 1fr; } .wcard { min-height: 78px; } .row2 { flex-direction: row; } }
+@media (orientation: landscape) and (max-height: 500px) { #hub { flex-direction: row; } .hub-top { position: absolute; left: 0; top: 0; right: 0; } .hub-panel { margin: 66px 10px 10px auto; width: 56%; overflow-y: auto; max-height: calc(100% - 76px); padding: 10px; } .worlds { grid-template-columns: 1fr 1fr; } .wcard { min-height: 0; padding: 7px 10px 7px; } .wcard .wn { font-size: 16px; } .wcard .wb { margin-top: 4px; } .row2 { flex-direction: row; } }
 
 /* Garderobe */
 .tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
