@@ -165,6 +165,7 @@ WORLDS.forEach((w, i) => { w.galaxy = Math.floor(i / 5); });
 export const GALAXIES = [{ name: 'Soløya', ico: '🏝️' }, { name: 'Nordlys-kvadranten', ico: '❄️' }, { name: 'Ild & Godteri', ico: '🌋' }, { name: 'Stjerne-riket', ico: '🌟' }];
 
 export const TOASTS = {
+  grab: { touch: 'Trykk PLUKK OPP ✋ – Sparkbot løfter leken! Trykk KAST for å treffe fiender, kasser og blinker!', key: 'Trykk E for å plukke opp – E / F / Shift for å KASTE på fiender, kasser og blinker!' },
   move: { touch: 'Dra spaken for å gå – følg myntene!', key: 'Gå med WASD / piltaster – følg myntene!' },
   jump: { touch: 'Trykk HOPP for å hoppe!', key: 'Hopp med MELLOMROM!' },
   hover: { touch: 'Hopp – og HOLD HOPP i lufta for å sveve med jet-laseren!', key: 'Hopp – og HOLD MELLOMROM i lufta for å sveve!' },

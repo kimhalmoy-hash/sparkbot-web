@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as Game from './game.js';
 import { WORLDS, GALAXIES } from './worlds.js';
-import { initHub, enterHub, setHubMode, updateHub, renderHub, setHubBots, hubInfo } from './hub.js';
+import { initHub, enterHub, setHubMode, updateHub, renderHub, setHubBots, hubInfo, hubTap, wardrobeDrag, wardrobeReact, hubDebug, setHubEvents } from './hub.js';
 import { unlockAudio, sfx, setMuted, isMuted, startMusic, hoverHum } from './audio.js';
 
 const $ = id => document.getElementById(id);
@@ -49,6 +49,7 @@ const hooks = {
   hintPulse: on => $('hintBtn').classList.toggle('glow', on),
   boss(hits, show) { const b = $('bossBar'); if (show === true) b.hidden = false; if (show === false) setTimeout(() => b.hidden = true, 1200); $('bossFill').style.width = ((3 - hits) / 3 * 100) + '%'; },
   complete: onComplete,
+  grab(st) { const b = $('bGrab'); b.hidden = !st; b.classList.toggle('hold', st === 'hold'); $('grabLbl').textContent = st === 'hold' ? 'KAST' : 'PLUKK OPP'; $('grabIco').textContent = st === 'hold' ? '🚀' : '✋'; const tip = $('grabTip'); tip.hidden = !st || Game.isTouch; tip.innerHTML = st === 'hold' ? '<b>E</b> / <b>F</b> / <b>Shift</b> · Kast' : '<b>E</b> · Plukk opp'; },
 };
 function pop(id) { const e = $(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 
@@ -57,12 +58,20 @@ const hero = Game.buildHero(save.eq);
 initHub(renderer, hero);
 
 // ---------- Skjermer ----------
-let screen = 'title';
+let screen = 'title', hubTipShown = false;
+// Garderobe: dra for å snu Sparkbot · Stjernebasen: trykk for å plukke opp og kaste
+let wdDrag = null, hubPtr = null;
+canvas.addEventListener('pointerdown', e => { unlockAudio(); if (screen === 'wardrobe') { wdDrag = { x: e.clientX, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (er) {} } else if (screen === 'hub') hubPtr = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointermove', e => { if (wdDrag && e.pointerId === wdDrag.id) { wardrobeDrag(e.clientX - wdDrag.x); wdDrag.x = e.clientX; } });
+const endWd = e => { if (wdDrag && e.pointerId === wdDrag.id) wdDrag = null; };
+canvas.addEventListener('pointercancel', endWd);
+canvas.addEventListener('pointerup', e => { endWd(e); if (screen === 'hub' && hubPtr && Math.hypot(e.clientX - hubPtr.x, e.clientY - hubPtr.y) < 14) { const r = hubTap(e.clientX, e.clientY); if (r === 'pick') sfx.grab(); else if (r === 'throw') sfx.toss(); } hubPtr = null; });
+setHubEvents(ev => { if (ev === 'bullseye') { sfx.bullseye(); toast('BLINK! Mini-botene jubler! 🎯', 1600); } else if (ev === 'stack') { sfx.crate(); toast('KABOOM! Klossene ramler! 🧱', 1400); } else if (ev === 'land') sfx.thud(); });
 function show(name) {
   screen = name;
   for (const id of ['title', 'hud', 'touch', 'hub', 'wardrobe', 'pause', 'complete']) $(id).hidden = true;
   if (name === 'title') { $('title').hidden = false; enterHub('title'); setHubMode('title'); startMusic('hub'); refreshHubBots(); }
-  if (name === 'hub') { $('hub').hidden = false; enterHub('hub'); setHubMode('hub'); renderHubUI(); startMusic('hub'); refreshHubBots(); }
+  if (name === 'hub') { if (!hubTipShown) { hubTipShown = true; setTimeout(() => { if (screen === 'hub') toast('Tips: Trykk på en leke på øya – Sparkbot plukker den opp. Trykk igjen for å kaste! 🥥', 3200); }, 900); } $('hub').hidden = false; enterHub('hub'); setHubMode('hub'); renderHubUI(); startMusic('hub'); refreshHubBots(); }
   if (name === 'wardrobe') { $('wardrobe').hidden = false; enterHub('wardrobe'); setHubMode('wardrobe'); renderWardrobe(); }
   if (name === 'play') { $('hud').hidden = false; if (Game.isTouch) $('touch').hidden = false; }
   if (name === 'pause') { $('hud').hidden = false; $('pause').hidden = false; }
@@ -157,7 +166,7 @@ function renderWardrobe() {
     if (!own && it[4] && totalRescued() < it[4]) { sfx.deny(); toast('Redd ' + it[4] + ' mini-boter for å låse opp ' + it[1] + '! (' + totalRescued() + '/' + it[4] + ')', 2200); return; }
     if (!own) { if (save.coins < it[2]) { sfx.deny(); toast('Du trenger ' + (it[2] - save.coins) + ' mynter til – finn dem i verdenene!', 2000); return; } save.coins -= it[2]; save.owned[wdTab].push(id); sfx.buy(); toast(it[1] + ' kjøpt!', 1400); }
     else sfx.click();
-    save.eq[wdTab] = id; persist(); Game.setEquipped(save.eq); renderWardrobe();
+    save.eq[wdTab] = id; persist(); Game.setEquipped(save.eq); renderWardrobe(); wardrobeReact();
   });
 }
 
@@ -187,7 +196,7 @@ addEventListener('blur', () => { keys.clear(); syncKeys(); });
 function syncKeys() {
   const I = Game.input; let x = 0, y = 0; for (const k of keys) { const m = KM[k]; if (m === 'u') y += 1; if (m === 'd') y -= 1; if (m === 'l') x -= 1; if (m === 'r') x += 1; }
   if (!touchMove) { I.mx = x; I.my = y; }
-  I.jump = keys.has('Space') || touchJump; I.punch = keys.has('KeyF') || keys.has('KeyJ') || keys.has('ShiftLeft') || keys.has('ShiftRight') || mousePunch || touchPunch; I.gadget = keys.has('KeyE') || touchGadget; I.hint = keys.has('KeyH');
+  I.jump = keys.has('Space') || touchJump; I.punch = keys.has('KeyF') || keys.has('KeyJ') || keys.has('ShiftLeft') || keys.has('ShiftRight') || mousePunch || touchPunch; I.gadget = keys.has('KeyE') || touchGadget; I.grab = keys.has('KeyE') || keys.has('KeyG') || touchGrab; I.hint = keys.has('KeyH');
   I.camKey = (keys.has('KeyQ') ? -1 : 0) + (keys.has('KeyR') ? 1 : 0);
 }
 // ---------- Mus: dra = kamera, klikk = slag ----------
@@ -197,10 +206,10 @@ canvas.addEventListener('pointermove', e => { if (!drag || e.pointerType !== 'mo
 canvas.addEventListener('pointerup', e => { if (!drag || e.pointerType !== 'mouse') return; if (!drag.moved) { mousePunch = true; syncKeys(); setTimeout(() => { mousePunch = false; syncKeys(); }, 90); } drag = null; });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 // ---------- Berøring ----------
-let touchMove = false, touchJump = false, touchPunch = false, touchGadget = false, stickId = null, camId = null, stickO = { x: 0, y: 0 }, camLast = { x: 0, y: 0 };
+let touchGrab = false, touchMove = false, touchJump = false, touchPunch = false, touchGadget = false, stickId = null, camId = null, stickO = { x: 0, y: 0 }, camLast = { x: 0, y: 0 };
 const base = $('stickBase'), knob = $('stickKnob');
 function btn(id, set) { const el = $(id); el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); unlockAudio(); try { el.setPointerCapture(e.pointerId); } catch (er) {} el.classList.add('down'); set(true); syncKeys(); }); const up = e => { el.classList.remove('down'); set(false); syncKeys(); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up); }
-btn('bJump', v => touchJump = v); btn('bPunch', v => touchPunch = v); btn('bGadget', v => touchGadget = v);
+btn('bJump', v => touchJump = v); btn('bGrab', v => touchGrab = v); btn('bPunch', v => touchPunch = v); btn('bGadget', v => touchGadget = v);
 const tz = $('touch');
 document.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' || screen !== 'play') return; if (e.target && e.target.closest && e.target.closest('button')) return;
@@ -225,6 +234,6 @@ function loop(now) {
   fpsAcc += dt; fpsN++;
 }
 // Testkrok
-window.SB = { Game, save: () => save, show, startWorld, screen: () => screen, WORLDS, setCoins: n => { save.coins = n; persist(); }, renderHubUI, hubInfo, setGal: g => { hubGal = g; renderHubUI(); } };
+window.SB = { hubDebug, hubTap, Game, save: () => save, show, startWorld, screen: () => screen, WORLDS, setCoins: n => { save.coins = n; persist(); }, renderHubUI, hubInfo, setGal: g => { hubGal = g; renderHubUI(); } };
 show('title');
 requestAnimationFrame(t => { last = t; loop(t); setTimeout(() => $('loading').hidden = true, 150); });

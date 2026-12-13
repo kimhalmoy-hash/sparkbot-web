@@ -18,7 +18,7 @@
       <button id="btnPlay" class="big-btn play">▶ SPILL NÅ</button>
       <button id="btnBase" class="mid-btn">★ Stjernebasen</button>
     </div>
-    <div class="keys desk-only">WASD / piler · Mellomrom = hopp (hold = svev) · F / klikk = spinn-slag (hold = superspinn) · E = gadget · H = hint · Q/R = kamera</div>
+    <div class="keys desk-only">WASD / piler · Mellomrom = hopp (hold = svev) · F / klikk = spinn-slag (hold = superspinn) · E = plukk opp / kast (ellers gadget) · F / Shift = kast · H = hint · Q/R = kamera</div>
   </div>
 
   <div id="hud" hidden>
@@ -33,6 +33,7 @@
       <button id="muteBtn" class="round-btn" aria-label="Lyd"><svg viewBox="0 0 24 24"><path id="muteIco" d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/></svg></button>
       <button id="pauseBtn" class="round-btn" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
     </div>
+    <div id="grabTip" class="grabtip" hidden></div>
     <div id="bossBar" hidden><span id="bossName">MECHA-BILLEN</span><div class="bb"><i id="bossFill"></i></div></div>
   </div>
 
@@ -40,6 +41,7 @@
     <div id="stickBase"><div id="stickKnob"></div></div>
     <button id="bGadget" class="tbtn gadget" hidden><span class="tico" id="gIco">⚡</span><small id="gLbl">TURBO</small></button>
     <button id="bPunch" class="tbtn punch"><span>SLAG</span><small>hold=superspinn</small></button>
+    <button id="bGrab" class="tbtn grab" hidden><span class="tico" id="grabIco">✋</span><small id="grabLbl">PLUKK OPP</small></button>
     <button id="bJump" class="tbtn jump"><span>HOPP</span><small>hold = svev</small></button>
   </div>
 

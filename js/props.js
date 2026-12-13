@@ -1,5 +1,6 @@
 // Tema-pynt for Galakse 1–4 (nye baner). Installeres på W fra game.js.
 import * as THREE from 'three';
+import { buildPine } from './trees.js';
 import { rng, spriteTex } from './tex.js';
 
 let K;
@@ -16,9 +17,7 @@ export function installProps(W, k) {
   const std = (key, o) => M(key, () => new THREE.MeshStandardMaterial(o));
   Object.assign(W, {
     // ---- Is & snø ----
-    pine(x, y, z, s = 1) { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.8, 8), std('pinetr', { color: '#7a4a2a', roughness: 0.9 })); tr.position.y = 0.4; g.add(tr);
-      for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.05 - i * 0.26, 1.1, 9), std('pine', { color: '#0f8a7a', roughness: 0.75 })); c.position.y = 0.95 + i * 0.62; g.add(c); const sn = new THREE.Mesh(new THREE.ConeGeometry(0.62 - i * 0.16, 0.42, 9), std('pinesn', { color: '#ffffff', roughness: 0.6, emissive: '#bfefff', emissiveIntensity: 0.25 })); sn.position.y = 1.3 + i * 0.62; g.add(sn); }
-      shadowAll(g); add(g); S.decorAnim.push({ o: g, type: 'sway', ph: x + z }); },
+    pine(x, y, z, s = 1) { const g = buildPine(s, true, Math.abs(Math.round(x * 3 + z)) % 7); g.position.set(x, y, z); shadowAll(g); add(g); S.decorAnim.push({ o: g, type: 'sway', ph: x + z }); },
     icicleArch(x, y, z, s = 1) { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); const m = M('icearch', () => new THREE.MeshPhysicalMaterial({ color: '#9ff0ff', emissive: '#2a8ad0', emissiveIntensity: 0.45, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.88 }));
       const a = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.3, 10, 32, Math.PI), m); g.add(a); for (let i = 1; i < 9; i++) { const t = i / 9 * Math.PI; const c = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.5 + (i % 3) * 0.22, 6), m); c.position.set(Math.cos(t) * 2.4, Math.sin(t) * 2.4 - 0.45, 0); c.rotation.x = Math.PI; g.add(c); } add(g); },
     igloo(x, y, z, s = 1, rot = 0) { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); g.rotation.y = rot; const m = std('igloo', { color: '#f4fbff', roughness: 0.55, emissive: '#cfefff', emissiveIntensity: 0.2 }); const d = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), m); g.add(d); const door = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.9, 16, 1, false, 0, Math.PI), m); door.rotation.z = Math.PI / 2; door.rotation.y = Math.PI / 2; door.position.set(0, 0, 1.05); g.add(door); const hole = new THREE.Mesh(new THREE.CircleGeometry(0.32, 16, 0, Math.PI), std('iglh', { color: '#1d4a8a' })); hole.position.set(0, 0.01, 1.5); g.add(hole); shadowAll(g); add(g); },
