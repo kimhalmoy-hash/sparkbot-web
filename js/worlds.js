@@ -1,5 +1,5 @@
 // Fire håndlagde diorama-verdener + miljø. Koordinater: sti går mot -z.
-import { CORAL_LEVEL, NEW_LEVELS } from './levels.js';
+import { CORAL_LEVEL, NEW_LEVELS, course, track, THEMES, PILLARS } from './levels.js';
 const BASE = [
   {
     id: 'sunny', name: 'Soløy-bukta', en: 'Sunny Cove', music: 'sunny', gadget: null,
@@ -8,6 +8,7 @@ const BASE = [
       sea: { y: -2, deep: '#0046b4', shallow: '#00b8d4', spark: '#ffffff', speed: 1 }, clouds: 14, particles: 'sparkle' },
     start: [0, 0, 3],
     build(W) {
+      W = track(W);
       W.island(0, 0, 0, 7, 'grass', { depth: 5 });
       W.palm(-5, 0, -1.5, 1.1); W.palm(5.4, 0, 1.5, 1); W.palm(-3.8, 0, 4.5, 0.8); W.rock(5, 0, -3.5, 0.9); W.flowers(0, 0, 0, 6.2, 20);
       W.mushroomDeco(-5.6, 0, 2, 0.7, '#ff5f7a'); W.mushroomDeco(4.6, 0, 4.4, 0.55, '#ffb43a');
@@ -39,8 +40,7 @@ const BASE = [
       W.crate(2.2, 1.2, -81, { coins: 5 }); W.crate(3.4, 1.2, -79.4, { coins: 5 });
       W.ring(0, 4.2, -88.6, { dir: [0, 0.28, -1], power: 15 }); W.coinLine(0, 4.4, -91.5, 0, 4.4, -95.5, 3);
       W.island(0, 2.4, -100, 7, 'grass', { depth: 5 }); W.flowers(0, 2.4, -100, 6, 16); W.palm(-5.5, 2.4, -98, 1.15); W.palm(5.2, 2.4, -103, 1);
-      W.bot(3.2, 2.4, -97.6, { color: '#3fd0ff' });
-      W.goal(0, 2.4, -104);
+      W.checkpoint(1.6, 1.2, -45.3); W.checkpoint(1.6, 2.4, -94.3);
       W.island(-11, -0.6, 6.4, 2.5, 'sand', { depth: 3 }); W.bot(-11, -0.6, 6.4, { golden: true }); W.rock(-8.8, 0, 4.2, 1.1); W.rock(-9.6, 0, 6.8, 0.8);
       W.island(-9.6, 0.2, -95, 2, 'sand', { depth: 3 }); W.piece(-9.6, 1.0, -95.2); W.coinRing(-9.6, 0.9, -95.2, 1.1, 6);
       W.crate(-2, 0, 2.5, { coins: 4 });
@@ -48,6 +48,12 @@ const BASE = [
       W.decorIsland(26, -1, -40, 8); W.decorIsland(-30, -1, -70, 10); W.decorIsland(-24, -1, 8, 6); W.decorIsland(30, -1, -95, 7);
       W.toy(2.8, 0, -1.8, 'ball'); W.toy(-2, 1.2, -48.5, 'ball'); W.toy(1.5, 2.4, -101.5, 'ball'); W.cable(3, 1.2, -23); W.cable(-2.5, 1.2, -56.5);
       W.birds(0, 22, -50, 26, 5); W.butterflies(0, 0, -1, 4.5, 4); W.butterflies(0, 1.2, -52, 6, 5); W.butterflies(0, 2.4, -100, 5, 3);
+      // Åpen-verden-utvidelse: sidesoner + ny strekning til målet
+      const C = course(W, THEMES.SUNNY, 101, { ext: true });
+      C.at(0, 1.2, -52, 8).side('cove', { dir: -1, chest: 20 });
+      C.at(0, 1.2, -80, 5.5).side('range', {});
+      C.at(0, 2.4, -100, 7).hops(2, { zig: 1.4 }).isle(6, { cp: 1, enemy: 'crab', crates: 2 }).bridge(10, { enemy: 'spiky' }).plaza(8, { squad: 2 }).side('cove', { bot: 1, perch: 'chest' }).side('range', { via: 'bridge' }).hops(2, { rise: 0.6 }).isle(7, { goal: 1, toy: 1 }).done();
+      W.butterflies(0, 3.6, -150, 6, 4);
     },
   },
   {
@@ -57,6 +63,7 @@ const BASE = [
       sea: { y: -7, deep: '#f59ad8', shallow: '#fff0f8', spark: '#ffe27a', speed: 0.35, cloud: true }, clouds: 24, particles: 'workshop' },
     start: [0, 0, 3],
     build(W) {
+      W = track(W);
       W.island(0, 0, 0, 6, 'brass', { depth: 4 }); W.gearDeco(-7.5, 3, -2, 3, 'z', 0.4); W.gearDeco(7, 2, 1, 2.2, 'z', -0.6); W.pipe(-4, 0, 3, 3); W.lamp(4.3, 0, 3);
       W.coinLine(0, 0.7, -1, 0, 0.7, -5, 3);
       W.spinner(0, 0, -12, 4, { speed: 0.6 }); W.coinRing(0, 0.8, -12, 2.4, 8);
@@ -81,12 +88,17 @@ const BASE = [
       W.crate(3, 9, -84, { coins: 5 }); W.spring(-3, 9, -87.5, { power: 25, kind: 'pad' });
       W.island(-10, 14, -86, 2.5, 'cloud', { depth: 2 }); W.bot(-10, 14, -86, { golden: true });
       W.ring(0, 11, -93.5, { dir: [0, 0.22, -1], power: 16 }); W.coinLine(0, 11.2, -96, 0, 10.6, -99, 3);
-      W.island(0, 9, -106, 6, 'cloud', { depth: 3 }); W.bot(-2.4, 9, -104.6, { color: '#a18bff' });
-      W.goal(0, 9, -109.5);
+      W.island(0, 9, -106, 6, 'cloud', { depth: 3 }); W.checkpoint(1.6, 9, -101.3); W.checkpoint(1.6, 8, -54.3);
       W.gearDeco(14, 6, -30, 4, 'x', 0.25); W.gearDeco(-15, 12, -70, 5, 'z', -0.2); W.gearDeco(15, 14, -100, 4.5, 'z', 0.3);
       W.balloon(-12, 10, -20); W.balloon(13, 16, -78); W.balloon(-14, 18, -110); W.balloon(18, 6, -50);
       W.toy(2.5, 0, -2, 'orb'); W.toy(-2.5, 8, -60, 'orb'); W.cable(-2.6, 0, -2.4); W.cable(1.5, 8, -60.5);
       W.steam(-4, 1.75, 3); W.pipe(3, 8, -35.5, 2); W.steam(3, 9.1, -35.5);
+      // Åpen-verden-utvidelse
+      W.foot.push({ x: -7, y: 12, z: -62, r: 3.2 }, { x: 14, y: 6, z: -30, r: 4.6 }, { x: -15, y: 12, z: -70, r: 5.6 }, { x: 15, y: 14, z: -100, r: 5 }, { x: 18, y: 6, z: -50, r: 2.5 }, { x: 13, y: 16, z: -78, r: 2.5 }, { x: -14, y: 18, z: -110, r: 2.5 });
+      const C = course(W, THEMES.SKY, 102, { ext: true });
+      C.at(0, 8, -58, 5).side('cove', { dir: -1, n: 1 });
+      C.at(0, 9, -106, 6).bridge(12, { enemy: 'hover' }).plaza(8, { squad: 2, crates: 2 }).side('range', { bot: 1, perch: 'chest' }).side('cove', { via: 'ferry' }).hops(3, { rise: 0.6 }).isle(6, { goal: 1 }).done();
+      W.balloon(-24, 16, -140); W.gearDeco(22, 14, -150, 4, 'z', 0.3);
     },
   },
   {
@@ -96,6 +108,7 @@ const BASE = [
       sea: { y: -2, deep: '#03205e', shallow: '#00a080', spark: '#ff4fe8', speed: 0.8, glow: 0.55 }, clouds: 0, particles: 'fireflies' },
     start: [0, 0, 3],
     build(W) {
+      W = track(W);
       W.island(0, 0, 0, 6, 'jungle', { depth: 4 }); W.crystal(-4.5, 0, -1, 1.2, '#3ff7e0'); W.crystal(4.2, 0, 2, 0.9, '#ff5ee8'); W.fern(-3, 0, 3.5, 1); W.fern(4.5, 0, -2.5, 1.1); W.glowShroom(3, 0, 4, 0.8); W.ruinArch(0, 0, -4.6, 1);
       W.coinLine(0, 0.7, -1, 0, 0.7, -5.2, 3);
       for (let i = 0; i < 5; i++) W.box(i % 2 ? 0.6 : -0.6, 0, -8 - i * 3.2, 2.6, 2.6, 'crystal', { h: 0.45, crumble: true });
@@ -116,12 +129,16 @@ const BASE = [
       W.island(0, 3, -84, 5, 'jungle', { depth: 4 }); W.bot(-2.8, 3, -85.6, { color: '#7ce36b' }); W.crate(2.6, 3, -83, { coins: 6 }); W.crate(3.4, 3, -84.6, { coins: 6 });
       W.enemy('hover', 0, 4.6, -86, { a: [-3, -86], b: [3, -86], color: '#ff8a3a' }); W.glowShroom(-3.6, 3, -81.6, 1);
       for (let i = 0; i < 4; i++) W.box(i % 2 ? -0.5 : 0.5, 3, -91 - i * 3.2, 2.6, 2.6, 'crystal', { h: 0.45, crumble: true });
-      W.island(0, 3, -107, 6, 'jungle', { depth: 4 }); W.bot(2.6, 3, -104.4, { color: '#a18bff' }); W.ruinArch(0, 3, -110.6, 1.3); W.crystal(-4, 3, -108, 1.4, '#3ff7e0'); W.crystal(4.4, 3, -109, 1.1, '#ff5ee8');
-      W.goal(0, 3, -110);
+      W.island(0, 3, -107, 6, 'jungle', { depth: 4 }); W.checkpoint(1.6, 3, -102.3); W.checkpoint(1.6, 0, -47.3); W.ruinArch(0, 3, -110.6, 1.3); W.crystal(-4, 3, -108, 1.4, '#3ff7e0'); W.crystal(4.4, 3, -109, 1.1, '#ff5ee8');
       W.island(10, -0.5, -27, 2.5, 'jungle', { depth: 3 }); W.bot(10, -0.5, -27, { golden: true }); W.fern(11, -0.5, -25.6, 0.8);
       W.jungleBackdrop();
       W.toy(2, 0, -1.5, 'spore'); W.toy(-1.5, 0, -50, 'spore'); W.cable(1.5, 0, -49); W.cable(-2, 3, -104.5);
       W.glowShroom(4.5, 0, -55.5, 0.9); W.glowShroom(-4.2, 0, -54, 0.8); W.glowShroom(-3.6, 0, 1.5, 0.9); W.glowShroom(3.8, 3, -106.5, 1);
+      // Åpen-verden-utvidelse
+      const C = course(W, THEMES.JUNGLE, 103, { ext: true });
+      C.at(0, 3, -84, 5).side('range', { n: 1 });
+      C.at(0, 0, -52, 6).side('cove', { dir: 1, chest: 20 });
+      C.at(0, 3, -107, 6).bridge(10, { enemy: 'spiky' }).plaza(8, { squad: 2, crates: 2 }).side('cove', { bot: 1, perch: 'chest' }).side('range', { via: 'ferry' }).hops(2, { rise: 0.6 }).isle(6, { goal: 1 }).done();
     },
   },
   {
@@ -131,6 +148,7 @@ const BASE = [
       sea: { y: -7, deep: '#0e0450', shallow: '#9a0c8c', spark: '#40f0ff', speed: 0.7, glow: 0.7 }, clouds: 0, particles: 'embers' },
     start: [0, 0, 3],
     build(W) {
+      W = track(W);
       W.island(0, 0, 0, 6, 'neon', { depth: 5 }); W.neonPillar(-5, 0, -2, '#40e8ff'); W.neonPillar(5, 0, -2, '#ff4fd8'); W.neonPillar(-4, 0, 4, '#ff4fd8'); W.neonPillar(4.4, 0, 3.6, '#40e8ff');
       W.box(0, 0, -17, 4.5, 22.4, 'neon', { h: 0.6 }); W.rails(0, 0, -17, 4.5, 22, '#40e8ff');
       W.boostPad(0, 0, -8.5, { dir: [0, 0, -1] }); W.toast(0, 0, -7.5, 2.4, 'boost', { once: true });
@@ -149,14 +167,14 @@ const BASE = [
       W.mover(0, 11, -78, 3, 3, 'neon', { axis: 'x', amp: 3, speed: 0.7 });
       for (let i = 0; i < 3; i++) W.box(0, 11, -83 - i * 3.2, 2.6, 2.6, 'glass', { h: 0.4, crumble: true });
       W.coinLine(0, 11.8, -83, 0, 11.8, -89.4, 3);
-      W.island(0, 10, -97, 5, 'neon', { depth: 4 }); W.bot(2.6, 10, -95.6, { color: '#7ce36b' }); W.enemy('hover', -1, 11.6, -97, { a: [-3, -97], b: [3, -97], color: '#ff8a3a' });
+      W.island(0, 10, -97, 5, 'neon', { depth: 4 }); W.checkpoint(1.6, 10, -93.3); W.checkpoint(1.6, 6, -59.3); W.enemy('hover', -1, 11.6, -97, { a: [-3, -97], b: [3, -97], color: '#ff8a3a' });
       W.island(-10, 12.2, -95, 2.5, 'neon', { depth: 3 }); W.bot(-10, 12.2, -95, { color: '#a18bff' }); W.chest(-10.6, 12.2, -96.2, { coins: 22 });
-      W.spring(0, 10, -100, { power: 25, kind: 'pad' }); W.toast(0, 10, -99, 2.4, 'boss', { once: true });
-      W.island(0, 16, -114, 12.5, 'neon', { depth: 5, arena: true });
-      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; W.neonPillar(Math.cos(a) * 13.6, 16, -114 + Math.sin(a) * 13.6, i % 2 ? '#ff4fd8' : '#40e8ff', 2.2); }
-      W.boss(0, 16, -116, 12);
       W.neonBackdrop();
-      W.toy(2.2, 0, -1, 'holo'); W.toy(-5, 16, -110, 'holo'); W.cable(2.5, 0, -31.5); W.cable(-7, 16, -108); W.eqRing(0, 16, -114, 12.1, 36);
+      W.toy(2.2, 0, -1, 'holo'); W.cable(2.5, 0, -31.5);
+      // Åpen-verden-utvidelse + bossarena lenger ut
+      const C = course(W, THEMES.NEONH, 105, { ext: true });
+      C.at(0, 0, -33, 5).side('range', { dir: -1 });
+      C.at(0, 10, -97, 5).hops(2, { rise: 0.6 }).plaza(8, { squad: 2, crates: 2 }).side('cove', { bot: 1, perch: 'chest' }).side('range', { via: 'bridge' }).bridge(10, { enemy: 'spiky' }).isle(6, { cp: 1 }).arena('beetle', { style: 'neon', pillar: PILLARS.neon, toast: 'boss' }).done();
     },
   },
 ];

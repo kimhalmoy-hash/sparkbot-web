@@ -171,7 +171,7 @@ export function decorate({ parent, islands, gal = 0, seed = 1, occ = [], solid =
   const st = I.build(parent);
   return { anims, groups, instances: st.instances, drawCalls: st.drawCalls + groups.length };
 }
-function landmark(B, seed) {
+export function landmark(B, seed) {
   const g = new THREE.Group(); const anims = [];
   const M = (c, o = {}) => mm('lm' + c + JSON.stringify(o), () => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5 }, o)));
   const G = c => mm('lmg' + c, () => new THREE.MeshBasicMaterial({ color: c, toneMapped: false }));

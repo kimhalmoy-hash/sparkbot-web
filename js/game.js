@@ -4,7 +4,7 @@ import { makeBot, makeCrab, makeSpiky, makeHoverbot, makeBeetle, makeHat, coinGe
 import { sfx, hoverHum, startMusic } from './audio.js';
 import { WORLDS, TOASTS } from './worlds.js';
 import { installProps } from './props.js';
-import { decorate, biomeOf } from './detail.js';
+import { decorate, biomeOf, landmark } from './detail.js';
 import { buildPalm } from './trees.js';
 
 export const input = { mx: 0, my: 0, jump: false, punch: false, gadget: false, grab: false, hint: false, camDX: 0, camDY: 0, camKey: 0, lastCamInput: -10 };
@@ -293,6 +293,25 @@ export const W = {
     S.goal = { x, y, z, g, ring, portal, star, active: !hidden };
   },
   setRoute(r) { S.route = r; },
+  setLayout(l) { S.layout = l; },
+  // Sjekkpunkt-flagg: fyller hjerter og flytter gjenoppstartspunktet
+  checkpoint(x, y, z) {
+    const g = new THREE.Group(); g.position.set(x, y, z);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.16, 20), gloss('#3a4466', { metalness: 0.6 })); base.position.y = 0.08; g.add(base);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.6, 8), gloss('#e8eef8', { metalness: 0.6 })); pole.position.y = 1.3; g.add(pole);
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.6).translate(0.48, 0, 0), new THREE.MeshStandardMaterial({ color: '#9aa6c8', side: THREE.DoubleSide, roughness: 0.5, emissive: '#000000' })); flag.position.y = 2.25; g.add(flag);
+    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.17), glowMat('#ff5f7a')); orb.position.y = 2.72; g.add(orb);
+    shadowAll(g); add(g); S.checkpoints.push({ x, y, z, g, flag, orb, on: false, ph: x + z });
+  },
+  // Stort landemerke (vindmølle, fyrtårn, radar, vindhjul, parabol) som synlig siktepunkt på tvers av den åpne banen
+  bigMark(x, y, z, style, s = 2.3) {
+    const lm = landmark(biomeOf(style, S.def.galaxy ?? 0), Math.round(Math.abs(x * 7 + z))); lm.g.scale.setScalar(s); lm.g.position.set(x, y, z); lm.g.rotation.y = Math.atan2(-x, 6);
+    lm.g.userData.noCull = true; add(lm.g); for (const a of lm.anims) S.decorAnim.push(a); solid({ type: 'cyl', x, y: y + 2.0 * s, z, r: 0.42 * s, h: 2.0 * s, mesh: null }); S.marks = (S.marks || 0) + 1;
+  },
+  // Blinkbane-oppsett (plasseres etter at kastesystemet er nullstilt i enrichLevel)
+  rangeTarget(x, y, z, yaw) { S.pendThrow.push(['t', x, y, z, yaw]); },
+  rangeStack(x, y, z, style) { S.pendThrow.push(['s', x, y, z, style]); },
+  rangeItem(x, y, z, style) { S.pendThrow.push(['o', x, y, z, style]); },
   toast(x, y, z, r, key, o = {}) { S.toasts.push({ x, y, z, r, key, done: false, auto: o.auto }); },
   boss(x, y, z, R, o = {}) {
     const kind = o.kind || 'beetle', BK = BOSSK[kind];
@@ -330,9 +349,9 @@ Object.assign(W, {
   neonPillar(x, y, z, c, s = 1.6) { const g = new THREE.Group(); g.position.set(x, y, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 2.6 * s, 6), gloss('#2a1a50', { metalness: 0.7 })); p.position.y = 1.3 * s; g.add(p); for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 6, 6), glowMat(c)); r.rotation.x = Math.PI / 2; r.position.y = (0.6 + i * 0.8) * s; g.add(r); } const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), glowMat(c)); orb.position.y = 2.9 * s; g.add(orb); S.decorAnim.push({ o: orb, type: 'spinY', speed: 1.5 }); shadowAll(g, false); add(g); solid({ type: 'cyl', x, y: y + 2.6 * s, z, r: 0.36, h: 2.6 * s, mesh: g }); },
   decorIsland(x, y, z, r) { const s = W.island(x, y, z, r, 'grass', { depth: 5 }); W.palm(x - r * 0.3, y, z + r * 0.2, 1.3); W.palm(x + r * 0.35, y, z - r * 0.25, 1.1); W.rock(x, y, z + r * 0.5, 1); W.flowers(x, y, z, r * 0.8, 10); },
   jungleBackdrop() { const r = rng(77); const trunk = M('jtrunk', () => new THREE.MeshStandardMaterial({ color: '#1f3b48', roughness: 0.9 })), can = M('jcan', () => new THREE.MeshStandardMaterial({ color: '#1d6a63', roughness: 0.8, emissive: '#06302c' }));
-    for (let i = 0; i < 18; i++) { const side = i % 2 ? 1 : -1; const x = side * (22 + r() * 25), z = 10 - i * 7.5, h = 18 + r() * 14; const t = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.4, h, 10), trunk); t.position.set(x, -2 + h / 2, z); add(t); for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.SphereGeometry(4 + r() * 3, 16, 12), can); c.scale.y = 0.6; c.position.set(x + (r() - 0.5) * 5, h - 2 + k * 1.5, z + (r() - 0.5) * 5); add(c); } if (i % 3 === 0) W.crystal(x * 0.8, -2, z, 2.5, i % 2 ? '#ff5ee8' : '#3ff7e0'); } },
+    for (let i = 0; i < 18; i++) { const side = i % 2 ? 1 : -1; const x = side * (30 + r() * 25), z = 10 - i * 7.5, h = 18 + r() * 14; const t = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.4, h, 10), trunk); t.position.set(x, -2 + h / 2, z); add(t); for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.SphereGeometry(4 + r() * 3, 16, 12), can); c.scale.y = 0.6; c.position.set(x + (r() - 0.5) * 5, h - 2 + k * 1.5, z + (r() - 0.5) * 5); add(c); } if (i % 3 === 0) W.crystal(x * 0.8, -2, z, 2.5, i % 2 ? '#ff5ee8' : '#3ff7e0'); } },
   neonBackdrop() { const r = rng(55); const m = M('ntower', () => new THREE.MeshStandardMaterial({ color: '#241449', metalness: 0.6, roughness: 0.4 }));
-    for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1; const x = side * (26 + r() * 30), z = 10 - i * 9, h = 20 + r() * 30; const t = new THREE.Mesh(new THREE.CylinderGeometry(2 + r() * 2, 3 + r() * 2, h, 6), m); t.position.set(x, -8 + h / 2, z); add(t); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.TorusGeometry(3 + r(), 0.12, 6, 6), glowMat(k % 2 ? '#ff4fd8' : '#40e8ff')); b.rotation.x = Math.PI / 2; b.position.set(x, -8 + h * (0.3 + k * 0.18), z); add(b); } const tip = new THREE.Mesh(new THREE.ConeGeometry(2.5, 6, 6), m); tip.position.set(x, -8 + h + 3, z); add(tip); }
+    for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1; const x = side * (34 + r() * 30), z = 10 - i * 9, h = 20 + r() * 30; const t = new THREE.Mesh(new THREE.CylinderGeometry(2 + r() * 2, 3 + r() * 2, h, 6), m); t.position.set(x, -8 + h / 2, z); add(t); for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.TorusGeometry(3 + r(), 0.12, 6, 6), glowMat(k % 2 ? '#ff4fd8' : '#40e8ff')); b.rotation.x = Math.PI / 2; b.position.set(x, -8 + h * (0.3 + k * 0.18), z); add(b); } const tip = new THREE.Mesh(new THREE.ConeGeometry(2.5, 6, 6), m); tip.position.set(x, -8 + h + 3, z); add(tip); }
     const moon = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 20), new THREE.MeshBasicMaterial({ color: '#ffd6f2', fog: false, toneMapped: false })); moon.position.set(-80, 70, -260); add(moon); },
 });
 
@@ -529,7 +548,7 @@ export function applyCostume(b, eq) {
 export function loadWorld(wi, opts = {}) {
   disposeScene(scene);
   const def = WORLDS[wi]; const env = def.env;
-  Object.assign(S, { active: true, wi, def, t: 0, solids: [], coins: [], bots: [], enemies: [], crates: [], chests: [], rings: [], pads: [], lasers: [], walls: [], pylons: [], magnets: [], switches: [], toasts: [], movers: [], decorAnim: [], pieces: [], goal: null, boss: null, route: null, flowers: [], done: false, paused: false, plights: 0, toys: [], cables: [], shrooms: [], emitters: [], popups: [], rfx: [], popupLog: [], eq: null, spl: null, fovKick: 0, slowT: 0, fwT: 0, combo: 0, lastCoinT: -9, hitStop: 0 });
+  Object.assign(S, { active: true, wi, def, t: 0, solids: [], coins: [], bots: [], enemies: [], crates: [], chests: [], rings: [], pads: [], lasers: [], walls: [], pylons: [], magnets: [], switches: [], toasts: [], movers: [], decorAnim: [], pieces: [], checkpoints: [], pendThrow: [], layout: null, marks: 0, goal: null, boss: null, route: null, flowers: [], done: false, paused: false, plights: 0, toys: [], cables: [], shrooms: [], emitters: [], popups: [], rfx: [], popupLog: [], eq: null, spl: null, fovKick: 0, slowT: 0, fwT: 0, combo: 0, lastCoinT: -9, hitStop: 0 });
   S.stats = { coins: 0, bots: 0, enemies: 0, golden: false, piece: false, captain: false, time: 0, chests: 0, kicks: 0, cables: 0, maxCombo: 0, notes: 0 };
   scene = new THREE.Scene(); scene.fog = new THREE.Fog(env.fog, env.fogNear, env.fogFar);
   scene.add(makeSky(env)); scene.add(makeSea(env));
@@ -545,10 +564,13 @@ export function loadWorld(wi, opts = {}) {
   const r = rng(wi * 31 + 5);
   for (let i = 0; i < env.clouds; i++) { const c = cloudPuff(1.4 + r() * 2.4, wi === 1 ? (i % 3 ? '#ffffff' : '#ffe0ee') : '#ffffff'); const a = r() * Math.PI * 2, d = 35 + r() * 80; c.position.set(Math.cos(a) * d, 8 + r() * 26, -50 + Math.sin(a) * d * 1.3); scene.add(c); S.decorAnim.push({ o: c, type: 'drift', speed: 0.4 + r() * 0.6 }); }
   if (env.sea.cloud) for (let i = 0; i < 26; i++) { const c = cloudPuff(1.4 + r() * 1.6, '#ffffff'); c.position.set((r() - 0.5) * 120, -9.5 + r() * 1.5, 20 - r() * 150); scene.add(c); S.decorAnim.push({ o: c, type: 'drift', speed: 0.25 }); }
+  const preBuild = scene.children.length;
   def.build(W);
   enrichLevel(wi);
+  mergeStatic(0);
+  buildCull(preBuild);
   // mynter (instansiert)
-  coinMesh = new THREE.InstancedMesh(coinGeo, coinMat, 520); coinMesh.castShadow = true; coinMesh.frustumCulled = false; scene.add(coinMesh);
+  coinMesh = new THREE.InstancedMesh(coinGeo, coinMat, 1400); coinMesh.castShadow = true; coinMesh.frustumCulled = false; scene.add(coinMesh);
   // blomster (instansiert)
   if (S.flowers.length) { const fg = new THREE.SphereGeometry(0.11, 8, 6); flowerMesh = new THREE.InstancedMesh(fg, new THREE.MeshStandardMaterial({ roughness: 0.6, emissive: wi === 2 ? '#ffffff' : '#000000', emissiveIntensity: wi === 2 ? 0.5 : 0 }), S.flowers.length * 2); const cols = wi === 2 ? ['#ff7cf0', '#7ff7ff', '#ffe36b'] : ['#ff7eb6', '#fff7a8', '#ffffff', '#ff9a2e', '#a18bff']; const c = new THREE.Color(); let k = 0; for (const [x, y, z, q] of S.flowers) { dummy.position.set(x, y + 0.25, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1.3, 0.7, 1.3); dummy.updateMatrix(); flowerMesh.setMatrixAt(k, dummy.matrix); flowerMesh.setColorAt(k++, c.set(cols[Math.floor(q * cols.length)])); dummy.position.set(x, y + 0.11, z); dummy.scale.set(0.35, 1.2, 0.35); dummy.updateMatrix(); flowerMesh.setMatrixAt(k, dummy.matrix); flowerMesh.setColorAt(k++, c.set('#1fc23a')); } scene.add(flowerMesh); }
   scene.add(pts); scene.add(conf); initJuice();
@@ -685,7 +707,9 @@ export function update(dt) {
   updateHero(dt, P);
   updateThrow(dt, P);
   updateCamera(dt, P);
+  updCull(false);
   updateParticles(dt);
+  updCheckpoints(dt, P);
   // toasts
   for (const t of S.toasts) { if (t.done) continue; if (t.auto && S.t > 0.6 || Math.hypot(P.x - t.x, P.z - t.z) < t.r && Math.abs(P.y - t.y) < 3) { t.done = true; const m = TOASTS[t.key]; if (m) hooks.toast(isTouch ? m.touch : m.key, 3200); } }
   if (S.t - P.lastProg > 25) { hooks.hintPulse && hooks.hintPulse(true); } else hooks.hintPulse && hooks.hintPulse(false);
@@ -741,7 +765,7 @@ function updateEntities(dt, P) {
     if (c.mag) { const dx = P.x - c.x, dy = pc - c.y, dz = P.z - c.z, d = Math.hypot(dx, dy, dz) || 1; const sp = Math.min(d / dt, 16 + (c.magT = (c.magT || 0) + dt) * 30); c.x += dx / d * sp * dt; c.y += dy / d * sp * dt; c.z += dz / d * sp * dt; }
     if (!c.mag && !(c.fly > 0) && Math.hypot(c.x - P.x, c.y - pc, c.z - P.z) < 2.6) c.mag = true;
     if (Math.abs(c.x - P.x) < 1.35 && Math.abs(c.z - P.z) < 1.35 && Math.abs(c.y - pc) < 1.5) { c.alive = false; addCoins(1); emit(c.x, c.y, c.z, { n: 5, color: ['#ffe36b', '#ffffff'], speed: 2, size: 0.3, grav: 0 }); continue; }
-    if (ci < 520) { dummy.position.set(c.x, c.y + Math.sin(t * 3 + c.ph) * 0.1, c.z); dummy.rotation.set(0, t * 3 + c.ph, 0); dummy.scale.setScalar(c.pop ? 0.72 : 1); dummy.updateMatrix(); coinMesh.setMatrixAt(ci++, dummy.matrix); }
+    if (ci < 1400) { dummy.position.set(c.x, c.y + Math.sin(t * 3 + c.ph) * 0.1, c.z); dummy.rotation.set(0, t * 3 + c.ph, 0); dummy.scale.setScalar(c.pop ? 0.72 : 1); dummy.updateMatrix(); coinMesh.setMatrixAt(ci++, dummy.matrix); }
   }
   coinMesh.count = ci; coinMesh.instanceMatrix.needsUpdate = true;
   // mini-boter
@@ -1041,6 +1065,7 @@ function updateCamera(dt, P) {
   const L = new V3(...S.def.env.sunDir).normalize(); sun.position.set(P.x + L.x * 40, P.y + L.y * 40, P.z + L.z * 40); sun.target.position.set(P.x, P.y, P.z - 4);
 }
 export function render() { if (scene) renderer.render(scene, camera); }
+export function renderInfo() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }
 export function heroPlayerPos() { return S.P; }
 
 
@@ -1218,6 +1243,67 @@ function updateThrow(dt, P) {
   }
   for (const m of S.bots) if (m.cheerT > 0) { m.cheerT -= dt; m.b.root.position.y = m.y + Math.abs(Math.sin(m.cheerT * 12)) * 0.5; }
 }
+// Slår sammen statiske pynt-meshes (trær, krystaller, koraller, landemerker …) per materiale: samme utseende, langt færre draw calls.
+// Rører aldri spillobjekter (boter, fiender, kasser, kastbare, brytere …) eller deler som animeres hver for seg.
+function mergeStatic(pre) {
+  const busy = new Set(); const mark = v => { if (v && v.isObject3D) busy.add(v); };
+  for (const k of ['bots', 'enemies', 'crates', 'chests', 'toys', 'cables', 'pieces', 'throwables', 'throwTargets', 'checkpoints', 'lasers', 'walls', 'pylons', 'magnets', 'switches', 'rings', 'pads', 'shrooms', 'movers'])
+    for (const it of (S[k] || [])) if (it && typeof it === 'object') for (const v of Object.values(it)) { mark(v); if (v && v.root && v.root.isObject3D) busy.add(v.root); if (v && v.g && v.g.isObject3D) busy.add(v.g); }
+  for (const s of S.solids) if (!(s.kind === 'static' && s.type === 'cyl' && s.style)) mark(s.mesh);
+  for (const o of [S.goal, S.boss]) if (o) for (const v of Object.values(o)) { mark(v); if (v && v.g && v.g.isObject3D) busy.add(v.g); }
+  const anim = new Set(S.decorAnim.map(a => a.o)); let before = 0, after = 0;
+  for (let i = pre; i < scene.children.length; i++) { const root = scene.children[i]; if (root.isInstancedMesh || root.isPoints || root.isLight) continue;
+    let skip = false; root.traverse(o => { if (busy.has(o)) skip = true; }); if (skip) continue;
+    const nodes = []; root.traverse(o => { if (o.children.length > 1) nodes.push(o); });
+    for (const node of nodes) { const r = mergeChildren(node, anim); before += r[0]; after += r[1]; } }
+  S.merged = { before, after };
+}
+const MERGE_ATTRS = ['position', 'normal', 'uv', 'color'];
+function mergeChildren(node, anim) {
+  const groups = new Map(); let before = 0, after = 0;
+  for (const c of node.children) { if (!c.isMesh || c.isInstancedMesh || c.isSkinnedMesh || c.children.length || anim.has(c) || Array.isArray(c.material) || !c.visible || c.userData.keep || c.morphTargetInfluences) continue;
+    const g = c.geometry; if (!g.attributes.position || !g.attributes.normal) continue; const sig = MERGE_ATTRS.filter(n => g.attributes[n]).map(n => n + g.attributes[n].itemSize).join(','); const k = c.material.uuid + '|' + sig + '|' + c.renderOrder;
+    if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+  for (const list of groups.values()) { if (list.length < 2) continue; before += list.length; after++;
+    const parts = list.map(c => { c.updateMatrix(); const q = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone(); q.applyMatrix4(c.matrix); return q; });
+    const names = MERGE_ATTRS.filter(n => parts[0].attributes[n]); let n = 0; for (const q of parts) n += q.attributes.position.count;
+    const geo = new THREE.BufferGeometry();
+    for (const nm of names) { const sz = parts[0].attributes[nm].itemSize; const arr = new Float32Array(n * sz); let o = 0; for (const q of parts) { const a = q.attributes[nm]; for (let i = 0; i < a.count; i++) for (let j = 0; j < sz; j++) arr[(o + i) * sz + j] = a.getComponent ? a.getComponent(i, j) : a.array[i * sz + j]; o += a.count; } geo.setAttribute(nm, new THREE.BufferAttribute(arr, sz)); }
+    parts.forEach(q => q.dispose());
+    const m = new THREE.Mesh(geo, list[0].material); m.castShadow = list.some(c => c.castShadow); m.receiveShadow = list.some(c => c.receiveShadow); m.renderOrder = list[0].renderOrder; node.add(m); for (const c of list) node.remove(c); }
+  return [before, after];
+}
+export function mergeInfo() { return S.merged || null; }
+// Avstandsutsiling av små rekvisitter (boter, fiender, kasser, kastbare, pynt) – holder draw calls nede på store åpne baner.
+// Bruker lag (layers) i stedet for .visible så spillets egen synlighetslogikk aldri overstyres. Øyer, landemerker, mynter og bakgrunn utsiles aldri.
+const CULL_D = 55, TREE_D = 62;
+function buildCull(pre) {
+  S.cull = []; const keep = new Set([S.goal && S.goal.g, S.goal && S.goal.m].filter(Boolean)); const box = new THREE.Box3(), sph = new THREE.Sphere();
+  for (let i = pre; i < scene.children.length; i++) { const ch = scene.children[i]; if (ch.isInstancedMesh || ch.isPoints || ch.isLight || keep.has(ch) || ch.userData.noCull) continue;
+    if (ch.userData.tree) { box.setFromObject(ch); if (box.isEmpty()) continue; box.getBoundingSphere(sph); S.cull.push({ o: ch, off: sph.center.clone().sub(ch.position), r: sph.radius, d: TREE_D, on: true }); continue; }
+    if (Math.abs(ch.position.x) > 25) continue; box.setFromObject(ch); if (box.isEmpty()) continue; box.getBoundingSphere(sph); if (sph.radius > 2.6) continue;
+    S.cull.push({ o: ch, off: sph.center.clone().sub(ch.position), r: sph.radius, on: true }); }
+  S.cullT = 0;
+}
+function updCull(force) {
+  if (!S.cull || !camera) return; S.cullT = (S.cullT || 0) + 1; if (!force && S.cullT % 6) return;
+  const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z; let n = 0;
+  for (const c of S.cull) { const p = c.o.position; const dx = p.x + c.off.x - cx, dy = p.y + c.off.y - cy, dz = p.z + c.off.z - cz; const want = dx * dx + dy * dy + dz * dz < ((c.d || CULL_D) + c.r) * ((c.d || CULL_D) + c.r); if (!want) n++;
+    if (want !== c.on) { c.on = want; c.o.traverse(m => m.layers.set(want ? 0 : 1)); } }
+  S.culled = n;
+}
+export function cullInfo() { return { tracked: (S.cull || []).length, culled: S.culled || 0 }; }
+function updCheckpoints(dt, P) {
+  for (const c of S.checkpoints) {
+    c.flag.rotation.y = Math.sin(S.t * 3 + c.ph) * 0.3; c.orb.rotation.y += dt * 2;
+    if (c.on || !P) continue;
+    if (Math.hypot(P.x - c.x, P.z - c.z) < 1.9 && Math.abs(P.y - c.y) < 1.8) {
+      c.on = true; c.flag.material.color.set('#ffd23f'); c.flag.material.emissive.set('#7a5a00'); c.orb.material = glowMat('#7cff6b');
+      P.safe = [c.x - 1.0, c.y, c.z - 0.6]; P.hp = MAX_HP; updateHud(); sfx.chime(); buzz(20);
+      confetti(c.x, c.y + 2.4, c.z, 40, 5); popup('SJEKKPUNKT!', c.x, c.y + 3, c.z, '#7cff6b', 1.2); S.stats.checkpoints = (S.stats.checkpoints || 0) + 1;
+    }
+  }
+}
 function enrichLevel(wi) {
   S.throwables = []; S.throwTargets = []; S.grabState = 'init';
   const gal = S.def.galaxy ?? Math.floor(wi / 5); const st = S.def.start; const r = rng(wi * 97 + 3);
@@ -1249,6 +1335,8 @@ function enrichLevel(wi) {
     for (let i = 0; i < n; i++) { const p = findSpot(s, s.arena ? 0.4 : 0.25, s.arena ? 0.75 : 0.8, 0.8); if (p) place(s, p[0], p[1]); }
     if (!s.arena && s.r >= 4.5) { const k = tc++ % 3; const p = k < 2 ? findSpot(s, 0.45, 0.8, 1.0) : null; if (p) { if (k === 0) W.throwStack(p[0], s.y, p[1], themeFor(s)); else W.throwTarget(p[0], s.y, p[1], Math.atan2(st[0] - p[0], 40)); pt(p[0], s.y, p[1], 1.1); } }
   }
+  for (const q of S.pendThrow) { const [k, x, y, z, a] = q; const s = { style: k === 't' ? null : a, y };
+    if (k === 't') { W.throwTarget(x, y, z, a); pt(x, y, z, 1.1); } else if (k === 's') { W.throwStack(x, y, z, themeFor(s)); pt(x, y, z, 1.0); } else place(s, x, z); }
   if (first) W.toast(first.x, first.home[1] - first.r, first.z, 3.4, 'grab');
   const gr = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.68, 40), new THREE.MeshBasicMaterial({ color: '#ffe36b', transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); gr.rotation.x = -Math.PI / 2; gr.visible = false; gr.renderOrder = 3; add(gr); S.grabRing = gr;
   // rik pynt
