@@ -17,6 +17,7 @@
     <div class="title-btns">
       <button id="btnPlay" class="big-btn play">▶ SPILL NÅ</button>
       <button id="btnBase" class="mid-btn">★ Stjernebasen</button>
+      <button id="btnArena" class="mid-btn arena-btn">⚔️ Kaste-kamp <small>NY · online</small></button>
     </div>
     <div class="keys desk-only">WASD / piler · Mellomrom = hopp (hold = svev) · F / klikk = spinn-slag (hold = superspinn) · E = plukk opp / kast (ellers gadget) · F / Shift = kast · H = hint · Q/R = kamera</div>
   </div>
@@ -55,6 +56,7 @@
       <div id="worlds" class="worlds"></div>
       <div class="row2">
         <div id="daily" class="daily"></div>
+        <button id="btnArenaHub" class="mid-btn arena-btn">⚔️ Kaste-kamp</button>
         <button id="btnWardrobe" class="mid-btn wardrobe">👕 Garderobe</button>
       </div>
     </div>
@@ -86,6 +88,62 @@
       <button id="cGo" class="big-btn play">Neste verden ▶</button>
       <button id="cBase" class="mid-btn">★ Stjernebasen</button>
     </div>
+  </div>
+
+
+  <div id="arenaMenu" class="screen" hidden>
+    <div class="hub-top"><button id="amBack" class="round-btn" aria-label="Tilbake">‹</button><h2>⚔️ Kaste-kamp</h2><div class="pill"><span class="ico coin-ico"></span><b id="amCoins">0</b></div></div>
+    <div class="am-panel">
+      <div class="am-intro">Kast ting og dytt rivalene av øya som krymper. <b>Sistemann på øya vinner kronen! 👑</b></div>
+      <div class="am-name">Kampnavnet ditt: <b id="amName"></b> <button id="amReroll" class="chip" aria-label="Nytt navn">🎲</button></div>
+      <div class="am-btns">
+        <button id="amQuick" class="big-btn play">⚡ Hurtigkamp</button>
+        <button id="amRoom" class="mid-btn">🏠 Lag rom</button>
+        <div class="am-join"><input id="amCode" maxlength="5" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="amJoin" class="mid-btn">🔑 Bli med</button></div>
+        <button id="amBots" class="mid-btn">🤖 Øv mot boter</button>
+      </div>
+      <div class="am-row"><div id="amDaily" class="daily"></div><div id="amStats" class="am-stats"></div></div>
+    </div>
+  </div>
+
+  <div id="arenaLobby" class="screen" hidden>
+    <div class="hub-top"><button id="alBack" class="round-btn" aria-label="Tilbake">‹</button><h2 id="alTitle">Kaste-kamp</h2></div>
+    <div class="al-panel">
+      <div id="alStatus" class="al-status">Kobler til…</div>
+      <div id="alCodeBox" class="al-code" hidden><small>Rom-kode</small><b id="alCode">ABCD</b></div>
+      <div class="al-share" id="alShareRow" hidden><button id="alShare" class="mid-btn">📤 Del lenke</button><button id="alCopy" class="mid-btn">📋 Kopier</button></div>
+      <div id="alSlots" class="al-slots"></div>
+      <div id="alCount" class="al-count"></div>
+      <button id="alStart" class="big-btn play" hidden>▶ Start kampen</button>
+    </div>
+  </div>
+
+  <div id="arenaHud" hidden>
+    <div class="ah-top"><div class="pill" id="ahAlive"><span class="ah-ico">🤖</span><b id="ahAliveN">8</b><small>igjen</small></div><div class="pill ah-timer" id="ahTimer">⏱ 0:00</div></div>
+    <div class="hud-right"><button id="ahEmote" class="round-btn" aria-label="Emote">😎</button><button id="ahExit" class="round-btn" aria-label="Forlat">✕</button></div>
+    <div id="ahFeed" class="ah-feed"></div>
+    <div id="ahBanner" class="ah-banner" hidden></div>
+    <div id="ahTip" class="ah-tip"></div>
+    <div id="ahPows" class="ah-pows"></div>
+    <button id="bDash" class="tbtn dashb" hidden><span>💨</span><small id="bDashN">DASH ×3</small></button>
+  </div>
+
+  <div id="arenaEnd" class="modal" hidden>
+    <div class="card win ae" id="aeCard"><div class="burst"></div><h2 id="aeTitle">👑 DU VANT!</h2>
+      <div id="aeSub" class="cinfo"></div>
+      <div id="aeStats" class="ae-stats"></div>
+      <div id="aeNext" class="cnext"></div>
+      <button id="aeAgain" class="big-btn play">↻ Spill igjen</button>
+      <div class="ae-row"><button id="aeShare" class="mid-btn">📤 Del seier</button><button id="aeWatch" class="mid-btn">👀 Se på</button><button id="aeMenu" class="mid-btn">⚔️ Meny</button></div>
+    </div>
+  </div>
+
+  <div id="arenaQuit" class="modal" hidden>
+    <div class="card"><h2>Forlate kampen?</h2><button id="aqStay" class="big-btn play">Bli og kjemp!</button><button id="aqLeave" class="mid-btn">Forlat</button></div>
+  </div>
+
+  <div id="shareModal" class="modal" hidden>
+    <div class="card share"><img id="shImg" alt="Delekort"><div class="ae-row"><button id="shGo" class="big-btn play">📤 Del</button><button id="shClose" class="mid-btn">Lukk</button></div></div>
   </div>
 
   <div id="loading" class="screen"><div class="spin"></div></div>

@@ -3,6 +3,8 @@ import * as Game from './game.js';
 import { WORLDS, GALAXIES } from './worlds.js';
 import { initHub, enterHub, setHubMode, updateHub, renderHub, setHubBots, hubInfo, hubTap, wardrobeDrag, wardrobeReact, hubDebug, setHubEvents } from './hub.js';
 import { unlockAudio, sfx, setMuted, isMuted, startMusic, hoverHum } from './audio.js';
+import * as Arena from './arena.js';
+import { initArenaUI, onShow as arenaOnShow, startOffline as arenaOffline, quick as arenaQuick, createRoom as arenaRoom, joinRoom as arenaJoin, arenaUIState, WIN_HATS } from './arenaui.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -54,8 +56,10 @@ const hooks = {
 function pop(id) { const e = $(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 
 Game.init(renderer, hooks);
+let arenaFrom = 'title';
 const hero = Game.buildHero(save.eq);
 initHub(renderer, hero);
+initArenaUI({ renderer, save: () => save, persist, show: n => show(n), toast, screen: () => screen, get from() { return arenaFrom; } });
 
 // ---------- Skjermer ----------
 let screen = 'title', hubTipShown = false;
@@ -69,13 +73,16 @@ canvas.addEventListener('pointerup', e => { endWd(e); if (screen === 'hub' && hu
 setHubEvents(ev => { if (ev === 'bullseye') { sfx.bullseye(); toast('BLINK! Mini-botene jubler! 🎯', 1600); } else if (ev === 'stack') { sfx.crate(); toast('KABOOM! Klossene ramler! 🧱', 1400); } else if (ev === 'land') sfx.thud(); });
 function show(name) {
   screen = name;
-  for (const id of ['title', 'hud', 'touch', 'hub', 'wardrobe', 'pause', 'complete']) $(id).hidden = true;
+  for (const id of ['title', 'hud', 'touch', 'hub', 'wardrobe', 'pause', 'complete', 'arenaMenu', 'arenaLobby', 'arenaHud', 'arenaEnd', 'arenaQuit', 'shareModal']) $(id).hidden = true;
   if (name === 'title') { $('title').hidden = false; enterHub('title'); setHubMode('title'); startMusic('hub'); refreshHubBots(); }
   if (name === 'hub') { if (!hubTipShown) { hubTipShown = true; setTimeout(() => { if (screen === 'hub') toast('Tips: Trykk på en leke på øya – Sparkbot plukker den opp. Trykk igjen for å kaste! 🥥', 3200); }, 900); } $('hub').hidden = false; enterHub('hub'); setHubMode('hub'); renderHubUI(); startMusic('hub'); refreshHubBots(); }
   if (name === 'wardrobe') { $('wardrobe').hidden = false; enterHub('wardrobe'); setHubMode('wardrobe'); renderWardrobe(); }
   if (name === 'play') { $('hud').hidden = false; if (Game.isTouch) $('touch').hidden = false; }
   if (name === 'pause') { $('hud').hidden = false; $('pause').hidden = false; }
   if (name === 'complete') { $('hud').hidden = false; $('complete').hidden = false; }
+  if (name === 'arenaMenu' || name === 'arenaLobby') { $(name).hidden = false; enterHub('hub'); setHubMode('hub'); refreshHubBots(); if (name === 'arenaMenu') startMusic('hub'); }
+  if (name === 'arena') { $('arenaHud').hidden = false; if (Game.isTouch) $('touch').hidden = false; }
+  arenaOnShow(name);
   if (name !== 'play' && name !== 'pause' && name !== 'complete') { Game.S.active = false; hoverHum(false); }
 }
 function refreshHubBots() {
@@ -149,7 +156,7 @@ function renderHubUI() {
 }
 // ---------- Garderobe ----------
 const SHOP = {
-  hat: { name: 'Hatter', items: [['ingen', 'Ingen', 0, '—'], ['blomst', 'Blomsterkrans', 60, '🌸'], ['kaptein', 'Kapteinslue', 90, '⚓'], ['nisse', 'Nisselue', 90, '🎅'], ['propell', 'Propell-lue', 120, '🌀'], ['viking', 'Vikinghjelm', 150, '🪖'], ['krone', 'Krone', 250, '👑'], ['polar', 'Polar-helt', 0, '❄️', 25], ['vulkan', 'Vulkan-ridder', 0, '🌋', 45], ['galakse', 'Galakse-ring', 0, '🪐', 70], ['stjerne', 'Galakse-konge', 0, '🌟', 100]] },
+  hat: { name: 'Hatter', items: [['ingen', 'Ingen', 0, '—'], ['blomst', 'Blomsterkrans', 60, '🌸'], ['kaptein', 'Kapteinslue', 90, '⚓'], ['nisse', 'Nisselue', 90, '🎅'], ['propell', 'Propell-lue', 120, '🌀'], ['viking', 'Vikinghjelm', 150, '🪖'], ['krone', 'Krone', 250, '👑'], ['polar', 'Polar-helt', 0, '❄️', 25], ['vulkan', 'Vulkan-ridder', 0, '🌋', 45], ['galakse', 'Galakse-ring', 0, '🪐', 70], ['stjerne', 'Galakse-konge', 0, '🌟', 100], ['kamphjelm', 'Kamp-hjelm', 0, '⚔️', 0, 1], ['lynkrone', 'Lyn-krone', 0, '⚡', 0, 3], ['mester', 'Arena-mester', 0, '🏆', 0, 10]] },
   visor: { name: 'Visir-farge', items: [['cyan', 'Cyan', 0], ['rosa', 'Rosa', 40], ['lime', 'Lime', 40], ['oransje', 'Oransje', 50], ['gull', 'Gull', 80]] },
   jet: { name: 'Jet-spor', items: [['blaa', 'Blå laser', 0], ['gronn', 'Grønn', 50], ['flamme', 'Flamme', 60], ['lilla', 'Lilla', 60], ['regnbue', 'Regnbue', 150]] },
   accent: { name: 'Bot-farge', items: [['kobolt', 'Kobolt', 0], ['mint', 'Mint', 50], ['korall', 'Korall', 60], ['rosa', 'Rosa', 60], ['lilla', 'Lilla', 70], ['gull', 'Gull', 200]] },
@@ -160,9 +167,10 @@ function renderWardrobe() {
   $('wdCoins').textContent = save.coins;
   $('wdTabs').innerHTML = Object.entries(SHOP).map(([k, v]) => '<button data-t="' + k + '" class="' + (k === wdTab ? 'on' : '') + '">' + v.name + '</button>').join('');
   $('wdTabs').querySelectorAll('button').forEach(b => b.onclick = () => { sfx.click(); wdTab = b.dataset.t; renderWardrobe(); });
-  const resc = totalRescued(); $('wdItems').innerHTML = SHOP[wdTab].items.map(([id, nm, pr, ic, req]) => { const own = save.owned[wdTab].includes(id), on = save.eq[wdTab] === id; const rl = req && resc < req; const col = SW[wdTab] ? SW[wdTab][id] : null; const bg = col === 'rainbow' ? 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)' : (col || 'rgba(255,255,255,.2)'); return '<button class="item' + (on ? ' on' : '') + '" data-id="' + id + '"><div class="sw" style="background:' + bg + '">' + (ic || '') + '</div>' + nm + '<div class="pr' + (own ? ' owned' : '') + (rl ? ' req' : '') + '">' + (on ? 'I bruk' : own ? 'Eid' : rl ? '🔒 ' + resc + '/' + req + ' boter' : req ? '🎁 Gratis!' : '◎ ' + pr) + '</div></button>'; }).join('');
+  const resc = totalRescued(), wins = (save.arena && save.arena.wins) || 0; $('wdItems').innerHTML = SHOP[wdTab].items.map(([id, nm, pr, ic, req, wreq]) => { const own = save.owned[wdTab].includes(id), on = save.eq[wdTab] === id; const rl = req && resc < req; if (wreq && !own) return '<button class="item" data-id="' + id + '"><div class="sw" style="background:rgba(255,255,255,.2)">' + ic + '</div>' + nm + '<div class="pr req">🔒 ' + wins + '/' + wreq + ' seire</div></button>'; const col = SW[wdTab] ? SW[wdTab][id] : null; const bg = col === 'rainbow' ? 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)' : (col || 'rgba(255,255,255,.2)'); return '<button class="item' + (on ? ' on' : '') + '" data-id="' + id + '"><div class="sw" style="background:' + bg + '">' + (ic || '') + '</div>' + nm + '<div class="pr' + (own ? ' owned' : '') + (rl ? ' req' : '') + '">' + (on ? 'I bruk' : own ? 'Eid' : rl ? '🔒 ' + resc + '/' + req + ' boter' : req ? '🎁 Gratis!' : '◎ ' + pr) + '</div></button>'; }).join('');
   $('wdItems').querySelectorAll('.item').forEach(b => b.onclick = () => {
     const id = b.dataset.id, it = SHOP[wdTab].items.find(x => x[0] === id); const own = save.owned[wdTab].includes(id);
+    if (!own && it[5]) { sfx.deny(); toast('Vinn ' + it[5] + ' Kaste-kamp' + (it[5] > 1 ? 'er' : '') + ' for å låse opp ' + it[1] + '! ⚔️', 2400); return; }
     if (!own && it[4] && totalRescued() < it[4]) { sfx.deny(); toast('Redd ' + it[4] + ' mini-boter for å låse opp ' + it[1] + '! (' + totalRescued() + '/' + it[4] + ')', 2200); return; }
     if (!own) { if (save.coins < it[2]) { sfx.deny(); toast('Du trenger ' + (it[2] - save.coins) + ' mynter til – finn dem i verdenene!', 2000); return; } save.coins -= it[2]; save.owned[wdTab].push(id); sfx.buy(); toast(it[1] + ' kjøpt!', 1400); }
     else sfx.click();
@@ -174,6 +182,8 @@ function renderWardrobe() {
 const onTap = (id, f) => $(id).addEventListener('click', e => { unlockAudio(); f(e); });
 onTap('btnPlay', () => { sfx.click(); const i = save.worlds.findIndex((w, k) => !w.done && unlocked(k)); startWorld(i < 0 ? 0 : i); });
 onTap('btnBase', () => { sfx.click(); show('hub'); });
+onTap('btnArena', () => { sfx.click(); arenaFrom = 'title'; show('arenaMenu'); });
+onTap('btnArenaHub', () => { sfx.click(); arenaFrom = 'hub'; show('arenaMenu'); });
 onTap('hubBack', () => { sfx.click(); show('title'); });
 onTap('btnWardrobe', () => { sfx.click(); show('wardrobe'); });
 onTap('wdBack', () => { sfx.click(); show('hub'); });
@@ -201,7 +211,7 @@ function syncKeys() {
 }
 // ---------- Mus: dra = kamera, klikk = slag ----------
 let mousePunch = false, drag = null;
-canvas.addEventListener('pointerdown', e => { unlockAudio(); if (e.pointerType !== 'mouse' || screen !== 'play') return; drag = { x: e.clientX, y: e.clientY, moved: false, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch (er) {} });
+canvas.addEventListener('pointerdown', e => { unlockAudio(); if (e.pointerType !== 'mouse' || (screen !== 'play' && screen !== 'arena')) return; drag = { x: e.clientX, y: e.clientY, moved: false, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch (er) {} });
 canvas.addEventListener('pointermove', e => { if (!drag || e.pointerType !== 'mouse') return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved) { Game.input.camDX -= dx * 0.006; Game.input.camDY += dy * 0.004; Game.input.lastCamInput = Game.S.t; } drag.x = e.clientX; drag.y = e.clientY; });
 canvas.addEventListener('pointerup', e => { if (!drag || e.pointerType !== 'mouse') return; if (!drag.moved) { mousePunch = true; syncKeys(); setTimeout(() => { mousePunch = false; syncKeys(); }, 90); } drag = null; });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -212,7 +222,7 @@ function btn(id, set) { const el = $(id); el.addEventListener('pointerdown', e =
 btn('bJump', v => touchJump = v); btn('bGrab', v => touchGrab = v); btn('bPunch', v => touchPunch = v); btn('bGadget', v => touchGadget = v);
 const tz = $('touch');
 document.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse' || screen !== 'play') return; if (e.target && e.target.closest && e.target.closest('button')) return;
+  if (e.pointerType === 'mouse' || (screen !== 'play' && screen !== 'arena')) return; if (e.target && e.target.closest && e.target.closest('button, .modal')) return;
   if (e.clientX < innerWidth * 0.55 && stickId === null) { stickId = e.pointerId; stickO = { x: e.clientX, y: e.clientY }; const bw = base.offsetWidth; base.style.left = (e.clientX - bw / 2) + 'px'; base.style.top = (e.clientY - bw / 2) + 'px'; base.style.bottom = 'auto'; base.classList.add('on'); touchMove = true; }
   else if (camId === null) { camId = e.pointerId; camLast = { x: e.clientX, y: e.clientY }; }
 }, { passive: false });
@@ -228,12 +238,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 let last = performance.now(), fpsAcc = 0, fpsN = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  const rawDt = (now - last) / 1000, dt = Math.min(1 / 30, rawDt); last = now;
   if (screen === 'play' || screen === 'pause' || screen === 'complete') { Game.update(dt); Game.render(); }
+  else if (screen === 'arena') { Arena.arenaUpdate(Math.min(0.1, Math.max(0, rawDt))); Arena.arenaRender(); }
   else { updateHub(dt); renderHub(renderer); }
   fpsAcc += dt; fpsN++;
 }
 // Testkrok
-window.SB = { hubDebug, hubTap, Game, save: () => save, show, startWorld, screen: () => screen, WORLDS, setCoins: n => { save.coins = n; persist(); }, renderHubUI, hubInfo, setGal: g => { hubGal = g; renderHubUI(); } };
+window.SB = { arena: { Arena, offline: arenaOffline, quick: arenaQuick, room: arenaRoom, join: arenaJoin, ui: arenaUIState }, hubDebug, hubTap, Game, save: () => save, show, startWorld, screen: () => screen, WORLDS, setCoins: n => { save.coins = n; persist(); }, renderHubUI, hubInfo, setGal: g => { hubGal = g; renderHubUI(); } };
 show('title');
+{ const rom = (params.get('rom') || '').toUpperCase().replace(/[^A-Z]/g, ''); if (/^[A-Z]{4,5}$/.test(rom)) { arenaFrom = 'title'; setTimeout(() => arenaJoin(rom), 200); } }
 requestAnimationFrame(t => { last = t; loop(t); setTimeout(() => $('loading').hidden = true, 150); });
