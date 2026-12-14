@@ -228,8 +228,8 @@ function hud(h) {
   else if (now < flashUntil) { b = flashTxt; cls = flashCls; }
   else if (h.t < 0) { b = String(Math.ceil(-h.t)); cls = 'count'; }
   else if (h.t < 1.1) { b = 'KAST! 🚀'; cls = 'go'; }
-  else if (h.warn && h.warn.now) { b = '⚠️ Kanten smuldrer!'; cls = 'warn'; }
-  else if (h.warn && h.warn.next < 5.5) { b = 'Øya krymper om ' + Math.ceil(h.warn.next) + '…'; cls = 'warn soft'; }
+  else if (h.warn && h.warn.now) { b = h.warn.ring >= 5 ? '⚠️ Stranden synker – hopp opp på åsen!' : h.warn.ring >= 3 ? '⚠️ Åsene synker – hopp opp på toppen!' : '⚠️ Toppen smuldrer!'; cls = 'warn'; }
+  else if (h.warn && h.warn.next < 5.5) { b = (h.warn.ring >= 5 ? 'Stranden synker om ' : h.warn.ring >= 3 ? 'Åsene synker om ' : 'Toppen synker om ') + Math.ceil(h.warn.next) + '…'; cls = 'warn soft'; }
   else if (!h.meAlive && h.spec) { b = '👀 Ser på ' + h.spec; cls = 'spec'; }
   if (b !== hudL.b || cls !== hudL.cls) { const e = $('ahBanner'); e.textContent = b; e.className = 'ah-banner ' + cls; e.hidden = !b; if (cls === 'count' || cls === 'go') { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; if (cls === 'count' && b !== hudL.b) sfx.click(); } hudL.b = b; hudL.cls = cls; }
   if (now > tipUntil && !$('ahTip').hidden) $('ahTip').hidden = true;

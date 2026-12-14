@@ -228,3 +228,6 @@ body:not(.touch) .dashb { right: 24px; bottom: 24px; }
 #arenaMenu > .am-panel, #arenaLobby > .al-panel { flex-shrink: 1; min-height: 0; max-height: calc(100% - 78px); overflow-y: auto; }
 @media (max-height: 560px) { .al-code b { font-size: 38px; letter-spacing: 8px; } .al-panel { gap: 6px; padding: 10px 12px; } .al-status { font-size: 16px; } .slot { padding: 5px 8px; } }
 @media (orientation: landscape) and (max-height: 500px) { #arenaMenu > .am-panel, #arenaLobby > .al-panel { margin-top: 64px; max-height: calc(100% - 74px); } }
+
+/* 1.0.2: mykt lys og vignett over 3D-scenen (under all UI) */
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(0,0,0,0) 56%, rgba(34,12,80,.32) 100%), radial-gradient(circle at 84% 6%, rgba(255,228,176,.22), rgba(255,228,176,0) 44%); }
