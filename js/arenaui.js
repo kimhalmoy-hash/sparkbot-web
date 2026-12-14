@@ -22,7 +22,7 @@ function ensureSave() {
 }
 function randName() { const n = A.BOT_NAMES[Math.floor(Math.random() * A.BOT_NAMES.length)]; return n; }
 const myName = () => C.save().arena.name;
-const shareBase = () => location.origin + location.pathname;
+const shareBase = () => (/^(localhost|127.0.0.1)$/.test(location.hostname) && location.protocol === 'https:' ? 'https://kimhalmoy-hash.github.io/sparkbot-web/' : location.origin + location.pathname);
 
 export function initArenaUI(ctx) {
   C = ctx; ensureSave();
