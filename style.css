@@ -242,3 +242,56 @@ body:not(.touch) .dashb { right: 24px; bottom: 24px; }
 .am-diff button:active { transform: translateY(2px) scale(.97); }
 .am-diffhint { flex-basis: 100%; font-size: 13px; opacity: .9; min-height: 16px; }
 @media (max-width: 700px), (max-height: 500px) { .am-diffbox { padding: 6px 8px; gap: 6px; } .am-difflbl { font-size: 13px; } .am-diff button { min-height: 44px; font-size: 14px; padding: 4px; } .am-diff button i { font-size: 17px; } .am-diffhint { font-size: 12px; } }
+
+/* ---------- 1.1: venner, skins, dagens utfordring, belønninger ---------- */
+.title-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.chip-btn { font-size: 15px; font-weight: 600; padding: 8px 14px; border-radius: 18px; background: rgba(20,40,110,.55); color: #fff; border: 2px solid rgba(255,255,255,.45); backdrop-filter: blur(6px); box-shadow: 0 4px 0 rgba(10,20,70,.4); transition: transform .08s; }
+.chip-btn:active { transform: translateY(3px); } .chip-btn b { color: #ffe36b; font-weight: 700; }
+.chip-btn.pulse { animation: chipPulse 1.8s ease-in-out infinite; } @keyframes chipPulse { 50% { box-shadow: 0 0 0 4px rgba(255,227,107,.55), 0 4px 0 rgba(10,20,70,.4); } }
+@media (orientation: portrait) { .title-chips { justify-content: center; } }
+.am-join { flex-direction: column; gap: 2px; } .am-joinlbl { font-size: 12px; opacity: .9; text-align: center; font-weight: 600; } .am-joinrow { display: flex; gap: 6px; }
+.am-garage { white-space: nowrap; font-size: 16px; padding: 10px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; } .am-garage small { font-size: 11px; color: #c0391f; font-weight: 700; } .am-garage small:empty { display: none; }
+#amDaily { cursor: pointer; } #amDaily:active { transform: scale(.98); }
+.daily .stk { display: inline-block; background: rgba(255,255,255,.55); border-radius: 10px; padding: 0 7px; font-weight: 700; font-size: 12px; margin-left: 4px; }
+.al-link { margin-top: 2px; font-size: 13px; opacity: .9; word-break: break-all; user-select: text; -webkit-user-select: text; }
+.al-code b { display: inline-block; background: rgba(255,255,255,.12); border: 2px dashed rgba(255,227,107,.7); border-radius: 18px; padding: 2px 16px 2px 24px; margin-top: 4px; }
+.al-sharebtn { font-size: 20px !important; padding: 11px 24px !important; }
+.slot i.sk { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 15px; border: 2px solid rgba(255,255,255,.85); background: var(--c, #1597c9); flex: none; }
+.slot i.sk.empty { background: rgba(255,255,255,.15); border-style: dashed; }
+.ae-unlocks { display: flex; flex-direction: column; gap: 6px; width: 100%; } .ae-unlocks .un { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.2); border: 2px solid #ffe36b; border-radius: 16px; padding: 6px 12px; font-size: 15px; animation: unIn .5s both; text-align: left; }
+.ae-unlocks .un i { font-style: normal; font-size: 26px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--c, rgba(255,255,255,.25)); flex: none; } .ae-unlocks .un small { display: block; opacity: .85; font-size: 12px; } .ae-unlocks .un b { color: #ffe36b; }
+@keyframes unIn { from { transform: translateY(14px) scale(.9); opacity: 0; } }
+.ae-gift { width: 100%; text-align: center; background: linear-gradient(135deg, rgba(255,210,63,.95), rgba(255,140,60,.95)); color: #4a2200; border-radius: 18px; padding: 8px 12px; font-weight: 700; font-size: 16px; }
+.ae-gift .box { display: inline-block; font-size: 34px; animation: giftWob .5s ease-in-out 3; } .ae-gift.open .box { animation: giftPop .6s both; } .ae-gift .rv { display: none; } .ae-gift.open .rv { display: block; animation: unIn .5s both; } .ae-gift.open .wait { display: none; }
+@keyframes giftWob { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } } @keyframes giftPop { 40% { transform: scale(1.6) rotate(10deg); } }
+.ae-get { font-size: 13px; color: #fff; opacity: .85; text-decoration: underline; text-underline-offset: 3px; } .ae-get[hidden] { display: none; }
+.card.dl { min-width: min(430px, 92vw); } .dl-main { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, rgba(255,210,63,.96), rgba(255,140,60,.96)); color: #4a2200; border-radius: 20px; padding: 10px 14px; width: 100%; text-align: left; }
+.dl-ico { font-size: 38px; } .dl-main b { font-size: 19px; display: block; } .dl-main small { font-size: 13px; opacity: .85; display: block; }
+.dl-state { font-weight: 700; font-size: 16px; } .dl-state.done { color: #9effb0; }
+.dl-streak { width: 100%; background: rgba(255,255,255,.14); border-radius: 18px; padding: 8px 10px; } .dl-slbl { font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+.dl-days { display: flex; gap: 6px; justify-content: center; } .dl-days .dd { width: 40px; height: 48px; border-radius: 14px; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.35); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; line-height: 1.1; }
+.dl-days .dd i { font-style: normal; font-size: 18px; } .dl-days .dd.on { background: linear-gradient(180deg, #ffe066, #ffb300); color: #5a2a00; border-color: #fff; } .dl-days .dd.today:not(.on) { border-color: #ffe36b; box-shadow: 0 0 0 3px rgba(255,227,107,.4); } .dl-days .dd.gift:not(.on) { border-color: #ff9ad0; }
+.dl-hint { display: block; margin-top: 6px; opacity: .85; font-size: 12px; } .dl-star { font-size: 13px; opacity: .95; background: rgba(255,255,255,.12); border-radius: 14px; padding: 5px 10px; width: 100%; }
+.card.rv { max-width: min(400px, 92vw); text-align: center; } .rv-stars { font-size: 30px; letter-spacing: 4px; }
+.items.rew { grid-template-columns: 1fr; } .rw { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.14); border-radius: 14px; padding: 7px 10px; text-align: left; font-size: 14px; border: 2px solid transparent; }
+.rw.done { border-color: #7cff6b; background: rgba(124,255,107,.18); } .rw i { font-style: normal; font-size: 22px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--c, rgba(255,255,255,.2)); flex: none; }
+.rw .bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.2); margin-top: 4px; overflow: hidden; } .rw .bar u { display: block; height: 100%; background: linear-gradient(90deg, #ffe066, #ffb300); border-radius: 4px; } .rw small { opacity: .85; font-size: 12px; } .rw b { font-size: 13px; color: #ffe36b; white-space: nowrap; margin-left: auto; }
+.rw-note { font-size: 13px; opacity: .92; background: rgba(255,255,255,.1); border-radius: 12px; padding: 7px 10px; }
+.item.sec .sw { background: repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 6px, rgba(255,255,255,.22) 6px 12px) !important; }
+@media (orientation: landscape) and (max-height: 500px) { .title-chips .chip-btn { font-size: 13px; padding: 6px 10px; } .al-sharebtn { font-size: 17px !important; padding: 8px 18px !important; } .am-garage { padding: 8px 12px; font-size: 14px; } .dl-days .dd { width: 34px; height: 40px; } .card.dl { padding: 12px 16px; } .dl-ico { font-size: 28px; } .dl-main b { font-size: 16px; } .ae-unlocks .un { padding: 3px 10px; font-size: 13px; } .ae-unlocks .un i { font-size: 20px; width: 26px; height: 26px; } }
+
+
+.tabs { flex-wrap: wrap; } .tabs button { padding: 7px 12px; font-size: 15px; }
+@media (orientation: landscape) and (max-height: 500px) { .tabs button { padding: 5px 10px; font-size: 13px; } .tabs { gap: 5px; margin-bottom: 6px; } .card.dl { gap: 6px; } .dl-star small { display: none; } .dl-hint { margin-top: 3px; } .dl-slbl { margin-bottom: 3px; font-size: 15px; } .dl-main { padding: 6px 12px; } .dl-state { font-size: 14px; } }
+
+.sh-link { font-size: 13px; opacity: .92; word-break: break-all; user-select: text; -webkit-user-select: text; text-align: center; }
+
+/* lobby/garderobe: toast must not cover the room code or tabs; start button stays reachable on short screens */
+body:has(#arenaLobby:not([hidden])) #toast, body:has(#wardrobe:not([hidden])) #toast { top: 8px; }
+@media (max-height: 500px) {
+  .al-panel { gap: 4px; padding: 8px 12px; } .al-code small { font-size: 11px; } .al-code b { font-size: 34px; letter-spacing: 7px; }
+  .al-link { font-size: 11px; } .al-status { font-size: 14px; } .al-count { font-size: 12px; min-height: 0; }
+  .al-share .big-btn, .al-share .mid-btn { padding-top: 6px; padding-bottom: 6px; font-size: 15px; }
+  .al-slots { gap: 5px; } .slot { padding: 3px 7px; font-size: 12px; }
+  #alStart { position: sticky; bottom: 0; padding-top: 6px; padding-bottom: 6px; font-size: 17px; flex-shrink: 0; }
+}

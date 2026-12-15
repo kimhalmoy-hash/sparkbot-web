@@ -6,6 +6,7 @@ import { WORLDS, TOASTS } from './worlds.js';
 import { installProps } from './props.js';
 import { decorate, biomeOf, landmark } from './detail.js';
 import { buildPalm } from './trees.js';
+import { NEW_ACCENT, createFX } from './skins.js';
 
 export const input = { mx: 0, my: 0, jump: false, punch: false, gadget: false, grab: false, hint: false, camDX: 0, camDY: 0, camKey: 0, lastCamInput: -10 };
 export const isTouch = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && matchMedia('(pointer: coarse)').matches;
@@ -527,14 +528,14 @@ function updateParticles(dt) {
 
 // ---------- Oppsett av verden ----------
 let coinMesh, flowerMesh, heroBlob, landRing, landDot, hintArrow, magnetWave, heroLight;
-export let hero = null; let equipped = {};
+export let hero = null; let equipped = {}; let fxS = null; export const gameFx = () => fxS;
 export function init(r, h) { renderer = r; hooks = h; initParticles(); camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 900); }
 function disposeScene(sc) { if (!sc) return; sc.traverse(o => { if (o.geometry && o.geometry !== coinGeo) o.geometry.dispose(); }); }
 export function buildHero(eq) {
   hero = makeBot({ accent: '#1597c9', eye: '#5ff4ff' }); equipped = eq || {}; applyCostume(hero, equipped); return hero;
 }
 export const COLORS = {
-  accent: { kobolt: '#1597c9', korall: '#ff6b5a', lilla: '#8a5cff', mint: '#2ed3a0', gull: '#ffb800', rosa: '#ff5fa8' },
+  accent: { kobolt: '#1597c9', korall: '#ff6b5a', lilla: '#8a5cff', mint: '#2ed3a0', gull: '#ffb800', rosa: '#ff5fa8', ...NEW_ACCENT },
   visor: { cyan: '#5ff4ff', rosa: '#ff7cf0', lime: '#a8ff5a', gull: '#ffe36b', oransje: '#ffae3a' },
   jet: { blaa: '#5fd8ff', flamme: '#ff8a2e', gronn: '#5aff9a', regnbue: 'rainbow', lilla: '#c07bff' },
 };
@@ -573,7 +574,7 @@ export function loadWorld(wi, opts = {}) {
   coinMesh = new THREE.InstancedMesh(coinGeo, coinMat, 1400); coinMesh.castShadow = true; coinMesh.frustumCulled = false; scene.add(coinMesh);
   // blomster (instansiert)
   if (S.flowers.length) { const fg = new THREE.SphereGeometry(0.11, 8, 6); flowerMesh = new THREE.InstancedMesh(fg, new THREE.MeshStandardMaterial({ roughness: 0.6, emissive: wi === 2 ? '#ffffff' : '#000000', emissiveIntensity: wi === 2 ? 0.5 : 0 }), S.flowers.length * 2); const cols = wi === 2 ? ['#ff7cf0', '#7ff7ff', '#ffe36b'] : ['#ff7eb6', '#fff7a8', '#ffffff', '#ff9a2e', '#a18bff']; const c = new THREE.Color(); let k = 0; for (const [x, y, z, q] of S.flowers) { dummy.position.set(x, y + 0.25, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1.3, 0.7, 1.3); dummy.updateMatrix(); flowerMesh.setMatrixAt(k, dummy.matrix); flowerMesh.setColorAt(k++, c.set(cols[Math.floor(q * cols.length)])); dummy.position.set(x, y + 0.11, z); dummy.scale.set(0.35, 1.2, 0.35); dummy.updateMatrix(); flowerMesh.setMatrixAt(k, dummy.matrix); flowerMesh.setColorAt(k++, c.set('#1fc23a')); } scene.add(flowerMesh); }
-  scene.add(pts); scene.add(conf); initJuice();
+  scene.add(pts); scene.add(conf); initJuice(); fxS = createFX(scene);
   // helten
   scene.add(hero.root); hero.root.scale.setScalar(1); hero.body.rotation.set(0, 0, 0);
   const st = def.start; S.P = { x: st[0], y: st[1], z: st[2], vx: 0, vy: 0, vz: 0, yaw: Math.PI, grounded: true, ground: null, coyote: 0, jumpBuf: 0, hoverT: HOVER_TIME, hovering: false, jumpHeld: false, hoverReady: false, punchT: 0, punchSide: 1, punchHold: 0, spinT: 0, spinUsed: false, punchHits: new Set(), spinHits: new Set(), happyT: 0, bank: 0, hp: MAX_HP, inv: 0, dashT: 0, gadgetCD: 0, magnetT: 0, boostT: 0, safe: [st[0], st[1], st[2]], safeT: 0, danceT: 0, hurtT: 0, landSq: 0, walkPh: 0, idleT: 0, lastProg: 0, prevJump: false, prevPunch: false, prevGadget: false, prevHint: false, hintT: 0, fallT: 0 };
@@ -709,6 +710,7 @@ export function update(dt) {
   updateCamera(dt, P);
   updCull(false);
   updateParticles(dt);
+  if (fxS) { fxS.update(dt, innerHeight * 0.5 * Math.min(devicePixelRatio || 1, 1.75)); if (equipped.trail && equipped.trail !== 'ingen' && !S.done) fxS.trail('hero', equipped.trail, P.x, P.y, P.z, P.vx, P.vz, dt, S.t); }
   updCheckpoints(dt, P);
   // toasts
   for (const t of S.toasts) { if (t.done) continue; if (t.auto && S.t > 0.6 || Math.hypot(P.x - t.x, P.z - t.z) < t.r && Math.abs(P.y - t.y) < 3) { t.done = true; const m = TOASTS[t.key]; if (m) hooks.toast(isTouch ? m.touch : m.key, 3200); } }
@@ -932,7 +934,7 @@ function updateBoss(dt, P) {
   if (b.state === 'stunned' && P.hovering && Math.hypot(P.x - s.x, P.z - s.z) < 1.8 && P.y > s.y - 0.5) { b.laser += dt; if (S.t % 0.05 < dt) emit(s.x, s.y + 0.4, s.z, { n: 4, color: ['#7ff7ff', '#ffe36b'], speed: 3 }); if (b.laser > 0.35) { b.laser = 0; bossHit(); } }
 }
 function complete() {
-  S.done = true; hoverHum(false); sfx.fanfare(); confetti(S.P.x, S.P.y + 2, S.P.z, 140, 10); S.P.danceT = 99; S.P.vx = S.P.vz = 0;
+  S.done = true; hoverHum(false); sfx.fanfare(); confetti(S.P.x, S.P.y + 2, S.P.z, 140, 10); if (fxS) fxS.win(equipped.win || 'konfetti', S.P.x, S.P.y, S.P.z); S.P.danceT = 99; S.P.vx = S.P.vz = 0;
   setTimeout(() => hooks.complete({ wi: S.wi, stats: Object.assign({}, S.stats), rescued: rescued(), total: totalBots(), bots: S.bots.filter(b => !b.golden && !b.captain).map(b => b.state !== 'stuck') }), 1600);
 }
 

@@ -4,12 +4,13 @@ import { makeBot, coinGeo, coinMat } from './robot.js';
 import { buildPalm, buildLush } from './trees.js';
 import { decorate } from './detail.js';
 import { throwMesh } from './game.js';
+import { createFX } from './skins.js';
 
 let crew = [], cheerT = 0; let scene, camera, hero, skyM, bots = [], ship, t = 0, mode = 'title', camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), smoke = [];
 const gloss = (c, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: c, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 }, o));
 const COLS = ['#ff7eb6', '#ffd23f', '#7ce36b', '#a18bff', '#3fd0ff', '#ff9a2e', '#ff5f7a', '#2ed3a0'];
 export function initHub(renderer, h) {
-  hero = h; scene = new THREE.Scene(); scene.fog = new THREE.Fog('#ffc0a0', 45, 150);
+  hero = h; scene = new THREE.Scene(); scene.fog = new THREE.Fog('#ffc0a0', 45, 150); skFx = createFX(scene);
   skyM = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color('#1f56ff') }, hor: { value: new THREE.Color('#ffa07a') }, bot: { value: new THREE.Color('#ffd0b0') } },
     vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position = projectionMatrix*viewMatrix*w; gl_Position.z = gl_Position.w*0.9999; }',
     fragmentShader: 'uniform vec3 top,hor,bot; varying vec3 vW; void main(){ vec3 d = normalize(vW - cameraPosition); float h=d.y; vec3 c = h>0.0? mix(hor, top, pow(clamp(h,0.0,1.0),0.5)) : mix(hor, bot, pow(clamp(-h,0.0,1.0),0.5)); vec3 sd = normalize(vec3(-0.6,0.25,-1.0)); float s = max(dot(d,sd),0.0); c += vec3(1.0,0.85,0.6)*(pow(s,300.0)*2.0+pow(s,10.0)*0.3); gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}' });
@@ -144,8 +145,13 @@ function freeRegion(sel) {
   if (y1 - y0 < H * 0.22) y1 = Math.min(H, y0 + H * 0.22);
   return { sx: (x0 + x1) / 2, sy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
 }
+let skFx = null, prevTrail = 'ingen';
+// Forhåndsvisning i Garderoben: stjernespor rundt boten, og en seiersshow når man velger en (burst = id)
+export function hubPreview(eq, burst) { prevTrail = (eq && eq.trail) || 'ingen'; if (burst && skFx && hero) { const p = hero.root.position; skFx.win(burst, p.x, p.y, p.z); } }
+export const hubFxLive = () => (skFx ? skFx.live : 0);
 export function updateHub(dt) {
   t += dt; const h = hero;
+  if (skFx) { skFx.update(dt, innerHeight * 0.5 * Math.min(devicePixelRatio || 1, 1.75)); if (mode === 'wardrobe' && prevTrail !== 'ingen') { const p = h.root.position; skFx.trail('hub', prevTrail, p.x + 0.25, p.y, p.z, 2.5, -0.4, dt * 2.2, t); } }
   const portrait = innerHeight > innerWidth;
   let cp, cl, offT = { x: 0, y: 0 }; camera.aspect = innerWidth / innerHeight;
   const wd = mode === 'wardrobe';

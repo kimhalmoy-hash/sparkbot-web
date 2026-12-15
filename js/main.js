@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import * as Game from './game.js';
 import { WORLDS, GALAXIES } from './worlds.js';
-import { initHub, enterHub, setHubMode, updateHub, renderHub, setHubBots, hubInfo, hubTap, wardrobeDrag, wardrobeReact, hubDebug, setHubEvents } from './hub.js';
+import { initHub, enterHub, setHubMode, updateHub, renderHub, setHubBots, hubInfo, hubTap, wardrobeDrag, wardrobeReact, hubDebug, setHubEvents, hubPreview, hubFxLive } from './hub.js';
+import * as SK from './skins.js';
+import * as NV from './native.js';
 import { unlockAudio, sfx, setMuted, isMuted, startMusic, hoverHum } from './audio.js';
 import * as Arena from './arena.js';
-import { initArenaUI, onShow as arenaOnShow, startOffline as arenaOffline, quick as arenaQuick, createRoom as arenaRoom, joinRoom as arenaJoin, arenaUIState, WIN_HATS } from './arenaui.js';
+import { initArenaUI, onShow as arenaOnShow, startOffline as arenaOffline, quick as arenaQuick, createRoom as arenaRoom, joinRoom as arenaJoin, arenaUIState, WIN_HATS, openDaily, reviewDue } from './arenaui.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -20,6 +22,7 @@ let save, raw = {}; try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') ||
 if (!raw.v) { const o = save.worlds || []; if (o.length === 4) save.worlds = [o[0], o[1], o[2], blankW(), o[3]]; save.v = 2; }
 while (save.worlds.length < WORLDS.length) save.worlds.push(blankW());
 for (const k of ['hat', 'visor', 'jet', 'accent']) { if (!save.owned[k]) save.owned[k] = []; }
+SK.ensureSkinSave(save);
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 const unlocked = i => ALL || i === 0 || save.worlds[i - 1].done || save.worlds[i].done;
 const totalRescued = () => save.worlds.reduce((a, w) => a + w.bots.filter(Boolean).length, 0);
@@ -59,7 +62,9 @@ Game.init(renderer, hooks);
 let arenaFrom = 'title';
 const hero = Game.buildHero(save.eq);
 initHub(renderer, hero);
-initArenaUI({ renderer, save: () => save, persist, show: n => show(n), toast, screen: () => screen, get from() { return arenaFrom; } });
+initArenaUI({ renderer, save: () => save, persist, show: n => show(n), toast, screen: () => screen, get from() { return arenaFrom; }, rescued: totalRescued,
+  equip: (cat, id) => { save.eq[cat] = id; persist(); Game.setEquipped(save.eq); }, starDaily: () => { const c = daily(); return { txt: c.txt, done: !!save.daily.done }; },
+  openGarage: () => { wdFrom = 'arenaMenu'; show('wardrobe'); }, openArena: () => { arenaFrom = 'title'; show('arenaMenu'); } });
 
 // ---------- Skjermer ----------
 let screen = 'title', hubTipShown = false;
@@ -73,10 +78,10 @@ canvas.addEventListener('pointerup', e => { endWd(e); if (screen === 'hub' && hu
 setHubEvents(ev => { if (ev === 'bullseye') { sfx.bullseye(); toast('BLINK! Mini-botene jubler! 🎯', 1600); } else if (ev === 'stack') { sfx.crate(); toast('KABOOM! Klossene ramler! 🧱', 1400); } else if (ev === 'land') sfx.thud(); });
 function show(name) {
   screen = name;
-  for (const id of ['title', 'hud', 'touch', 'hub', 'wardrobe', 'pause', 'complete', 'arenaMenu', 'arenaLobby', 'arenaHud', 'arenaEnd', 'arenaQuit', 'shareModal']) $(id).hidden = true;
-  if (name === 'title') { $('title').hidden = false; enterHub('title'); setHubMode('title'); startMusic('hub'); refreshHubBots(); }
+  for (const id of ['title', 'hud', 'touch', 'hub', 'wardrobe', 'pause', 'complete', 'arenaMenu', 'arenaLobby', 'arenaHud', 'arenaEnd', 'arenaQuit', 'shareModal', 'dailyModal', 'reviewModal']) $(id).hidden = true;
+  if (name === 'title') { $('title').hidden = false; refreshTitle(); enterHub('title'); setHubMode('title'); startMusic('hub'); refreshHubBots(); }
   if (name === 'hub') { if (!hubTipShown) { hubTipShown = true; setTimeout(() => { if (screen === 'hub') toast('Tips: Trykk på en leke på øya – Sparkbot plukker den opp. Trykk igjen for å kaste! 🥥', 3200); }, 900); } $('hub').hidden = false; enterHub('hub'); setHubMode('hub'); renderHubUI(); startMusic('hub'); refreshHubBots(); }
-  if (name === 'wardrobe') { $('wardrobe').hidden = false; enterHub('wardrobe'); setHubMode('wardrobe'); renderWardrobe(); }
+  if (name === 'wardrobe') { $('wardrobe').hidden = false; enterHub('wardrobe'); setHubMode('wardrobe'); save.arena.newGear = 0; persist(); renderWardrobe(); }
   if (name === 'play') { $('hud').hidden = false; if (Game.isTouch) $('touch').hidden = false; }
   if (name === 'pause') { $('hud').hidden = false; $('pause').hidden = false; }
   if (name === 'complete') { $('hud').hidden = false; $('complete').hidden = false; }
@@ -107,7 +112,7 @@ const DAILY = [
   { type: 'time', w: 4, n: 330, txt: 'Fullfør Neon-borgen på under 5:30' },
 ];
 WORLDS.forEach((w, i) => { if (i === 3 || i > 4) DAILY.push(i % 3 === 0 ? { type: 'golden', w: i, n: 1, txt: 'Finn den gylne boten i ' + w.name } : i % 3 === 1 ? { type: 'coins', w: i, n: 60, txt: 'Samle 60 mynter i ' + w.name } : { type: 'bots', w: i, n: 5, txt: 'Redd alle 5 mini-botene i ' + w.name }); });
-function todayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+const todayKey = () => SK.dayKey();
 function daily() {
   const d = new Date(); const idx = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) % DAILY.length; let c = Object.assign({}, DAILY[idx]);
   if (!unlocked(c.w)) c = c.type === 'time' ? { type: 'time', w: 0, n: 200, txt: 'Fullfør Soløy-bukta på under 3:20' } : { type: 'coins', w: 0, n: 60, txt: 'Samle 60 mynter i Soløy-bukta' };
@@ -117,7 +122,7 @@ function daily() {
 function checkDaily(r) {
   const c = daily(); if (save.daily.done || r.wi !== c.w) return null; const s = r.stats; let ok = false;
   if (c.type === 'coins') ok = s.coins >= c.n; if (c.type === 'time') ok = s.time <= c.n; if (c.type === 'enemies') ok = s.enemies >= c.n; if (c.type === 'golden') ok = s.golden; if (c.type === 'bots') ok = r.rescued >= r.total;
-  if (ok) { save.daily.done = true; save.coins += 150; persist(); return c; } return null;
+  if (ok) { save.daily.done = true; save.coins += 150; const cd = SK.completeDaily(save, { src: 'stjerne' }); persist(); return Object.assign({}, c, { streak: cd }); } return null;
 }
 function untilTomorrow() { const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const m = Math.round((t - n) / 60000); return Math.floor(m / 60) + ' t ' + (m % 60) + ' min'; }
 
@@ -132,7 +137,7 @@ function onComplete(r) {
   const mm = Math.floor(r.stats.time / 60), ss = String(Math.floor(r.stats.time % 60)).padStart(2, '0');
   $('cInfo').innerHTML = 'Mini-boter reddet: <b>' + r.rescued + '/' + r.total + '</b><br>Mynter: <b>+' + r.stats.coins + '</b> · Tid: <b>' + mm + ':' + ss + '</b>' + (r.stats.piece ? '<br>✦ Stjerne-puslebit funnet!' : '') + (r.stats.captain ? '<br>⚓ ' + (WORLDS[r.wi].boss === 'emperor' ? 'Galakse-Kapteinen' : 'Kapteinen') + ' er reddet – takk, helt!' : '');
   const next = r.wi + 1 < WORLDS.length ? r.wi + 1 : -1;
-  let nt = dc ? '🎉 Dagens stjerneutfordring klart! +150 mynter' : '';
+  let nt = dc ? '🎉 Dagens stjerneutfordring klart! +150 mynter' + (dc.streak ? ' · 🔥 ' + dc.streak.streak + ' dager på rad! +' + dc.streak.coins + (dc.streak.gift ? ' · 🎁 Overraskelse: ' + (dc.streak.gift.kind === 'item' ? dc.streak.gift.name : dc.streak.gift.n + ' mynter') + '!' : '') : '') : '';
   if (!nt) nt = r.rescued < r.total ? 'Neste mål: finn de ' + (r.total - r.rescued) + ' siste mini-botene i ' + WORLDS[r.wi].name + '!' : (next >= 0 ? 'Neste mål: ' + WORLDS[next].name + ' venter!' : 'Du har reddet hele stjernemannskapet! Pynt boten din i Garderoben.');
   $('cNext').textContent = nt;
   $('cGo').textContent = next >= 0 ? 'Neste verden ▶' : 'Til Stjernebasen ★';
@@ -161,20 +166,37 @@ const SHOP = {
   jet: { name: 'Jet-spor', items: [['blaa', 'Blå laser', 0], ['gronn', 'Grønn', 50], ['flamme', 'Flamme', 60], ['lilla', 'Lilla', 60], ['regnbue', 'Regnbue', 150]] },
   accent: { name: 'Bot-farge', items: [['kobolt', 'Kobolt', 0], ['mint', 'Mint', 50], ['korall', 'Korall', 60], ['rosa', 'Rosa', 60], ['lilla', 'Lilla', 70], ['gull', 'Gull', 200]] },
 };
+SHOP.hat.items.push(...SK.shopItems('hat')); SHOP.accent.items.push(...SK.shopItems('accent'));
+SHOP.trail = { name: '✨ Stjernespor', items: SK.shopItems('trail') }; SHOP.win = { name: '🎆 Seiersshow', items: SK.shopItems('win') }; SHOP.rew = { name: '🎁 Belønninger', items: [] };
 const SW = { visor: Game.COLORS.visor, jet: Game.COLORS.jet, accent: Game.COLORS.accent };
-let wdTab = 'hat';
+let wdTab = 'hat', wdFrom = 'hub';
+const swBg = (cat, id) => { const col = SW[cat] ? SW[cat][id] : null; return col === 'rainbow' ? 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)' : (col || 'rgba(255,255,255,.2)'); };
+function renderRewards() {
+  const resc = totalRescued(), a = save.arena, st = SK.dailyStatus(save);
+  $('wdItems').innerHTML = '<div class="rw-note">🎁 Spill Kaste-kamp, fullfør dagens utfordring og redd mini-boter for å låse opp nye farger, hatter, stjernespor og seiersshow. Av og til dukker det også opp en overraskelsesgave etter en kamp!</div>'
+    + '<div class="rw-note">🔥 Streak: <b>' + st.streak + '</b> ' + (st.streak === 1 ? 'dag' : 'dager') + ' · 🎁 Gaver funnet: <b>' + (a.gifts || 0) + '</b></div>'
+    + SK.MILESTONES.map(m => { const [n, t] = SK.msProgress(save, m.id, resc), done = !!a.ms[m.id], it = SK.itemOf(m.rew[0], m.rew[1]) || {}; return '<div class="rw' + (done ? ' done' : '') + '" data-ms="' + m.id + '"><i style="--c:' + (it.col || '') + '">' + (it.icon || '🎨') + '</i><div style="flex:1">' + m.txt + '<small> → ' + (it.name || '') + '</small><div class="bar"><u style="width:' + Math.round(n / t * 100) + '%"></u></div></div><b>' + (done ? '✔' : n + '/' + t) + '</b></div>'; }).join('');
+}
 function renderWardrobe() {
-  $('wdCoins').textContent = save.coins;
+  $('wdCoins').textContent = save.coins; hubPreview(save.eq);
   $('wdTabs').innerHTML = Object.entries(SHOP).map(([k, v]) => '<button data-t="' + k + '" class="' + (k === wdTab ? 'on' : '') + '">' + v.name + '</button>').join('');
   $('wdTabs').querySelectorAll('button').forEach(b => b.onclick = () => { sfx.click(); wdTab = b.dataset.t; renderWardrobe(); });
-  const resc = totalRescued(), wins = (save.arena && save.arena.wins) || 0; $('wdItems').innerHTML = SHOP[wdTab].items.map(([id, nm, pr, ic, req, wreq]) => { const own = save.owned[wdTab].includes(id), on = save.eq[wdTab] === id; const rl = req && resc < req; if (wreq && !own) return '<button class="item" data-id="' + id + '"><div class="sw" style="background:rgba(255,255,255,.2)">' + ic + '</div>' + nm + '<div class="pr req">🔒 ' + wins + '/' + wreq + ' seire</div></button>'; const col = SW[wdTab] ? SW[wdTab][id] : null; const bg = col === 'rainbow' ? 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)' : (col || 'rgba(255,255,255,.2)'); return '<button class="item' + (on ? ' on' : '') + '" data-id="' + id + '"><div class="sw" style="background:' + bg + '">' + (ic || '') + '</div>' + nm + '<div class="pr' + (own ? ' owned' : '') + (rl ? ' req' : '') + '">' + (on ? 'I bruk' : own ? 'Eid' : rl ? '🔒 ' + resc + '/' + req + ' boter' : req ? '🎁 Gratis!' : '◎ ' + pr) + '</div></button>'; }).join('');
+  $('wdItems').className = 'items' + (wdTab === 'rew' ? ' rew' : '');
+  if (wdTab === 'rew') { renderRewards(); return; }
+  const resc = totalRescued(), wins = (save.arena && save.arena.wins) || 0; $('wdItems').innerHTML = SHOP[wdTab].items.map(([id, nm, pr, ic, req, wreq, ms, sec]) => { const own = save.owned[wdTab].includes(id), on = save.eq[wdTab] === id; const rl = req && resc < req;
+    if (wreq && !own) return '<button class="item" data-id="' + id + '"><div class="sw" style="background:rgba(255,255,255,.2)">' + ic + '</div>' + nm + '<div class="pr req">🔒 ' + wins + '/' + wreq + ' seire</div></button>';
+    if (sec && !own) return '<button class="item sec" data-id="' + id + '" title="Hemmelig gave"><div class="sw">🎁</div>Hemmelig<div class="pr req">Overraskelse!</div></button>';
+    if (ms && !own) { const [n, t] = SK.msProgress(save, ms, resc); return '<button class="item lk" data-id="' + id + '" title="' + SK.msById(ms).txt + '"><div class="sw" style="background:' + swBg(wdTab, id) + ';opacity:.6">' + (SW[wdTab] ? '🔒' : ic) + '</div>' + nm + '<div class="pr req">🔒 ' + n + '/' + t + '</div></button>'; }
+    return '<button class="item' + (on ? ' on' : '') + '" data-id="' + id + '"><div class="sw" style="background:' + swBg(wdTab, id) + '">' + (ic || '') + '</div>' + nm + '<div class="pr' + (own ? ' owned' : '') + (rl ? ' req' : '') + '">' + (on ? 'I bruk' : own ? 'Eid' : rl ? '🔒 ' + resc + '/' + req + ' boter' : req ? '🎁 Gratis!' : '◎ ' + pr) + '</div></button>'; }).join('');
   $('wdItems').querySelectorAll('.item').forEach(b => b.onclick = () => {
     const id = b.dataset.id, it = SHOP[wdTab].items.find(x => x[0] === id); const own = save.owned[wdTab].includes(id);
     if (!own && it[5]) { sfx.deny(); toast('Vinn ' + it[5] + ' Kaste-kamp' + (it[5] > 1 ? 'er' : '') + ' for å låse opp ' + it[1] + '! ⚔️', 2400); return; }
+    if (!own && it[7]) { sfx.deny(); toast('Hemmelig gave! Den kan dukke opp som overraskelse etter en kamp 🎁', 2600); return; }
+    if (!own && it[6]) { const [n, t] = SK.msProgress(save, it[6], totalRescued()); sfx.deny(); toast('Slik får du ' + it[1] + ': ' + SK.msById(it[6]).txt + ' (' + n + '/' + t + ')', 2800); return; }
     if (!own && it[4] && totalRescued() < it[4]) { sfx.deny(); toast('Redd ' + it[4] + ' mini-boter for å låse opp ' + it[1] + '! (' + totalRescued() + '/' + it[4] + ')', 2200); return; }
-    if (!own) { if (save.coins < it[2]) { sfx.deny(); toast('Du trenger ' + (it[2] - save.coins) + ' mynter til – finn dem i verdenene!', 2000); return; } save.coins -= it[2]; save.owned[wdTab].push(id); sfx.buy(); toast(it[1] + ' kjøpt!', 1400); }
+    if (!own) { if (save.coins < it[2]) { sfx.deny(); toast('Du trenger ' + (it[2] - save.coins) + ' mynter til – spill Kaste-kamp eller finn dem i verdenene!', 2200); return; } save.coins -= it[2]; save.owned[wdTab].push(id); sfx.buy(); toast(it[1] + ' kjøpt!', 1400); }
     else sfx.click();
-    save.eq[wdTab] = id; persist(); Game.setEquipped(save.eq); renderWardrobe(); wardrobeReact();
+    save.eq[wdTab] = id; persist(); Game.setEquipped(save.eq); renderWardrobe(); wardrobeReact(); hubPreview(save.eq, wdTab === 'win' ? id : null);
   });
 }
 
@@ -183,10 +205,14 @@ const onTap = (id, f) => $(id).addEventListener('click', e => { unlockAudio(); f
 onTap('btnPlay', () => { sfx.click(); const i = save.worlds.findIndex((w, k) => !w.done && unlocked(k)); startWorld(i < 0 ? 0 : i); });
 onTap('btnBase', () => { sfx.click(); show('hub'); });
 onTap('btnArena', () => { sfx.click(); arenaFrom = 'title'; show('arenaMenu'); });
+onTap('btnFriends', () => { sfx.click(); arenaFrom = 'title'; arenaRoom(); });
+onTap('btnDaily', () => { sfx.click(); openDaily(); });
+onTap('btnGarage', () => { sfx.click(); wdFrom = 'title'; show('wardrobe'); });
+function refreshTitle() { const st = SK.dailyStatus(save); $('tdStreak').textContent = st.streak ? '🔥 ' + st.streak : (st.done ? '✔' : ''); $('btnDaily').classList.toggle('pulse', !st.done); $('btnGarage').classList.toggle('pulse', !!save.arena.newGear); }
 onTap('btnArenaHub', () => { sfx.click(); arenaFrom = 'hub'; show('arenaMenu'); });
 onTap('hubBack', () => { sfx.click(); show('title'); });
-onTap('btnWardrobe', () => { sfx.click(); show('wardrobe'); });
-onTap('wdBack', () => { sfx.click(); show('hub'); });
+onTap('btnWardrobe', () => { sfx.click(); wdFrom = 'hub'; show('wardrobe'); });
+onTap('wdBack', () => { sfx.click(); show(wdFrom || 'hub'); });
 onTap('pauseBtn', () => pause(true));
 onTap('pResume', () => pause(false));
 onTap('pRestart', () => { sfx.click(); startWorld(current); });
@@ -245,7 +271,7 @@ function loop(now) {
   fpsAcc += dt; fpsN++;
 }
 // Testkrok
-window.SB = { arena: { Arena, offline: arenaOffline, quick: arenaQuick, room: arenaRoom, join: arenaJoin, ui: arenaUIState }, hubDebug, hubTap, Game, save: () => save, show, startWorld, screen: () => screen, WORLDS, setCoins: n => { save.coins = n; persist(); }, renderHubUI, hubInfo, setGal: g => { hubGal = g; renderHubUI(); } };
+window.SB = { skins: SK, native: NV, openDaily, reviewDue, hubFxLive, arena: { Arena, offline: arenaOffline, quick: arenaQuick, room: arenaRoom, join: arenaJoin, ui: arenaUIState }, hubDebug, hubTap, Game, save: () => save, show, startWorld, screen: () => screen, WORLDS, setCoins: n => { save.coins = n; persist(); }, renderHubUI, hubInfo, setGal: g => { hubGal = g; renderHubUI(); } };
 show('title');
-{ const rom = (params.get('rom') || '').toUpperCase().replace(/[^A-Z]/g, ''); if (/^[A-Z]{4,5}$/.test(rom)) { arenaFrom = 'title'; setTimeout(() => arenaJoin(rom), 200); } }
+{ const rom = (params.get('room') || params.get('rom') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^[A-Z0-9]{4,5}$/.test(rom)) { arenaFrom = 'title'; setTimeout(() => { toast('Du blir med i rom ' + rom + '… 👫', 2200); arenaJoin(rom); }, 200); } }
 requestAnimationFrame(t => { last = t; loop(t); setTimeout(() => $('loading').hidden = true, 150); });

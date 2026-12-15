@@ -19,6 +19,7 @@
       <button id="btnPlay" class="big-btn play">▶ SPILL NÅ</button>
       <button id="btnBase" class="mid-btn">★ Stjernebasen</button>
       <button id="btnArena" class="mid-btn arena-btn">⚔️ Kaste-kamp <small>NY · online</small></button>
+      <div class="title-chips"><button id="btnFriends" class="chip-btn">👫 Spill med venner</button><button id="btnDaily" class="chip-btn">📅 Dagens utfordring <b id="tdStreak"></b></button><button id="btnGarage" class="chip-btn">🎨 Garderobe</button></div>
     </div>
     <div class="keys desk-only">WASD / piler · Mellomrom = hopp (hold = svev) · F / klikk = spinn-slag (hold = superspinn) · E = plukk opp / kast (ellers gadget) · F / Shift = kast · H = hint · Q/R = kamera</div>
   </div>
@@ -68,7 +69,7 @@
     <div class="wd-panel">
       <div class="tabs" id="wdTabs"></div>
       <div class="items" id="wdItems"></div>
-      <div class="wd-note">Alt kjøpes med mynter du finner i spillet – ingen ekte penger.</div>
+      <div class="wd-note">Mynter, milepæler og overraskelser fra spillet – ingen ekte penger.</div>
     </div>
   </div>
 
@@ -100,11 +101,11 @@
       <div class="am-diffbox"><div class="am-difflbl">🤖 Bot-nivå</div><div id="amDiff" class="am-diff" role="radiogroup" aria-label="Bot-nivå"><button type="button" role="radio" data-d="0"><i>🙂</i>Lett</button><button type="button" role="radio" data-d="1"><i>😎</i>Middels</button><button type="button" role="radio" data-d="2"><i>🔥</i>Vanskelig</button></div><div id="amDiffHint" class="am-diffhint"></div></div>
       <div class="am-btns">
         <button id="amQuick" class="big-btn play">⚡ Hurtigkamp</button>
-        <button id="amRoom" class="mid-btn">🏠 Lag rom</button>
-        <div class="am-join"><input id="amCode" maxlength="5" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="amJoin" class="mid-btn">🔑 Bli med</button></div>
+        <button id="amRoom" class="mid-btn">👫 Spill med venner</button>
+        <div class="am-join"><label for="amCode" class="am-joinlbl">Bli med med kode</label><div class="am-joinrow"><input id="amCode" maxlength="5" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="amJoin" class="mid-btn">🔑 Bli med</button></div></div>
         <button id="amBots" class="mid-btn">🤖 Øv mot boter</button>
       </div>
-      <div class="am-row"><div id="amDaily" class="daily"></div><div id="amStats" class="am-stats"></div></div>
+      <div class="am-row"><div id="amDaily" class="daily" role="button" tabindex="0"></div><div id="amStats" class="am-stats"></div><button id="amGarage" class="mid-btn am-garage">🎨 Garderobe<small id="amGarageN"></small></button></div>
     </div>
   </div>
 
@@ -112,8 +113,8 @@
     <div class="hub-top"><button id="alBack" class="round-btn" aria-label="Tilbake">‹</button><h2 id="alTitle">Kaste-kamp</h2></div>
     <div class="al-panel">
       <div id="alStatus" class="al-status">Kobler til…</div>
-      <div id="alCodeBox" class="al-code" hidden><small>Rom-kode</small><b id="alCode">ABCD</b></div>
-      <div class="al-share" id="alShareRow" hidden><button id="alShare" class="mid-btn">📤 Del lenke</button><button id="alCopy" class="mid-btn">📋 Kopier</button></div>
+      <div id="alCodeBox" class="al-code" hidden><small>Rom-kode – skriv den inn hos en venn, eller send lenken</small><b id="alCode">ABCD</b><div id="alLink" class="al-link"></div></div>
+      <div class="al-share" id="alShareRow" hidden><button id="alShare" class="big-btn al-sharebtn">📤 Send til en venn</button><button id="alCopy" class="mid-btn">📋 Kopier lenke</button></div>
       <div id="alSlots" class="al-slots"></div>
       <div id="alCount" class="al-count"></div>
       <button id="alStart" class="big-btn play" hidden>▶ Start kampen</button>
@@ -135,8 +136,11 @@
       <div id="aeSub" class="cinfo"></div>
       <div id="aeStats" class="ae-stats"></div>
       <div id="aeNext" class="cnext"></div>
+      <div id="aeUnlocks" class="ae-unlocks" hidden></div>
+      <div id="aeGift" class="ae-gift" hidden></div>
       <button id="aeAgain" class="big-btn play">↻ Spill igjen</button>
       <div class="ae-row"><button id="aeShare" class="mid-btn">📤 Del seier</button><button id="aeWatch" class="mid-btn">👀 Se på</button><button id="aeMenu" class="mid-btn">⚔️ Meny</button></div>
+      <a id="aeGetApp" class="ae-get" href="https://play.google.com/store/apps/details?id=com.hendtas.sparkbot" target="_blank" rel="noopener" hidden>📲 Hent Sparkbot på Google Play</a>
     </div>
   </div>
 
@@ -145,7 +149,28 @@
   </div>
 
   <div id="shareModal" class="modal" hidden>
-    <div class="card share"><img id="shImg" alt="Delekort"><div class="ae-row"><button id="shGo" class="big-btn play">📤 Del</button><button id="shClose" class="mid-btn">Lukk</button></div></div>
+    <div class="card share"><img id="shImg" alt="Delekort"><div id="shLink" class="sh-link"></div><div class="ae-row"><button id="shGo" class="big-btn play">📤 Del</button><button id="shCopy" class="mid-btn">📋 Kopier lenke</button><button id="shClose" class="mid-btn">Lukk</button></div></div>
+  </div>
+
+  <div id="dailyModal" class="modal" hidden>
+    <div class="card dl" role="dialog" aria-label="Dagens utfordring">
+      <h2>📅 Dagens utfordring</h2>
+      <div class="dl-main"><span id="dlIco" class="dl-ico">💥</span><div><b id="dlTxt"></b><small id="dlRew"></small></div></div>
+      <div id="dlState" class="dl-state"></div>
+      <div class="dl-streak"><div class="dl-slbl" id="dlStreakTxt"></div><div id="dlDays" class="dl-days"></div><small id="dlHint" class="dl-hint"></small></div>
+      <div id="dlStar" class="dl-star"></div>
+      <div class="ae-row"><button id="dlGo" class="big-btn play">⚔️ Ta utfordringen</button><button id="dlClose" class="mid-btn">Lukk</button></div>
+    </div>
+  </div>
+
+  <div id="reviewModal" class="modal" hidden>
+    <div class="card rv" role="dialog" aria-label="Anmeldelse">
+      <div class="rv-stars">⭐⭐⭐⭐⭐</div>
+      <h2>Gøy å vinne! 🎉</h2>
+      <div class="cinfo">Liker du Sparkbot? En anmeldelse på Google Play hjelper andre med å finne spillet.</div>
+      <button id="rvYes" class="big-btn play">⭐ Gi anmeldelse</button>
+      <button id="rvLater" class="mid-btn">Kanskje senere</button>
+    </div>
   </div>
 
   <div id="loading" class="screen"><div class="spin"></div></div>

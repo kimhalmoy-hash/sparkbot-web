@@ -6,6 +6,7 @@ import { throwMesh, applyCostume, COLORS, input, isTouch, buzz } from './game.js
 import { grassTex, rockTex, rep, spriteTex, islandBody } from './tex.js';
 import { buildPalm } from './trees.js';
 import { sfx, startMusic } from './audio.js';
+import { createFX } from './skins.js';
 
 const TAU = Math.PI * 2, SQ3 = Math.sqrt(3);
 // ---------- Arena-geometri (sekskantfliser) ----------
@@ -514,12 +515,13 @@ function buildScene() {
   const pm2 = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: spriteTex() }, sc: { value: innerHeight * 0.5 } },
     vertexShader: 'attribute float size; attribute float alpha; attribute vec3 color; varying vec3 vC; varying float vA; uniform float sc; void main(){ vC=color; vA=alpha; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = size*sc/-mv.z; gl_Position = projectionMatrix*mv; }',
     fragmentShader: 'uniform sampler2D map; varying vec3 vC; varying float vA; void main(){ vec4 t = texture2D(map, gl_PointCoord); gl_FragColor = vec4(vC*1.4, t.a*vA); }' });
-  pts = new THREE.Points(geo, pm2); pts.frustumCulled = false; scene.add(pts);
+  pts = new THREE.Points(geo, pm2); pts.frustumCulled = false; scene.add(pts); fx = createFX(scene);
   for (const w of POP_WORDS) { const s = textSprite(w, { col: '#ffe36b', bg: null, font: 52, scale: 1.4 }); s.visible = false; scene.add(s); popups.push({ s, t: 0 }); }
   camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 900);
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); pm2.uniforms.sc.value = innerHeight * 0.5; });
   built = true;
 }
+let fx = null; export const arenaFx = () => fx; const fxScale = () => innerHeight * 0.5 * Math.min(devicePixelRatio || 1, 1.75);
 let shockI = 0; function shock(x, y, z, size, color, life = 0.5) { const sh = shocks[shockI++ % shocks.length]; sh.t = 0; sh.life = life; sh.size = size; sh.m.position.set(x, y, z); sh.m.material.color.set(color); sh.m.visible = true; }
 export function emit(x, y, z, o = {}) {
   const n = o.n || 12, cols = [].concat(o.color || '#ffffff');
@@ -563,6 +565,7 @@ function animRV(v, st, dt) {
   const b = v.bot, body = b.body, [la, ra] = b.arms, [ll, rl] = b.legs, t = V.t;
   const px = v.x, pz = v.z; v.x = st.x; if ((st.f & 2) && Math.abs(st.y - v.y) < 1.0) v.y += (st.y - v.y) * Math.min(1, dt * 18); else v.y = st.y; v.z = st.z; const isp = Math.hypot(v.x - px, v.z - pz) / Math.max(dt, 1e-3); v.sp += (Math.min(isp, 20) - v.sp) * Math.min(1, dt * 12);
   v.yaw += angD(v.yaw, st.yaw) * Math.min(1, dt * 16); v.st = st;
+  if (fx && v.p.eq && v.p.eq.trail && v.p.eq.trail !== 'ingen' && (st.f & 1) && v.y > -3 && cur && cur.phase !== 'end') fx.trail(v.id, v.p.eq.trail, v.x, v.y, v.z, (v.x - px) / Math.max(dt, 1e-3), (v.z - pz) / Math.max(dt, 1e-3), dt, V.t);
   const alive = st.f & 1, gr = st.f & 2, stun = st.f & 4, punch = st.f & 8, dashing = st.f & 64, emoting = st.f & 128, holding = st.f & 256;
   b.root.position.set(v.x, v.y, v.z); b.root.rotation.y = v.yaw; b.root.visible = v.y > -16;
   body.rotation.set(0, 0, 0); body.position.set(0, 0, 0); b.headG.rotation.set(0, 0, 0); b.jetBeams.forEach(g => g.visible = !!dashing || !!(st.f & 512));
@@ -675,7 +678,7 @@ function onEv(e) {
     case 'powspawn': sfx.ring(); break;
     case 'drop': emit(e.x, 6, e.z, { n: 10, color: ['#ffffff', '#ffe36b'], speed: 1.5, size: 0.5, life: 0.7, grav: 0 }); break;
     case 'ko': emit(e.x, -4.5, e.z, { n: 50, color: ['#ffe36b', '#ffffff', '#ff7eb6', '#7ee8ff'], speed: 7, size: 0.7, life: 1.0, up: 5, grav: 4 }); sfx.splash(); if (mine) { sfx.rescue(); buzz([30, 40, 30]); } if (me) { sfx.hurt(); buzz(200); } cheer = 1; break;
-    case 'win': sfx.fanfare(); cheer = 1; break;
+    case 'win': sfx.fanfare(); cheer = 1; if (rv && fx) fx.win((rv.p.eq && rv.p.eq.win) || 'konfetti', rv.x, rv.y, rv.z); break;
     case 'warn': sfx.crumble(); V.shake = Math.max(V.shake, 0.18); break;
     case 'emote': if (rv && (me || nearCam(rv.x, rv.z))) sfx.toy(e.e || 0); break;
     case 'land': if (me) sfx.thud(); if (e.x !== undefined && nearCam(e.x, e.z)) { emit(e.x, e.y + 0.1, e.z, { n: 9, color: ['#ffffff', '#fff3d0'], speed: 2.4, flat: true, size: 0.45, life: 0.5, grav: -0.3 }); shock(e.x, e.y + 0.06, e.z, 2.2, '#ffffff', 0.35); } break;
@@ -720,7 +723,7 @@ export function arenaStart(o) {
   V.camP.set(0, 44, 42); V.camL.set(0, 0, 0); V.shake = 0;
   startMusic('arena');
 }
-function clearMatch() { if (!built) return; for (const v of V.bots.values()) disposeRV(v); V.bots.clear(); for (const v of V.objs.values()) scene.remove(v.g); V.objs.clear(); for (const v of V.pows.values()) scene.remove(v.g); V.pows.clear(); sim = null; reticle.visible = false; }
+function clearMatch() { if (!built) return; for (const v of V.bots.values()) disposeRV(v); V.bots.clear(); for (const v of V.objs.values()) scene.remove(v.g); V.objs.clear(); for (const v of V.pows.values()) scene.remove(v.g); V.pows.clear(); sim = null; reticle.visible = false; if (fx) fx.clear(); }
 export function arenaStop() { clearMatch(); cur = null; netSend = null; }
 export function arenaActive() { return !!cur; }
 function readLocalInput() {
@@ -772,7 +775,7 @@ export function arenaUpdate(dt) {
   }
   for (const sh of shocks) { if (sh.t > sh.life) { sh.m.visible = false; continue; } sh.t += dt; const k = Math.min(1, sh.t / sh.life); sh.m.scale.setScalar(0.25 + k * sh.size); sh.m.material.opacity = (1 - k) * (1 - k) * 0.9; }
   if (Math.random() < dt * 7) { const cx = V.camL.x + (Math.random() - 0.5) * 22, cz = V.camL.z + (Math.random() - 0.5) * 16; emit(cx, heightAt(cx, cz) + 0.6 + Math.random() * 2.5, cz, { n: 1, color: ['#fff7b0', '#ffffff', '#ffd6ee'], speed: 0.25, up: 0.35, size: 0.2, life: 2.4, grav: -0.04 }); }
-  updTiles(t, dt); updCrowd(dt); updBlobs(t); updParticles(dt);
+  updTiles(t, dt); updCrowd(dt); updBlobs(t); updParticles(dt); if (fx) fx.update(dt, fxScale());
   for (const p of popups) { if (p.t <= 0) continue; p.t -= dt; const k = 1 - p.t / 0.9; p.s.visible = p.t > 0; p.s.position.y += dt * 1.6; p.s.material.opacity = Math.min(1, p.t * 3); p.s.scale.set(1.4 * 4 * 0.5 * (0.6 + Math.min(1, k * 5) * 0.5), 1.4 * 0.5 * (0.6 + Math.min(1, k * 5) * 0.5), 1); }
   shieldMat.uniforms.t.value = V.t; cloudM.uniforms.t.value = V.t;
   const mv = V.bots.get(myId);
