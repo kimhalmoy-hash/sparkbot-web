@@ -9,8 +9,9 @@ import { sfx, startMusic } from './audio.js';
 
 const TAU = Math.PI * 2, SQ3 = Math.sqrt(3);
 // ---------- Arena-geometri (sekskantfliser) ----------
-export const HS = 1.2, RMAX = 6;
-export const COUNT = 3.5, STAGE0 = 22, GAP = 21, WARN = 4.5;
+export const HS = 1.2, RMAX = 9; // 1.0.3: større øy (RMAX 6 -> 9: 127 -> 271 fliser, 2,1x areal)
+export const BEACH_R = 7, HILL_R = 4, SPAWN_R = 5; // ring >= BEACH_R: strand, >= HILL_R: åser, ellers topp
+export const COUNT = 3.5, STAGE0 = 28, GAP = 17, WARN = 4.5;
 const RUN = 6.4, JUMP = 10.8, GRAV = 28, PG = 15, DASH_V = 19;
 export const KINDS = ['coconut', 'beach', 'crate', 'snowball', 'gumdrop', 'boulder', 'block', 'plasma', 'tnt'];
 const KR = { coconut: 0.3, beach: 0.36, crate: 0.32, snowball: 0.32, gumdrop: 0.32, boulder: 0.34, block: 0.3, plasma: 0.3, tnt: 0.33 };
@@ -26,27 +27,28 @@ export const tiles = [];
 const tileMap = new Map();
 export const palms = [];
 (function buildTiles() {
-  const sector = (x, z) => Math.min(5, Math.floor((Math.atan2(z, x) + Math.PI) / TAU * 6));
+  const sector = (x, z) => Math.min(7, Math.floor((Math.atan2(z, x) + Math.PI) / TAU * 8));
   for (let q = -RMAX; q <= RMAX; q++) for (let r = Math.max(-RMAX, -q - RMAX); r <= Math.min(RMAX, -q + RMAX); r++) {
     const ring = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)); const x = HS * SQ3 * (q + r / 2), z = HS * 1.5 * r;
     const ang = Math.atan2(z, x); const ph = ring * 1.7; let f = ((ang - ph) % TAU + TAU) % TAU / TAU;
     const stage = RMAX - ring; const warn = STAGE0 + stage * GAP; const drop = warn + WARN + f * 1.8;
     // tre terrasser: strand (0) → åser (1,4) → topp (2,8). Trinn (rampe) på noen sider, resten er 1,4 m klatrevegger man må hoppe opp.
-    let h = ring >= 5 ? TIERH[0] : ring >= 3 ? TIERH[1] : TIERH[2], kind = 'g'; const sec = sector(x, z);
-    if (ring === 4 && sec % 2 === 0) { h = 0.7; kind = 'step'; } else if (ring === 2 && sec % 2 === 1) { h = 2.1; kind = 'step'; }
-    const t = { i: tiles.length, q, r, ring, x, z, warn, drop, shade: ((q - r) % 3 + 3) % 3, h, kind, tier: ring >= 5 ? 0 : ring >= 3 ? 1 : 2 };
+    let h = ring >= BEACH_R ? TIERH[0] : ring >= HILL_R ? TIERH[1] : TIERH[2], kind = 'g'; const sec = sector(x, z);
+    if (ring === BEACH_R - 1 && sec % 2 === 0) { h = 0.7; kind = 'step'; } else if (ring === HILL_R - 1 && sec % 2 === 1) { h = 2.1; kind = 'step'; }
+    const t = { i: tiles.length, q, r, ring, x, z, warn, drop, shade: ((q - r) % 3 + 3) % 3, h, kind, tier: ring >= BEACH_R ? 0 : ring >= HILL_R ? 1 : 2 };
     tileMap.set(q + ',' + r, t.i); tiles.push(t);
   }
   const nearest = (ring, deg) => { let best = null, bd = 1e9; for (const t of tiles) { if (t.ring !== ring || t.kind !== 'g' || t.palm) continue; const a = Math.atan2(t.z, t.x) * 180 / Math.PI; const d = Math.abs(((a - deg + 540) % 360) - 180); if (d < bd) { bd = d; best = t; } } return best; };
   // klipper: høye (+3,0, kan ikke hoppes opp, gir dekning) og lave fjellblokker (+1,4, hoppbare plattformer)
-  for (const [ring, deg, add] of [[4, -90, 3.0], [2, -150, 3.0], [2, -30, 3.0], [6, 180, 3.0], [6, 0, 3.0], [4, 30, 1.4], [4, 150, 1.4], [5, 60, 1.4], [5, -120, 1.4]]) { const t = nearest(ring, deg); if (t) { t.kind = 'cliff'; t.h += add; t.low = add < 2; } }
+  for (const [ring, deg, add] of [[6, -90, 3.0], [6, 90, 3.0], [3, -150, 3.0], [3, -30, 3.0], [3, 90, 3.0], [9, 180, 3.0], [9, 0, 3.0], [8, 60, 3.0], [8, -120, 3.0], [4, -20, 3.0],
+    [6, 30, 1.4], [6, 150, 1.4], [7, -60, 1.4], [7, 120, 1.4], [4, 60, 1.4], [4, -130, 1.4], [8, -20, 1.4], [8, 160, 1.4]]) { const t = nearest(ring, deg); if (t) { t.kind = 'cliff'; t.h += add; t.low = add < 2; } }
   // palmer (kollisjon: liten sirkel)
-  for (const [ring, deg] of [[6, 45], [6, 135], [6, -135], [6, -45], [5, 100], [5, -80], [4, -60], [4, 20], [4, 170], [2, 90], [2, -100]]) { const t = nearest(ring, deg); if (t) { t.palm = true; t.palmI = palms.length; palms.push({ x: t.x, z: t.z, h: t.h, tile: t.i }); } }
+  for (const [ring, deg] of [[9, 45], [9, 135], [9, -135], [9, -45], [8, 90], [8, -90], [8, 0], [8, 180], [7, 20], [7, -160], [6, 60], [6, -120], [6, -20], [6, 200], [4, -60], [4, 20], [4, 170], [4, 100], [3, 60], [3, -100], [2, 90], [2, -100]]) { const t = nearest(ring, deg); if (t) { t.palm = true; t.palmI = palms.length; palms.push({ x: t.x, z: t.z, h: t.h, tile: t.i }); } }
   // flytende skyer (3 klynger à 3 fliser) utenfor kysten – hopp opp fra stranda for å hente power-up
-  for (const [cq, cr] of [[7, 0], [-7, 7], [0, -7]]) for (let q = -7; q <= 7; q++) for (let r = -7; r <= 7; r++) {
-    if (Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) !== 7) continue; if ((Math.abs(q - cq) + Math.abs(r - cr) + Math.abs(q + r - cq - cr)) / 2 > 1) continue;
+  const RC = RMAX + 1; for (const [cq, cr] of [[RC, 0], [-RC, RC], [0, -RC], [0, RC], [RC, -RC], [-RC, 0]]) for (let q = -RC; q <= RC; q++) for (let r = -RC; r <= RC; r++) {
+    if (Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) !== RC) continue; if ((Math.abs(q - cq) + Math.abs(r - cr) + Math.abs(q + r - cq - cr)) / 2 > 1) continue;
     const x = HS * SQ3 * (q + r / 2), z = HS * 1.5 * r; const warn = STAGE0 + 2 * GAP; const f = ((Math.atan2(z, x) % TAU) + TAU) % TAU / TAU;
-    const t = { i: tiles.length, q, r, ring: 7, x, z, warn, drop: warn + WARN + f * 1.8, shade: 0, h: 1.2, kind: 'cloud', tier: 1 }; tileMap.set(q + ',' + r, t.i); tiles.push(t);
+    const t = { i: tiles.length, q, r, ring: RC, x, z, warn, drop: warn + WARN + f * 1.8, shade: 0, h: 1.2, kind: 'cloud', tier: 1 }; tileMap.set(q + ',' + r, t.i); tiles.push(t);
   }
 })();
 export function tileAt(x, z) {
@@ -61,7 +63,7 @@ export const groundAt = (x, z, t) => { const ti = tileAt(x, z); return ti && t <
 export const heightAt = (x, z) => { const ti = tileAt(x, z); return ti ? ti.h : 0; };
 export function blockedAt(x, z, y, t, thr = STEP) { for (let k = 0; k < 5; k++) { const ti = tileAt(x + (k === 1 ? 0.36 : k === 2 ? -0.36 : 0), z + (k === 3 ? 0.36 : k === 4 ? -0.36 : 0)); if (ti && t < ti.drop + 0.08 && ti.h > y + thr) return true; } return false; }
 export function safeRing(t) { let k = RMAX; for (let s = 0; s <= RMAX; s++) if (t >= STAGE0 + s * GAP - 1.5) k = RMAX - s - 1; return Math.max(-1, k); }
-export const tierName = ring => ring >= 5 ? 0 : ring >= 3 ? 1 : 2;
+export const tierName = ring => ring >= BEACH_R ? 0 : ring >= HILL_R ? 1 : 2;
 export function warnInfo(t) { for (let s = 0; s <= RMAX; s++) { const w = STAGE0 + s * GAP; if (t < w) return { next: w - t, ring: RMAX - s }; if (t < w + WARN + 1.8) return { now: true, ring: RMAX - s, left: w + WARN - t }; } return null; }
 
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -69,20 +71,33 @@ const angD = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d
 
 // ---------- Simulering ----------
 export let sim = null;
-export function makeSkill(level, R = Math.random) {
+// Vanskelighetsgrader for boter: 0 = Lett (for de minste), 1 = Middels, 2 = Vanskelig (omtrent som før, litt hardere).
+// speed = løpefart, waitMul = hvor lenge de holder et kast før de kaster, errMul = sikte-feil, kbBot = styrke på bot-treff,
+// kbHuman = ekstra mykt mot mennesker, kbMine = menneskers treff mot boter, humanBias = bots valg av mål (+ = foretrekker andre boter),
+// guard = kantvern (1 = man går ikke ut over kanten ved et uhell, 2 = heller ikke ved hopp).
+export const DIFFS = [
+  { name: 'Lett', speed: 0.55, waitMul: 1.35, errMul: 1.6, kbBot: 0.5, kbHuman: 0.8, kbMine: 1.2, humanBias: 4, guard: 2 },
+  { name: 'Middels', speed: 0.82, waitMul: 1.1, errMul: 1.15, kbBot: 0.8, kbHuman: 0.95, kbMine: 1.08, humanBias: 1, guard: 1 },
+  { name: 'Vanskelig', speed: 1, waitMul: 0.85, errMul: 1, kbBot: 1, kbHuman: 1, kbMine: 1, humanBias: -0.5, guard: 0 },
+];
+export function makeSkill(level, R = Math.random, diff = 2) {
   // level 0..1 – variasjon gjør botene ulike: noen sikter godt, noen er modige, noen forsiktige
-  const j = () => (R() - 0.5) * 0.25; const c = v => Math.max(0.05, Math.min(1, v));
-  return { aim: c(0.35 + level * 0.55 + j()), react: 0.95 - level * 0.6 + R() * 0.2, aggr: c(0.35 + R() * 0.65), care: c(0.45 + level * 0.5 + j()), dodge: c(0.1 + level * 0.55 + j()), level };
+  const j = () => (R() - 0.5) * 0.25; const c = v => Math.max(0.05, Math.min(1, v)); const D = DIFFS[diff] || DIFFS[2]; diff = DIFFS[diff] ? diff : 2;
+  let sk = { aim: c(0.35 + level * 0.55 + j()), react: 0.95 - level * 0.6 + R() * 0.2, aggr: c(0.35 + R() * 0.65), care: c(0.45 + level * 0.5 + j()), dodge: c(0.1 + level * 0.55 + j()), level };
+  if (diff === 2) sk = { ...sk, aim: c(sk.aim + 0.05), react: sk.react * 0.9, care: c(sk.care + 0.05), dodge: c(sk.dodge + 0.1) };
+  else if (diff === 1) sk = { ...sk, aim: c(sk.aim * 0.7), react: sk.react * 1.5, aggr: c(sk.aggr * 0.75), dodge: c(sk.dodge * 0.5) };
+  else sk = { ...sk, aim: c(0.06 + R() * 0.1), react: 1.7 + R() * 0.5, aggr: 0.05 + R() * 0.15, care: c(0.3 + R() * 0.2), dodge: 0.02 + R() * 0.04 };
+  return { ...sk, diff, speed: D.speed, waitMul: D.waitMul, errMul: D.errMul, humanBias: D.humanBias };
 }
-export function newSim(roster, seed = 1) {
+export function newSim(roster, seed = 1, diff = 2) {
   const R = mulberry(seed); const n = roster.length;
-  const r3 = tiles.filter(q => q.ring === 3); const robots = roster.map((p, i) => { const st = r3[Math.floor((i + 0.4) * r3.length / n) % r3.length]; const x = st.x, z = st.z, sy = st.h;
-    return { id: p.id, name: p.name, human: !!p.human, eq: p.eq, ai: p.ai ? { sk: p.skill || makeSkill(0.5, R), nextT: 0, tgt: -1, holdT: 0, goal: null, wob: R() * TAU, shoveT: 0 } : null,
+  diff = DIFFS[diff] ? diff : 2; const r3 = tiles.filter(q => q.ring === SPAWN_R); const robots = roster.map((p, i) => { const st = r3[Math.floor((i + 0.4) * r3.length / n) % r3.length]; const x = st.x, z = st.z, sy = st.h;
+    return { id: p.id, name: p.name, human: !!p.human, eq: p.eq, ai: p.ai ? { sk: p.skill || makeSkill(0.5, R, diff), nextT: 0, tgt: -1, holdT: 0, goal: null, wob: R() * TAU, shoveT: 0 } : null,
       x, y: sy, z, vx: 0, vy: 0, vz: 0, yaw: Math.atan2(-x, -z), alive: true, grounded: true, coyote: 0, held: -1, stun: 0, punchT: 0, punchCD: 0, dashT: 0, dashN: 0, shieldT: 0, mega: 0,
       hits: 0, dmg: 0, lastBy: -1, lastByT: -99, kos: 0, throws: 0, landed: 0, pows: 0, megaKo: 0, place: 0, outT: 0, emote: 0, emoteT: 0, pickCD: 0, jumpHeld: false, hoverLeft: 1.1, hovering: false, in: { mx: 0, mz: 0, j: false, a: 0, d: 0, e: 0 }, la: 0, ld: 0, le: 0 }; });
-  const s = { t: -COUNT, phase: 'count', robots, objs: [], pows: [], nid: 1, evN: 1, events: [], R, spawnT: 0.5, powT: 9, winner: -1, endT: 0, alive: n, total: n, lastWarn: -1 };
-  for (let k = 0; k < 9; k++) spawnObj(s, true);
-  [[0, 'mega'], [1, 'shield'], [2, 'dash']].forEach(([c, type]) => { const ct = tiles.filter(q => q.kind === 'cloud')[c * 3 + 1]; if (ct) s.pows.push({ id: s.nid++, type, x: ct.x, y: ct.h, z: ct.z, born: 0, cloud: true }); });
+  const s = { t: -COUNT, phase: 'count', robots, objs: [], pows: [], nid: 1, evN: 1, events: [], R, spawnT: 0.5, powT: 9, winner: -1, endT: 0, alive: n, total: n, lastWarn: -1, diff, D: DIFFS[diff], guard: DIFFS[diff].guard };
+  for (let k = 0; k < 18; k++) spawnObj(s, true);
+  [[0, 'mega'], [1, 'shield'], [2, 'dash'], [3, 'mega'], [4, 'shield'], [5, 'dash']].forEach(([c, type]) => { const ct = tiles.filter(q => q.kind === 'cloud')[c * 3 + 1]; if (ct) s.pows.push({ id: s.nid++, type, x: ct.x, y: ct.h, z: ct.z, born: 0, cloud: true }); });
   return s;
 }
 function ev(s, k, o = {}) { o.k = k; o.i = s.evN++; o.at = s.t; s.events.push(o); if (s.events.length > 80) s.events.splice(0, s.events.length - 80); return o; }
@@ -100,7 +115,7 @@ function spawnObj(s, initial) {
 }
 function spawnPow(s) {
   const cl = tiles.filter(q => q.kind === 'cloud' && s.t < q.warn - 4); let t = null, cloud = false;
-  if (cl.length && !s.pows.some(p => p.cloud) && s.R() < 0.55) { t = cl[Math.floor(s.R() * cl.length)]; cloud = true; }
+  if (cl.length && s.pows.filter(p => p.cloud).length < 2 && s.R() < 0.55) { t = cl[Math.floor(s.R() * cl.length)]; cloud = true; }
   else { const sr = safeRing(s.t + 6); if (sr < 0) return; t = randTile(s, Math.max(0, sr - 1), true); }
   if (!t) return;
   const type = POW[Math.floor(s.R() * POW.length)]; const p = { id: s.nid++, type, x: t.x, y: t.h, z: t.z, born: s.t, cloud }; s.pows.push(p); ev(s, 'powspawn', { p: p.id, type, x: p.x, z: p.z });
@@ -128,8 +143,9 @@ function doThrow(s, r, tgt, err = 0, lead = 1) {
 function knock(s, v, dx, dz, str, by, why) {
   if (!v.alive) return;
   if (v.shieldT > 0) { v.shieldT = 0; v.vx += dx * 3; v.vz += dz * 3; ev(s, 'shield', { r: v.id, x: v.x, y: v.y + 0.8, z: v.z }); return; }
-  v.dmg = Math.min(300, v.dmg + (why === 'mega' ? 26 : why === 'boom' ? 22 : why === 'shove' ? 7 : why === 'dash' ? 10 : 11));
-  const f = str * (0.36 + v.dmg / 100); const l = Math.hypot(dx, dz) || 1;
+  const atk = byId(s, by), D = s.D || DIFFS[2]; let km = 1; if (atk && atk !== v) { if (atk.ai) km *= D.kbBot; else if (v.ai) km *= D.kbMine; } if (!v.ai) km *= D.kbHuman;
+  v.dmg = Math.min(300, v.dmg + (why === 'mega' ? 26 : why === 'boom' ? 22 : why === 'shove' ? 7 : why === 'dash' ? 10 : 11) * km);
+  const f = str * km * (0.36 + v.dmg / 100); const l = Math.hypot(dx, dz) || 1;
   v.vx = dx / l * f; v.vz = dz / l * f; v.vy = 3 + f * 0.25; v.grounded = false; v.stun = 0.4 + f * 0.02; v.hits++; v.lastBy = by; v.lastByT = s.t; v.dashT = 0;
   if (v.held >= 0) { const o = s.objs.find(q => q.id === v.held); v.held = -1; if (o) Object.assign(o, { st: 'loose', holder: -1, x: v.x, y: v.y + 1.7, z: v.z, vx: (Math.random() - 0.5) * 3, vy: 5, vz: (Math.random() - 0.5) * 3 }); }
   const att = byId(s, by); if (att && why !== 'boom') att.landed++;
@@ -178,8 +194,8 @@ export function simStep(s, dt) {
     for (const r of s.robots) { if (!r.alive || Math.hypot(r.x - p.x, r.z - p.z) > 1.1 || Math.abs(r.y - (p.y || 0)) > 1.6) continue;
       if (p.type === 'mega') r.mega = 2; if (p.type === 'shield') r.shieldT = 9; if (p.type === 'dash') r.dashN = 3; r.pows++; s.pows.splice(i, 1); ev(s, 'pow', { p: p.id, r: r.id, type: p.type }); break; } }
   if (play) {
-    s.spawnT -= dt; const free = s.objs.filter(o => o.st !== 'fly').length; if (s.spawnT <= 0) { s.spawnT = 1.4 + s.R() * 1.2; if (free < 10) spawnObj(s); }
-    s.powT -= dt; if (s.powT <= 0) { s.powT = 10 + s.R() * 5; if (s.pows.length < 3) spawnPow(s); }
+    s.spawnT -= dt; const free = s.objs.filter(o => o.st !== 'fly').length; if (s.spawnT <= 0) { s.spawnT = 0.9 + s.R() * 0.8; if (free < 18) spawnObj(s); }
+    s.powT -= dt; if (s.powT <= 0) { s.powT = 7 + s.R() * 4; if (s.pows.length < 5) spawnPow(s); }
   }
   // utslag
   for (const r of s.robots) {
@@ -211,6 +227,8 @@ function stepRobot(s, r, dt) {
   const j = r.in.j && play && r.stun <= 0; if (j && !r.jumpHeld && (r.grounded || r.coyote > 0)) { r.vy = JUMP; r.grounded = false; r.coyote = 0; ev(s, 'jump', { r: r.id, x: r.x, y: r.y, z: r.z }); } r.jumpHeld = j;
   const ox = r.x, oz = r.z, thr = r.grounded ? STEP : 0.4; r.y += r.vy * dt; let nx = ox + r.vx * dt, nz = oz + r.vz * dt;
   if (blockedAt(nx, nz, r.y, s.t, thr)) { if (!blockedAt(nx, oz, r.y, s.t, thr)) { nz = oz; r.vz = 0; } else if (!blockedAt(ox, nz, r.y, s.t, thr)) { nx = ox; r.vx = 0; } else { nx = ox; nz = oz; r.vx = 0; r.vz = 0; } if (r.dashT > 0) r.dashT = 0.01; }
+  if (s.guard && play && r.stun <= 0 && r.dashT <= 0 && r.y > -0.4 && (r.grounded || s.guard > 1) && solidAt(ox, oz, s.t) && !solidAt(nx, nz, s.t + 0.15)) { // kantvern: ikke gå utfor ved et uhell
+    if (solidAt(nx, oz, s.t + 0.15)) { nz = oz; r.vz = 0; } else if (solidAt(ox, nz, s.t + 0.15)) { nx = ox; r.vx = 0; } else { nx = ox; nz = oz; r.vx = 0; r.vz = 0; } }
   r.x = nx; r.z = nz;
   for (const pl of palms) { if (r.y > pl.h + 2.2) continue; const dx = r.x - pl.x, dz = r.z - pl.z, d = Math.hypot(dx, dz); if (d < 0.62 && d > 1e-4 && s.t < tiles[pl.tile].drop) { r.x = pl.x + dx / d * 0.62; r.z = pl.z + dz / d * 0.62; } }
   const gy = groundAt(r.x, r.z, s.t);
@@ -219,7 +237,7 @@ function stepRobot(s, r, dt) {
   // plukk opp automatisk
   if (r.held < 0 && r.pickCD <= 0 && r.stun <= 0 && play) {
     let best = null, bd = 1.15; for (const o of s.objs) { if (o.st === 'held' || o.st === 'fly') continue; if (o.st === 'loose' && o.y > 1.5) continue; const d = Math.hypot(o.x - r.x, o.z - r.z); if (d < bd && Math.abs(o.y - r.y) < 1.4) { bd = d; best = o; } }
-    if (best) { best.st = 'held'; best.holder = r.id; r.held = best.id; ev(s, 'pick', { r: r.id, o: best.id }); if (r.ai) { r.ai.holdT = 0; r.ai.wait = 1.1 + r.ai.sk.react * 1.6 + s.R() * 1.6; } }
+    if (best) { best.st = 'held'; best.holder = r.id; r.held = best.id; ev(s, 'pick', { r: r.id, o: best.id }); if (r.ai) { r.ai.holdT = 0; r.ai.wait = (1.1 + r.ai.sk.react * 1.6 + s.R() * 1.6) * (r.ai.sk.waitMul || 1); } }
   }
 }
 function stepObj(s, o, dt) {
@@ -265,17 +283,18 @@ function aiThink(s, r, dt) {
   if (danger) { gx = -r.x * 0.2; gz = -r.z * 0.2; const a = Math.atan2(-r.x, -r.z) + Math.sin(A.wob) * 0.4; gx = r.x + Math.sin(a) * 4; gz = r.z + Math.cos(a) * 4; }
   else if (r.held >= 0) {
     // velg mål: nærmeste, med litt preferanse for de som står nær kanten
-    let tg = byId(s, A.tgt); if (!tg || !tg.alive || Math.random() < 0.15) { let best = null, bs = 1e9; for (const o of foes) { const d = Math.hypot(o.x - r.x, o.z - r.z); const edge = Math.hypot(o.x, o.z) / (HS * SQ3 * Math.max(1, sr + 1)); const sc = d - edge * 3 * sk.aggr + (o.human ? -0.5 : 0) + Math.random() * 2; if (sc < bs) { bs = sc; best = o; } } tg = best; A.tgt = tg ? tg.id : -1; }
+    let tg = byId(s, A.tgt); if (!tg || !tg.alive || Math.random() < 0.15) { let best = null, bs = 1e9; for (const o of foes) { const d = Math.hypot(o.x - r.x, o.z - r.z); const edge = Math.hypot(o.x, o.z) / (HS * SQ3 * Math.max(1, sr + 1)); const sc = d - edge * 3 * sk.aggr + (o.human ? (sk.humanBias === undefined ? -0.5 : sk.humanBias) : 0) + Math.random() * 2; if (sc < bs) { bs = sc; best = o; } } tg = best; A.tgt = tg ? tg.id : -1; }
     if (tg) { const dx = tg.x - r.x, dz = tg.z - r.z, d = Math.hypot(dx, dz); A.holdT += 0.15;
       if (d > 10) { gx = tg.x; gz = tg.z; } else if (d < 3.2) { gx = r.x - dx; gz = r.z - dz; } else { const side = Math.sin(t * 0.7 + A.wob) > 0 ? 1 : -1; gx = r.x - dz / d * side * 2; gz = r.z + dx / d * side * 2; want = 0.5; }
-      if (d < 11 && A.holdT > A.wait && tg.y > -1) { const err = (Math.random() - 0.5) * ((1 - sk.aim) * 0.9 + d * 0.012); doThrow(s, r, tg, err, sk.aim); A.tgt = -1; return; } }
+      if (d < 11 && A.holdT > A.wait && tg.y > -1) { const err = (Math.random() - 0.5) * ((1 - sk.aim) * 0.9 + d * 0.012) * (sk.errMul || 1); doThrow(s, r, tg, err, sk.aim); A.tgt = -1; return; } }
   } else {
     let best = null, bd = 1e9; for (const o of s.objs) { if (o.st === 'held' || o.st === 'fly') continue; const ti = tileAt(o.x, o.z); if (!ti || o.y - ti.h > 2 || t > ti.warn - 1 || ti.h - r.y > JUMPMAX) continue; const d = Math.hypot(o.x - r.x, o.z - r.z) + (foes.some(f => Math.hypot(f.x - o.x, f.z - o.z) < Math.hypot(o.x - r.x, o.z - r.z) - 1) ? 3 : 0); if (d < bd) { bd = d; best = o; } }
     let pw = null; for (const p of s.pows) { if (p.cloud) continue; const d = Math.hypot(p.x - r.x, p.z - r.z); if (d < 7 && (!pw || d < Math.hypot(pw.x - r.x, pw.z - r.z))) pw = p; }
     if (pw) { gx = pw.x; gz = pw.z; }
     else if (near && nd < 2.4 && sk.aggr > 0.45) { gx = near.x; gz = near.z; if (nd < 1.5 && A.shoveT <= 0 && r.punchCD <= 0) { r.yaw = Math.atan2(near.x - r.x, near.z - r.z); shove(s, r); A.shoveT = 0.6 + (1 - sk.aggr); } }
     else if (best && bd < 16) { gx = best.x; gz = best.z; }
-    else if (near) { gx = near.x; gz = near.z; } else { gx = 0; gz = 0; }
+    else if (near && sk.diff !== 0 && (sk.diff === 2 || nd < 9)) { gx = near.x; gz = near.z; }
+    else if (sk.diff === 0) { gx = Math.sin(A.wob + t * 0.15) * 6; gz = Math.cos(A.wob * 1.3 + t * 0.12) * 6; } else { gx = 0; gz = 0; }
   }
   // unngå innkommende kast
   if (Math.random() < sk.dodge) for (const o of s.objs) { if (o.st !== 'fly' || o.by === r.id) continue; const rx = r.x - o.x, rz = r.z - o.z; const sp2 = o.vx * o.vx + o.vz * o.vz; if (sp2 < 1) continue; const k = (rx * o.vx + rz * o.vz) / sp2; if (k < 0 || k > 0.55) continue; const px = o.x + o.vx * k - r.x, pz = o.z + o.vz * k - r.z; if (Math.hypot(px, pz) < 1.3) { const sp = Math.sqrt(sp2); gx = r.x - o.vz / sp * 3 * (px * o.vz - pz * o.vx > 0 ? -1 : 1); gz = r.z + o.vx / sp * 3 * (px * o.vz - pz * o.vx > 0 ? -1 : 1); if (Math.random() < 0.4) jump = true; break; } }
@@ -293,7 +312,7 @@ function aiThink(s, r, dt) {
   A.cWant = true;
   if (A.until > t) { a0 += (A.wob > 3 ? 1.4 : -1.4); jump = true; }
   const wob = Math.sin(t * 1.3 + A.wob) * 0.25 * (1 - sk.level);
-  I.mx = Math.sin(a0 + wob) * want; I.mz = Math.cos(a0 + wob) * want; I.j = jump;
+  const spd = want * (sk.speed || 1); I.mx = Math.sin(a0 + wob) * spd; I.mz = Math.cos(a0 + wob) * spd; I.j = jump;
   if (r.dashN > 0 && near && nd < 3.5 && nd > 1 && sk.aggr > 0.6 && Math.random() < 0.08) { I.d++; }
 }
 
@@ -395,13 +414,13 @@ function buildTufts() {
   // gresstuster og blomster som følger flisene når de faller (1 draw call)
   const parts = []; const leaf = new THREE.ConeGeometry(0.05, 0.32, 4); 
   for (let k = 0; k < 5; k++) { const q = leaf.clone(); q.translate(0, 0.16, 0); q.rotateZ((k - 2) * 0.28); q.rotateY(k * 1.3); parts.push({ geo: q, color: k % 2 ? '#2fae3a' : '#4fd04a' }); }
-  for (const [x, z, c] of [[0.12, 0.05, '#ff7eb6'], [-0.1, -0.08, '#fff36b']]) { const f = new THREE.SphereGeometry(0.06, 8, 6); f.translate(x, 0.3, z); parts.push({ geo: f, color: c }); }
-  const geo = mergeGeos(parts); const n = tiles.length * 2; tufts = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), n); tufts.frustumCulled = false; scene.add(tufts);
+  for (const [x, z, c] of [[0.12, 0.05, '#ff7eb6'], [-0.1, -0.08, '#fff36b']]) { const f = new THREE.SphereGeometry(0.06, 6, 4); f.translate(x, 0.3, z); parts.push({ geo: f, color: c }); }
+  const geo = mergeGeos(parts); const n = tiles.length; tufts = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), n); tufts.frustumCulled = false; scene.add(tufts);
   let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (const t of tiles) for (let k = 0; k < 2; k++) { const a = R() * TAU, d = 0.25 + R() * 0.55; const m = new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * d * HS, 0, Math.sin(a) * d * HS), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, R() * TAU, 0)), new THREE.Vector3().setScalar(t.ring === 0 || t.kind !== 'g' ? 0 : 0.8 + R() * 0.6)); tuftOff.push(m); }
+  for (const t of tiles) for (let k = 0; k < 1; k++) { const a = R() * TAU, d = 0.25 + R() * 0.55; const m = new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * d * HS, 0, Math.sin(a) * d * HS), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, R() * TAU, 0)), new THREE.Vector3().setScalar(t.ring === 0 || t.kind !== 'g' ? 0 : 1.0 + R() * 0.5)); tuftOff.push(m); }
 }
 function buildScene() {
-  scene = new THREE.Scene(); scene.fog = new THREE.Fog('#ffb6a8', 60, 190);
+  scene = new THREE.Scene(); scene.fog = new THREE.Fog('#ffb6a8', 80, 230);
   skyM = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color('#2238d8') }, hor: { value: new THREE.Color('#ff9a8a') }, bot: { value: new THREE.Color('#b48cf0') } },
     vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position = projectionMatrix*viewMatrix*w; gl_Position.z = gl_Position.w*0.9999; }',
     fragmentShader: 'uniform vec3 top,hor,bot; varying vec3 vW; void main(){ vec3 d = normalize(vW - cameraPosition); float h=d.y; vec3 c = h>0.0? mix(hor, top, pow(clamp(h,0.0,1.0),0.55)) : mix(hor, bot, pow(clamp(-h,0.0,1.0),0.5)); vec3 sd = normalize(vec3(0.5,0.22,-1.0)); float s = max(dot(d,sd),0.0); c += vec3(1.0,0.82,0.55)*(pow(s,400.0)*2.5+pow(s,12.0)*0.35); gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}' });
@@ -435,7 +454,7 @@ function buildScene() {
   };
   pillarMesh = new THREE.InstancedMesh(pilGeo, pilMat, Math.max(1, pilTiles.length));
   const BEACH = ['#fff0b4', '#f4ffc0', '#ffe9a8'], HILL = ['#d8ffb8', '#c8f8d0', '#e8ffd8'], TOP = ['#ffffff', '#e2ffd0', '#d4f4ff'];
-  tiles.forEach((t, i) => { t.base = t.kind === 'cliff' ? '#cfc2b6' : t.kind === 'step' ? '#ffe2a8' : t.ring <= 1 ? '#fff3c0' : t.ring === 2 ? TOP[t.shade] : t.ring >= 5 ? BEACH[t.shade] : HILL[t.shade];
+  tiles.forEach((t, i) => { t.base = t.kind === 'cliff' ? '#cfc2b6' : t.kind === 'step' ? '#ffe2a8' : t.ring <= 1 ? '#fff3c0' : t.ring < HILL_R ? TOP[t.shade] : t.ring >= BEACH_R ? BEACH[t.shade] : HILL[t.shade];
     topMesh.setColorAt(i, tmpC.set(t.base)); glowMesh.setColorAt(i, tmpC.set('#ff3b2f')); if (t.ri !== undefined) rockTopMesh.setColorAt(t.ri, tmpC.set(t.base));
     if (t.pi !== undefined) pillarMesh.setColorAt(t.pi, tmpC.set(t.kind === 'cliff' ? '#bfae9a' : t.tier === 2 ? '#ffd9b8' : '#ffe6c4')); });
   // klippe-spir (1 draw call)
@@ -452,15 +471,15 @@ function buildScene() {
     g.traverse(m => { if (!m.isMesh) return; const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); q.applyMatrix4(m.matrixWorld); const a = q.attributes.position, b = q.attributes.normal, cc = q.attributes.color; const col = m.material.color;
       for (let i = 0; i < a.count; i++) { P.push(a.getX(i), a.getY(i), a.getZ(i)); N.push(b.getX(i), b.getY(i), b.getZ(i)); if (cc) C.push(cc.getX(i), cc.getY(i), cc.getZ(i)); else C.push(col.r, col.g, col.b); } q.dispose(); });
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-    const mesh = new THREE.Mesh(geo, palmMat); mesh.frustumCulled = false; mesh.userData.yaw = k * 2.1; scene.add(mesh); palmMeshes[k] = mesh; });
+    const mesh = new THREE.Mesh(geo, palmMat); mesh.frustumCulled = true; mesh.userData.yaw = k * 2.1; scene.add(mesh); palmMeshes[k] = mesh; });
   // skyer (en liten fluffy mesh per flis)
   const cloudMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, emissive: '#ffd6ee', emissiveIntensity: 0.3 });
   for (const t of tiles) { if (t.kind !== 'cloud') continue; const P = [], pc = (geo, x, y, z, sy, col) => { geo.scale(1, sy, 1); geo.translate(x, y, z); P.push({ geo, color: col }); };
-    pc(new THREE.CylinderGeometry(1.12, 0.95, 0.5, 14), 0, -0.25, 0, 1, '#ffffff');
-    for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + t.i; pc(new THREE.SphereGeometry(0.52 + (k % 2) * 0.1, 14, 10), Math.cos(a) * 0.95, -0.28, Math.sin(a) * 0.95, 0.62, k % 3 ? '#ffffff' : '#fff0f8'); }
-    for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + 0.6; pc(new THREE.SphereGeometry(0.62, 14, 10), Math.cos(a) * 0.55, -0.62, Math.sin(a) * 0.55, 0.8, '#d9c8ff'); }
-    pc(new THREE.SphereGeometry(0.7, 14, 10), 0, -0.95, 0, 0.8, '#b9a4f0');
-    const m = new THREE.Mesh(mergeGeos(P), cloudMat); m.frustumCulled = false; scene.add(m); cloudMeshes[t.i] = m; }
+    pc(new THREE.CylinderGeometry(1.12, 0.95, 0.5, 10), 0, -0.25, 0, 1, '#ffffff');
+    for (let k = 0; k < 7; k++) { const a = k / 7 * TAU + t.i; pc(new THREE.SphereGeometry(0.52 + (k % 2) * 0.1, 10, 7), Math.cos(a) * 0.95, -0.28, Math.sin(a) * 0.95, 0.62, k % 3 ? '#ffffff' : '#fff0f8'); }
+    for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + 0.6; pc(new THREE.SphereGeometry(0.62, 10, 7), Math.cos(a) * 0.55, -0.62, Math.sin(a) * 0.55, 0.8, '#d9c8ff'); }
+    pc(new THREE.SphereGeometry(0.7, 10, 7), 0, -0.95, 0, 0.8, '#b9a4f0');
+    const m = new THREE.Mesh(mergeGeos(P), cloudMat); m.frustumCulled = true; scene.add(m); cloudMeshes[t.i] = m; }
   // midtmerke
   const cc = document.createElement('canvas'); cc.width = cc.height = 256; const g = cc.getContext('2d'); g.translate(128, 128);
   g.fillStyle = 'rgba(255,210,63,.95)'; g.beginPath(); g.arc(0, 0, 118, 0, TAU); g.fill(); g.fillStyle = '#ff7a1a'; g.beginPath(); g.arc(0, 0, 100, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? 34 : 80; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.fill();
@@ -469,7 +488,7 @@ function buildScene() {
   // tribuner: flytende øyer med jublende mini-boter
   const crowdPos = [];
   for (let i = 0; i < 6; i++) {
-    const a = i / 6 * TAU + 0.35, d = 30 + (i % 2) * 7; const x = Math.cos(a) * d, z = Math.sin(a) * d, y = -3 + (i % 3) * 2.2, rad = 4 + (i % 2) * 1.5;
+    const a = i / 6 * TAU + 0.35, d = 45 + (i % 2) * 9; const x = Math.cos(a) * d, z = Math.sin(a) * d, y = -3 + (i % 3) * 2.2, rad = 4 + (i % 2) * 1.5;
     const isl = new THREE.Group(); isl.position.set(x, y, z); scene.add(isl);
     const top = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 0.97, 0.5, 40), new THREE.MeshStandardMaterial({ map: rep(grassTex(), 2), roughness: 0.9 })); top.position.y = -0.25; isl.add(top);
     const body = new THREE.Mesh(islandBody(rad + 0.1, rad * 1.1, i + 3, '#ffc46a', '#a0502c'), new THREE.MeshStandardMaterial({ vertexColors: true, map: rockTex('#f2f2f2', '#c8c8c8'), roughness: 0.95 })); body.position.y = -0.5; isl.add(body);
@@ -614,7 +633,7 @@ function updTiles(t, dt) {
     if (ti.di !== undefined) { dummy.position.set(ti.x, hy, ti.z); dummy.scale.setScalar(s * (ti.low ? 0.5 : 0.85)); dummy.updateMatrix(); decMesh.setMatrixAt(ti.di, dummy.matrix); dummy.scale.setScalar(s); }
     if (ti.palmI !== undefined) { const pm = palmMeshes[ti.palmI]; pm.position.set(ti.x, hy, ti.z); pm.rotation.set(rx + Math.sin(V.t * 1.3 + ti.palmI) * 0.018, pm.userData.yaw, rz + Math.cos(V.t * 1.1 + ti.palmI * 2) * 0.024); pm.scale.setScalar(s); pm.visible = s > 0; }
     if (cloud) { const cm = cloudMeshes[ti.i]; cm.position.set(ti.x, hy, ti.z); cm.rotation.set(rx, 0, rz); cm.scale.setScalar(s); cm.visible = s > 0; if (s > 0 && t < ti.drop && Math.random() < dt * 1.2 && nearCam(ti.x, ti.z)) emit(ti.x + (Math.random() - 0.5) * 2, hy + 0.2, ti.z + (Math.random() - 0.5) * 2, { n: 1, color: ['#ffffff', '#ffd6ee', '#d9c8ff'], speed: 0.4, up: 0.9, size: 0.35, life: 1.0, grav: -0.2 }); }
-    if (tufts) for (let k = 0; k < 2; k++) tufts.setMatrixAt(ti.i * 2 + k, tuftM.multiplyMatrices(M, tuftOff[ti.i * 2 + k]));
+    if (tufts) tufts.setMatrixAt(ti.i, tuftM.multiplyMatrices(M, tuftOff[ti.i]));
     if (ti.i === cdx) { centerDisc.position.set(ti.x, hy + 0.012, ti.z); centerDisc.rotation.set(-Math.PI / 2 + rx, 0, rz); centerDisc.visible = s > 0; }
     dummy.scale.setScalar(glow > 0 ? s : 0); dummy.position.set(ti.x, hy, ti.z); dummy.updateMatrix(); glowMesh.setMatrixAt(ti.i, dummy.matrix);
     const tm = rock ? rockTopMesh : topMesh, tix = rock ? ti.ri : ti.i;
@@ -694,11 +713,11 @@ export function arenaStart(o) {
   if (!built) buildScene();
   clearMatch(); myId = o.myId; netSend = o.send || null; simAcc = 0; sendAcc = 0; inAcc = 0; endAt = 0; endFired = false; specId = -1; lastEvI = 0; snaps = []; clk = -COUNT;
   Object.assign(myIn, { mx: 0, mz: 0, j: false, a: 0, d: 0, e: 0, ek: 0 }); prevAct = true; prevDash = false; prevEmo = false; ctl.dash = false; ctl.emote = false;
-  cur = { mode: o.mode, myId, roster: o.roster, phase: 'count', t: -COUNT, winner: -1, alive: o.roster.length, total: o.roster.length, auto: !!o.auto, room: o.room || '' };
-  const init = newSim(o.roster, o.seed || 1);
-  if (o.mode !== 'client') { sim = init; if (o.seed === undefined) sim.R = mulberry((Math.random() * 1e9) | 0); if (o.auto) { const me = sim.robots.find(r => r.id === myId); if (me) me.ai = newAI(makeSkill(0.7)); } }
+  cur = { mode: o.mode, myId, roster: o.roster, phase: 'count', t: -COUNT, winner: -1, alive: o.roster.length, total: o.roster.length, auto: !!o.auto, room: o.room || '', diff: o.diff === undefined ? 2 : o.diff };
+  const init = newSim(o.roster, o.seed || 1, o.diff === undefined ? 2 : o.diff);
+  if (o.mode !== 'client') { sim = init; if (o.seed === undefined) sim.R = mulberry((Math.random() * 1e9) | 0); if (o.auto) { const me = sim.robots.find(r => r.id === myId); if (me) me.ai = newAI(makeSkill(0.7, Math.random, cur.diff)); } }
   for (const p of o.roster) { const v = makeRV(p); V.bots.set(p.id, v); const r = init.robots.find(q => q.id === p.id); v.x = r.x; v.y = 0; v.z = r.z; v.yaw = r.yaw; animRV(v, stateOfSim(r), 1 / 60); }
-  V.camP.set(0, 36, 34); V.camL.set(0, 0, 0); V.shake = 0;
+  V.camP.set(0, 44, 42); V.camL.set(0, 0, 0); V.shake = 0;
   startMusic('arena');
 }
 function clearMatch() { if (!built) return; for (const v of V.bots.values()) disposeRV(v); V.bots.clear(); for (const v of V.objs.values()) scene.remove(v.g); V.objs.clear(); for (const v of V.pows.values()) scene.remove(v.g); V.pows.clear(); sim = null; reticle.visible = false; }
@@ -715,7 +734,7 @@ export function arenaRemoteInput(id, d) {
   const c = v => Math.max(-1, Math.min(1, +v || 0)); r.in.mx = c(d.mx); r.in.mz = c(d.mz); r.in.j = !!d.j; r.in.ek = d.ek | 0;
   if (!r.inInit) { r.inInit = true; r.la = d.a | 0; r.ld = d.d | 0; r.le = d.e | 0; } r.in.a = d.a | 0; r.in.d = d.d | 0; r.in.e = d.e | 0;
 }
-export function arenaDropHuman(id) { if (!sim) return; const r = sim.robots.find(q => q.id === id); if (r && !r.ai) { r.human = false; r.ai = newAI(makeSkill(0.5)); } }
+export function arenaDropHuman(id) { if (!sim) return; const r = sim.robots.find(q => q.id === id); if (r && !r.ai) { r.human = false; r.ai = newAI(makeSkill(0.5, Math.random, sim.diff)); } }
 export function arenaSnapshot(m) {
   if (!cur || cur.mode !== 'client') return; m.rt = performance.now(); snaps.push(m); if (snaps.length > 40) snaps.shift();
   const ev = (m.E || []).filter(e => e.i > lastEvI).sort((a, b) => a.i - b.i); for (const e of ev) { lastEvI = e.i; onEv(e); }
@@ -767,7 +786,7 @@ function hudInfo(t) { const m = lastMe; return { t, phase: cur.phase, alive: cur
 function result() { const m = lastMe || {}; return { win: cur.winner === myId, place: cur.winner === myId ? 1 : (m.place || cur.total), total: cur.total, kos: m.kos || 0, landed: m.landed || 0, pows: m.pows || 0, megaKo: m.megaKo || 0, survived: Math.max(0, Math.round(m.f & 1 ? cur.t : (m.outT || cur.t))), time: Math.round(Math.max(0, cur.t)), winnerName: nameOf(cur.winner), mode: cur.mode, room: cur.room }; }
 export function arenaRender() { if (scene && cur) renderer.render(scene, camera); }
 export function arenaInfo() {
-  const t = cur ? cur.t : 0; return { active: !!cur, mode: cur && cur.mode, phase: cur && cur.phase, t: +t.toFixed(2), alive: cur && cur.alive, total: cur && cur.total, winner: cur ? cur.winner : -1, myId, snaps: snaps.length,
+  const t = cur ? cur.t : 0; return { active: !!cur, mode: cur && cur.mode, diff: cur ? cur.diff : -1, guard: sim ? sim.guard : -1, phase: cur && cur.phase, t: +t.toFixed(2), alive: cur && cur.alive, total: cur && cur.total, winner: cur ? cur.winner : -1, myId, snaps: snaps.length,
     solidTiles: tiles.filter(ti => t < ti.drop).length, tiles: tiles.length, objs: V.objs.size, pows: V.pows.size, calls: renderer.info.render.calls, tris: renderer.info.render.triangles,
     robots: [...V.bots.values()].map(v => ({ id: v.id, name: v.p.name, x: +v.x.toFixed(2), y: +v.y.toFixed(2), z: +v.z.toFixed(2), alive: !!(v.st && v.st.f & 1), kos: v.st ? v.st.kos : 0, hits: v.st ? v.st.hits : 0 })),
     me: lastMe, simEvents: sim ? sim.events.length : 0 };
@@ -808,3 +827,5 @@ export function captureHero(id, won) {
 }
 export function arenaResult() { return cur ? result() : null; }
 export function arenaScene() { return scene; }
+// Testhjelp: bilde av hele øya ovenfra (brukes bare av skjermbilde-testen)
+export function arenaOverview() { if (!renderer || !scene) return null; const el = renderer.domElement; const cam = new THREE.PerspectiveCamera(46, el.width / el.height, 0.1, 900); cam.position.set(0, 50, 44); cam.lookAt(0, -2, 1); renderer.render(scene, cam); return el.toDataURL('image/png'); }

@@ -231,3 +231,14 @@ body:not(.touch) .dashb { right: 24px; bottom: 24px; }
 
 /* 1.0.2: mykt lys og vignett over 3D-scenen (under all UI) */
 #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 88% 82% at 50% 48%, rgba(0,0,0,0) 56%, rgba(34,12,80,.32) 100%), radial-gradient(circle at 84% 6%, rgba(255,228,176,.22), rgba(255,228,176,0) 44%); }
+
+/* Kaste-kamp: bot-nivå (Lett / Middels / Vanskelig) */
+.am-diffbox { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: rgba(255,255,255,.12); border-radius: 20px; padding: 8px 10px; }
+.am-difflbl { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.am-diff { display: flex; gap: 6px; flex: 1 1 260px; }
+.am-diff button { flex: 1; min-height: 46px; border-radius: 16px; border: 2px solid rgba(255,255,255,.45); background: rgba(255,255,255,.14); color: #fff; font: 600 16px Fredoka, sans-serif; padding: 6px 8px; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; transition: transform .08s, background .15s; }
+.am-diff button i { font-style: normal; font-size: 20px; }
+.am-diff button.on { background: linear-gradient(180deg, #ffe066, #ffb300); color: #5a2a00; border-color: #fff; box-shadow: 0 4px 0 #c06a00; }
+.am-diff button:active { transform: translateY(2px) scale(.97); }
+.am-diffhint { flex-basis: 100%; font-size: 13px; opacity: .9; min-height: 16px; }
+@media (max-width: 700px), (max-height: 500px) { .am-diffbox { padding: 6px 8px; gap: 6px; } .am-difflbl { font-size: 13px; } .am-diff button { min-height: 44px; font-size: 14px; padding: 4px; } .am-diff button i { font-size: 17px; } .am-diffhint { font-size: 12px; } }

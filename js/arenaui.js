@@ -18,7 +18,15 @@ function daily() { const d = new Date(); const i = (Math.floor((d - new Date(d.g
 function ensureSave() {
   const s = C.save(); if (!s.arena) s.arena = {}; const a = s.arena;
   for (const [k, v] of [['wins', 0], ['kos', 0], ['games', 0], ['best', 0]]) if (typeof a[k] !== 'number') a[k] = v;
+  if (![0, 1, 2].includes(a.diff)) a.diff = 1; // bot-nivå: 0 Lett, 1 Middels (standard), 2 Vanskelig
   if (!a.daily) a.daily = { day: '', done: false }; if (!a.name) a.name = randName(); C.persist();
+}
+const DIFF_UI = [['🙂', 'Lett', 'Rolige, treige roboter – perfekt for de minste'], ['😎', 'Middels', 'Passe utfordring for de fleste'], ['🔥', 'Vanskelig', 'Kvikke roboter som sikter godt']];
+export const getDiff = () => { const d = C && C.save().arena && C.save().arena.diff; return [0, 1, 2].includes(d) ? d : 1; };
+function setDiff(d) { C.save().arena.diff = d; C.persist(); renderDiff(); }
+function renderDiff() {
+  const d = getDiff(); for (const b of document.querySelectorAll('#amDiff button')) { const on = +b.dataset.d === d; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
+  $('amDiffHint').textContent = DIFF_UI[d][2];
 }
 function randName() { const n = A.BOT_NAMES[Math.floor(Math.random() * A.BOT_NAMES.length)]; return n; }
 const myName = () => C.save().arena.name;
@@ -35,6 +43,7 @@ export function initArenaUI(ctx) {
   $('amCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5); });
   $('amCode').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('amJoin').click(); });
   on('amBots', () => { sfx.click(); startOffline(); });
+  for (const b of document.querySelectorAll('#amDiff button')) b.addEventListener('click', () => { unlockAudio(); sfx.click(); setDiff(+b.dataset.d); });
   on('amReroll', () => { sfx.click(); C.save().arena.name = randName(); C.persist(); renderMenu(); });
   on('alBack', () => { sfx.click(); resetNet(); C.show('arenaMenu'); });
   on('alShare', () => { sfx.click(); shareLink(); });
@@ -66,23 +75,23 @@ let actHold = null; function setAct(h, force) { if (h === actHold && !force) ret
 
 // ---------- Meny ----------
 export function renderMenu() {
-  const s = C.save(), a = s.arena; $('amCoins').textContent = s.coins; $('amName').textContent = a.name;
+  const s = C.save(), a = s.arena; $('amCoins').textContent = s.coins; $('amName').textContent = a.name; renderDiff();
   const d = daily(); $('amDaily').innerHTML = '<b>⚔️ Dagens kamp-utfordring</b>' + esc(d.txt) + ' · <b style="display:inline">+150</b><div class="dt">' + (a.daily.done ? '✔ Klart! Ny utfordring i morgen' : 'Ny utfordring hver dag') + '</div>';
   const nx = WIN_HATS.find(h => a.wins < h[1]);
   $('amStats').innerHTML = '<div>👑 Seire: <b>' + a.wins + '</b></div><div>💥 Utslag: <b>' + a.kos + '</b></div><div>🎮 Kamper: <b>' + a.games + '</b></div>' + (nx ? '<div class="nx">🎁 ' + esc(nx[2]) + ' ved ' + nx[1] + ' ' + (nx[1] === 1 ? 'seier' : 'seire') + '</div>' : '<div class="nx">🏆 Alle kamp-hatter låst opp!</div>');
 }
 // ---------- Offline mot boter ----------
-function botRoster(players) {
+function botRoster(players, diff = 2) {
   const used = new Set(players.map(p => p.name)); const names = A.BOT_NAMES.filter(n => !used.has(n)).sort(() => Math.random() - 0.5); const out = players.slice(); let k = 0;
   const acc = A.BOT_ACC.slice().sort(() => Math.random() - 0.5); const hats = ['ingen', 'blomst', 'kaptein', 'nisse', 'propell', 'viking', 'polar', 'vulkan', 'galakse', 'ingen'];
-  while (out.length < 8) { const lvl = BOT_LEVELS[k % BOT_LEVELS.length]; out.push({ id: 100 + k, name: names[k % names.length], ai: true, skill: A.makeSkill(lvl), eq: { acc: acc[k % acc.length], eye: ['#5ff4ff', '#ff7cf0', '#a8ff5a', '#ffe36b', '#ffae3a'][k % 5], hat: hats[(k * 3 + 1) % hats.length] } }); k++; }
+  while (out.length < 8) { const lvl = BOT_LEVELS[k % BOT_LEVELS.length]; out.push({ id: 100 + k, name: names[k % names.length], ai: true, skill: A.makeSkill(lvl, Math.random, diff), eq: { acc: acc[k % acc.length], eye: ['#5ff4ff', '#ff7cf0', '#a8ff5a', '#ffe36b', '#ffae3a'][k % 5], hat: hats[(k * 3 + 1) % hats.length] } }); k++; }
   return out;
 }
 let recorded = false, outShown = false, matchMode = 'offline';
 function beginMatch(o) { recorded = false; outShown = false; actHold = null; feedClear(); matchMode = o.mode; A.arenaStart(o); C.show('arena'); }
 export function startOffline(opts = {}) {
-  resetNet(); const roster = botRoster([{ id: 0, name: myName(), eq: C.save().eq, human: true }]);
-  beginMatch({ mode: 'offline', roster, myId: 0, auto: !!opts.auto });
+  resetNet(); const diff = getDiff(), roster = botRoster([{ id: 0, name: myName(), eq: C.save().eq, human: true }], diff);
+  beginMatch({ mode: 'offline', roster, myId: 0, auto: !!opts.auto, diff });
 }
 // ---------- Nett: felles ----------
 function resetNet() { SS.token++; clearInterval(SS.tick); try { SS.peer && SS.peer.destroy(); } catch (e) {} Object.assign(SS, { role: 'off', peer: null, host: null, code: '', quick: false, players: [], nextId: 1, startAt: 0, matchOn: false, myId: 0, startIn: -1 }); SS.conns.clear(); }
@@ -158,7 +167,7 @@ function hostLost(conn) {
   SS.players = SS.players.filter(q => q.id !== c.id); broadcastRoster(); renderLobby();
 }
 function broadcast(m) { for (const c of SS.conns.values()) if (c.conn.open) { try { c.conn.send(m); } catch (e) {} } }
-function broadcastRoster() { broadcast({ t: 'roster', players: SS.players.map(p => ({ id: p.id, name: p.name })), startIn: SS.startAt ? Math.max(0, Math.ceil((SS.startAt - performance.now()) / 1000)) : -1, code: SS.code, quick: SS.quick, matchOn: SS.matchOn }); }
+function broadcastRoster() { broadcast({ t: 'roster', players: SS.players.map(p => ({ id: p.id, name: p.name })), startIn: SS.startAt ? Math.max(0, Math.ceil((SS.startAt - performance.now()) / 1000)) : -1, code: SS.code, quick: SS.quick, matchOn: SS.matchOn, diff: getDiff() }); }
 let rosterT = 0;
 function hostTick() {
   if (SS.role !== 'host' || SS.matchOn) return; const now = performance.now();
@@ -167,10 +176,10 @@ function hostTick() {
 }
 function hostStartMatch() {
   if (SS.role !== 'host' || SS.matchOn) return; SS.matchOn = true; SS.startAt = 0;
-  const roster = botRoster(SS.players.map(p => ({ id: p.id, name: p.name, eq: p.eq, human: true }))); const seed = (Math.random() * 1e9) | 0;
+  const diff = getDiff(), roster = botRoster(SS.players.map(p => ({ id: p.id, name: p.name, eq: p.eq, human: true })), diff); const seed = (Math.random() * 1e9) | 0;
   const wire = roster.map(p => ({ id: p.id, name: p.name, eq: p.eq, human: !!p.human, ai: !!p.ai }));
   broadcast({ t: 'start', roster: wire, seed });
-  beginMatch({ mode: 'host', roster, myId: 0, seed, send: m => broadcast(m), room: SS.code });
+  beginMatch({ mode: 'host', roster, myId: 0, seed, send: m => broadcast(m), room: SS.code, diff });
 }
 // ---------- Klient ----------
 function becomeClient(peer, conn, w) {
@@ -183,7 +192,7 @@ function becomeClient(peer, conn, w) {
 function clientData(d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 's') { SS.lastSnap = performance.now(); A.arenaSnapshot(d); return; }
-  if (d.t === 'roster') { SS.players = (d.players || []).map(p => ({ id: p.id | 0, name: cleanName(p.name) })); SS.startIn = d.startIn; if (C.screen() === 'arenaLobby') renderLobby(); return; }
+  if (d.t === 'roster') { SS.players = (d.players || []).map(p => ({ id: p.id | 0, name: cleanName(p.name) })); SS.startIn = d.startIn; if ([0, 1, 2].includes(d.diff)) SS.diff = d.diff; if (C.screen() === 'arenaLobby') renderLobby(); return; }
   if (d.t === 'start') { SS.matchOn = true; SS.lastSnap = performance.now(); const roster = (d.roster || []).slice(0, 8).map(p => ({ id: p.id | 0, name: cleanName(p.name), eq: p.ai ? p.eq : cleanEq(p.eq), human: !!p.human, ai: !!p.ai }));
     beginMatch({ mode: 'client', roster, myId: SS.myId, send: m => { if (SS.host && SS.host.open) SS.host.send(m); }, room: SS.code }); return; }
   if (d.t === 'lobby') { SS.matchOn = false; SS.status = 'Verten gjør klar en ny kamp…'; return; }
@@ -205,6 +214,7 @@ function renderLobbyCount() {
   if (SS.role === 'host' && SS.quick && SS.startAt) t = 'Starter om ' + Math.max(0, Math.ceil((SS.startAt - performance.now()) / 1000)) + ' s – boter fyller tomme plasser';
   else if (SS.role === 'host') t = SS.players.length > 1 ? 'Trykk Start når alle er med!' : 'Venner kan bli med via lenken eller koden. Tomme plasser fylles av boter.';
   else if (SS.role === 'client') t = SS.startIn > 0 ? 'Starter om ' + SS.startIn + ' s' : 'Venter på verten…';
+  const dd = SS.role === 'host' ? getDiff() : SS.diff; if (SS.role !== 'off' && [0, 1, 2].includes(dd)) t += (t ? ' · ' : '') + '🤖 Bot-nivå: ' + DIFF_UI[dd][1];
   $('alCount').textContent = t;
 }
 function roomUrl() { return shareBase() + '?rom=' + SS.code; }
@@ -228,8 +238,8 @@ function hud(h) {
   else if (now < flashUntil) { b = flashTxt; cls = flashCls; }
   else if (h.t < 0) { b = String(Math.ceil(-h.t)); cls = 'count'; }
   else if (h.t < 1.1) { b = 'KAST! 🚀'; cls = 'go'; }
-  else if (h.warn && h.warn.now) { b = h.warn.ring >= 5 ? '⚠️ Stranden synker – hopp opp på åsen!' : h.warn.ring >= 3 ? '⚠️ Åsene synker – hopp opp på toppen!' : '⚠️ Toppen smuldrer!'; cls = 'warn'; }
-  else if (h.warn && h.warn.next < 5.5) { b = (h.warn.ring >= 5 ? 'Stranden synker om ' : h.warn.ring >= 3 ? 'Åsene synker om ' : 'Toppen synker om ') + Math.ceil(h.warn.next) + '…'; cls = 'warn soft'; }
+  else if (h.warn && h.warn.now) { b = h.warn.ring >= A.BEACH_R ? '⚠️ Stranden synker – hopp opp på åsen!' : h.warn.ring >= A.HILL_R ? '⚠️ Åsene synker – hopp opp på toppen!' : '⚠️ Toppen smuldrer!'; cls = 'warn'; }
+  else if (h.warn && h.warn.next < 5.5) { b = (h.warn.ring >= A.BEACH_R ? 'Stranden synker om ' : h.warn.ring >= A.HILL_R ? 'Åsene synker om ' : 'Toppen synker om ') + Math.ceil(h.warn.next) + '…'; cls = 'warn soft'; }
   else if (!h.meAlive && h.spec) { b = '👀 Ser på ' + h.spec; cls = 'spec'; }
   if (b !== hudL.b || cls !== hudL.cls) { const e = $('ahBanner'); e.textContent = b; e.className = 'ah-banner ' + cls; e.hidden = !b; if (cls === 'count' || cls === 'go') { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; if (cls === 'count' && b !== hudL.b) sfx.click(); } hudL.b = b; hudL.cls = cls; }
   if (now > tipUntil && !$('ahTip').hidden) $('ahTip').hidden = true;
