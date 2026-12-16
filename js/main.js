@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tr, tf, isEn, wname, applyStatic, lang } from './i18n.js';
 import * as Game from './game.js';
 import { WORLDS, GALAXIES } from './worlds.js';
 import { initHub, enterHub, setHubMode, updateHub, renderHub, setHubBots, hubInfo, hubTap, wardrobeDrag, wardrobeReact, hubDebug, setHubEvents, hubPreview, hubFxLive } from './hub.js';
@@ -9,6 +10,7 @@ import * as Arena from './arena.js';
 import { initArenaUI, onShow as arenaOnShow, startOffline as arenaOffline, quick as arenaQuick, createRoom as arenaRoom, joinRoom as arenaJoin, arenaUIState, WIN_HATS, openDaily, reviewDue } from './arenaui.js';
 
 const $ = id => document.getElementById(id);
+applyStatic(); if (lang === 'en') document.title = tr(document.title);
 const params = new URLSearchParams(location.search);
 const ALL = params.has('alle');
 if (Game.isTouch) document.body.classList.add('touch');
@@ -45,7 +47,7 @@ const hooks = {
     if (h.bots !== lastHud.bots || h.total !== lastHud.total) { $('hBotsN').textContent = h.bots + '/' + h.total; if (lastHud.bots !== undefined) pop('hBots'); }
     if (h.coins !== lastHud.coins) { $('hCoinsN').textContent = h.coins; pop('hCoins'); }
     if (h.hp !== lastHud.hp) $('hHearts').innerHTML = Array.from({ length: h.maxHp || 4 }, (_, i) => i).map(i => '<i class="heart' + (i < h.hp ? '' : ' off') + '"></i>').join('');
-    $('hExtra').innerHTML = (h.golden ? '<span title="Gyllen bot">★</span>' : '') + (h.piece ? '<span title="Puslebit">✦</span>' : '');
+    $('hExtra').innerHTML = (h.golden ? '<span title="' + tr('Gyllen bot') + '">★</span>' : '') + (h.piece ? '<span title="' + tr('Puslebit') + '">✦</span>' : '');
     const gb = $('bGadget'); gb.hidden = !h.gadget; if (h.gadget) { $('gIco').textContent = h.gadget === 'turbo' ? '⚡' : '🧲'; $('gLbl').textContent = h.gadget === 'turbo' ? 'TURBO' : 'MAGNET'; }
     lastHud = Object.assign({}, h);
   },
@@ -54,7 +56,7 @@ const hooks = {
   hintPulse: on => $('hintBtn').classList.toggle('glow', on),
   boss(hits, show) { const b = $('bossBar'); if (show === true) b.hidden = false; if (show === false) setTimeout(() => b.hidden = true, 1200); $('bossFill').style.width = ((3 - hits) / 3 * 100) + '%'; },
   complete: onComplete,
-  grab(st) { const b = $('bGrab'); b.hidden = !st; b.classList.toggle('hold', st === 'hold'); $('grabLbl').textContent = st === 'hold' ? 'KAST' : 'PLUKK OPP'; $('grabIco').textContent = st === 'hold' ? '🚀' : '✋'; const tip = $('grabTip'); tip.hidden = !st || Game.isTouch; tip.innerHTML = st === 'hold' ? '<b>E</b> / <b>F</b> / <b>Shift</b> · Kast' : '<b>E</b> · Plukk opp'; },
+  grab(st) { const b = $('bGrab'); b.hidden = !st; b.classList.toggle('hold', st === 'hold'); $('grabLbl').textContent = tr(st === 'hold' ? 'KAST' : 'PLUKK OPP'); $('grabIco').textContent = st === 'hold' ? '🚀' : '✋'; const tip = $('grabTip'); tip.hidden = !st || Game.isTouch; tip.innerHTML = tr(st === 'hold' ? '<b>E</b> / <b>F</b> / <b>Shift</b> · Kast' : '<b>E</b> · Plukk opp'); },
 };
 function pop(id) { const e = $(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 
@@ -75,12 +77,12 @@ canvas.addEventListener('pointermove', e => { if (wdDrag && e.pointerId === wdDr
 const endWd = e => { if (wdDrag && e.pointerId === wdDrag.id) wdDrag = null; };
 canvas.addEventListener('pointercancel', endWd);
 canvas.addEventListener('pointerup', e => { endWd(e); if (screen === 'hub' && hubPtr && Math.hypot(e.clientX - hubPtr.x, e.clientY - hubPtr.y) < 14) { const r = hubTap(e.clientX, e.clientY); if (r === 'pick') sfx.grab(); else if (r === 'throw') sfx.toss(); } hubPtr = null; });
-setHubEvents(ev => { if (ev === 'bullseye') { sfx.bullseye(); toast('BLINK! Mini-botene jubler! 🎯', 1600); } else if (ev === 'stack') { sfx.crate(); toast('KABOOM! Klossene ramler! 🧱', 1400); } else if (ev === 'land') sfx.thud(); });
+setHubEvents(ev => { if (ev === 'bullseye') { sfx.bullseye(); toast(tr('BLINK! Mini-botene jubler! 🎯'), 1600); } else if (ev === 'stack') { sfx.crate(); toast(tr('KABOOM! Klossene ramler! 🧱'), 1400); } else if (ev === 'land') sfx.thud(); });
 function show(name) {
   screen = name;
   for (const id of ['title', 'hud', 'touch', 'hub', 'wardrobe', 'pause', 'complete', 'arenaMenu', 'arenaLobby', 'arenaHud', 'arenaEnd', 'arenaQuit', 'shareModal', 'dailyModal', 'reviewModal']) $(id).hidden = true;
   if (name === 'title') { $('title').hidden = false; refreshTitle(); enterHub('title'); setHubMode('title'); startMusic('hub'); refreshHubBots(); }
-  if (name === 'hub') { if (!hubTipShown) { hubTipShown = true; setTimeout(() => { if (screen === 'hub') toast('Tips: Trykk på en leke på øya – Sparkbot plukker den opp. Trykk igjen for å kaste! 🥥', 3200); }, 900); } $('hub').hidden = false; enterHub('hub'); setHubMode('hub'); renderHubUI(); startMusic('hub'); refreshHubBots(); }
+  if (name === 'hub') { if (!hubTipShown) { hubTipShown = true; setTimeout(() => { if (screen === 'hub') toast(tr('Tips: Trykk på en leke på øya – Sparkbot plukker den opp. Trykk igjen for å kaste! 🥥'), 3200); }, 900); } $('hub').hidden = false; enterHub('hub'); setHubMode('hub'); renderHubUI(); startMusic('hub'); refreshHubBots(); }
   if (name === 'wardrobe') { $('wardrobe').hidden = false; enterHub('wardrobe'); setHubMode('wardrobe'); save.arena.newGear = 0; persist(); renderWardrobe(); }
   if (name === 'play') { $('hud').hidden = false; if (Game.isTouch) $('touch').hidden = false; }
   if (name === 'pause') { $('hud').hidden = false; $('pause').hidden = false; }
@@ -95,9 +97,9 @@ function refreshHubBots() {
   setHubBots(list.slice(0, 26));
 }
 function startWorld(i) {
-  if (!unlocked(i)) { sfx.deny(); toast('Fullfør ' + WORLDS[i - 1].name + ' først!', 1800); return; }
-  $('bossBar').hidden = true; $('bossName').textContent = WORLDS[i].bossName || 'MECHA-BILLEN'; lastHud = {}; Game.loadWorld(i); hubGal = WORLDS[i].galaxy; show('play'); current = i;
-  toast('Bane ' + (i + 1) + ': ' + WORLDS[i].name + (WORLDS[i].boss ? ' – BOSS!' : ' – redd 5 mini-boter!'), 2200);
+  if (!unlocked(i)) { sfx.deny(); toast(tf('Fullfør {0} først!', wname(WORLDS[i - 1])), 1800); return; }
+  $('bossBar').hidden = true; $('bossName').textContent = tr(WORLDS[i].bossName || 'MECHA-BILLEN'); lastHud = {}; Game.loadWorld(i); hubGal = WORLDS[i].galaxy; show('play'); current = i;
+  toast(tf(WORLDS[i].boss ? 'Bane {0}: {1} – BOSS!' : 'Bane {0}: {1} – redd 5 mini-boter!', i + 1, wname(WORLDS[i])), 2200);
 }
 let current = 0;
 
@@ -111,7 +113,7 @@ const DAILY = [
   { type: 'bots', w: 2, n: 5, txt: 'Redd alle 5 mini-botene i Krystall-jungelen' },
   { type: 'time', w: 4, n: 330, txt: 'Fullfør Neon-borgen på under 5:30' },
 ];
-WORLDS.forEach((w, i) => { if (i === 3 || i > 4) DAILY.push(i % 3 === 0 ? { type: 'golden', w: i, n: 1, txt: 'Finn den gylne boten i ' + w.name } : i % 3 === 1 ? { type: 'coins', w: i, n: 60, txt: 'Samle 60 mynter i ' + w.name } : { type: 'bots', w: i, n: 5, txt: 'Redd alle 5 mini-botene i ' + w.name }); });
+WORLDS.forEach((w, i) => { if (i === 3 || i > 4) DAILY.push(i % 3 === 0 ? { type: 'golden', w: i, n: 1, txt: tf('Finn den gylne boten i {0}', wname(w)) } : i % 3 === 1 ? { type: 'coins', w: i, n: 60, txt: tf('Samle 60 mynter i {0}', wname(w)) } : { type: 'bots', w: i, n: 5, txt: tf('Redd alle 5 mini-botene i {0}', wname(w)) }); });
 const todayKey = () => SK.dayKey();
 function daily() {
   const d = new Date(); const idx = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) % DAILY.length; let c = Object.assign({}, DAILY[idx]);
@@ -124,7 +126,7 @@ function checkDaily(r) {
   if (c.type === 'coins') ok = s.coins >= c.n; if (c.type === 'time') ok = s.time <= c.n; if (c.type === 'enemies') ok = s.enemies >= c.n; if (c.type === 'golden') ok = s.golden; if (c.type === 'bots') ok = r.rescued >= r.total;
   if (ok) { save.daily.done = true; save.coins += 150; const cd = SK.completeDaily(save, { src: 'stjerne' }); persist(); return Object.assign({}, c, { streak: cd }); } return null;
 }
-function untilTomorrow() { const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const m = Math.round((t - n) / 60000); return Math.floor(m / 60) + ' t ' + (m % 60) + ' min'; }
+function untilTomorrow() { const n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const m = Math.round((t - n) / 60000); return isEn() ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : Math.floor(m / 60) + ' t ' + (m % 60) + ' min'; }
 
 // ---------- Fullført ----------
 function onComplete(r) {
@@ -132,15 +134,15 @@ function onComplete(r) {
   save.coins += r.stats.coins; persist();
   const dc = checkDaily(r);
   show('complete');
-  $('cTitle').textContent = WORLDS[r.wi].name + ' fullført!';
+  $('cTitle').textContent = tf('{0} fullført!', wname(WORLDS[r.wi]));
   $('cBots').innerHTML = r.bots.map((b, i) => '<i class="' + (b ? 'on' : '') + '" style="animation-delay:' + (i * 0.12) + 's">' + (b ? '🤖' : '?') + '</i>').join('') + (r.stats.golden ? '<i class="on" style="background:#ffe36b">★</i>' : '');
   const mm = Math.floor(r.stats.time / 60), ss = String(Math.floor(r.stats.time % 60)).padStart(2, '0');
-  $('cInfo').innerHTML = 'Mini-boter reddet: <b>' + r.rescued + '/' + r.total + '</b><br>Mynter: <b>+' + r.stats.coins + '</b> · Tid: <b>' + mm + ':' + ss + '</b>' + (r.stats.piece ? '<br>✦ Stjerne-puslebit funnet!' : '') + (r.stats.captain ? '<br>⚓ ' + (WORLDS[r.wi].boss === 'emperor' ? 'Galakse-Kapteinen' : 'Kapteinen') + ' er reddet – takk, helt!' : '');
+  $('cInfo').innerHTML = tr('Mini-boter reddet: <b>') + r.rescued + '/' + r.total + '</b><br>' + tr('Mynter: <b>+') + r.stats.coins + '</b>' + tr(' · Tid: <b>') + mm + ':' + ss + '</b>' + (r.stats.piece ? '<br>' + tr('✦ Stjerne-puslebit funnet!') : '') + (r.stats.captain ? '<br>⚓ ' + tf('{0} er reddet – takk, helt!', tr(WORLDS[r.wi].boss === 'emperor' ? 'Galakse-Kapteinen' : 'Kapteinen')) : '');
   const next = r.wi + 1 < WORLDS.length ? r.wi + 1 : -1;
-  let nt = dc ? '🎉 Dagens stjerneutfordring klart! +150 mynter' + (dc.streak ? ' · 🔥 ' + dc.streak.streak + ' dager på rad! +' + dc.streak.coins + (dc.streak.gift ? ' · 🎁 Overraskelse: ' + (dc.streak.gift.kind === 'item' ? dc.streak.gift.name : dc.streak.gift.n + ' mynter') + '!' : '') : '') : '';
-  if (!nt) nt = r.rescued < r.total ? 'Neste mål: finn de ' + (r.total - r.rescued) + ' siste mini-botene i ' + WORLDS[r.wi].name + '!' : (next >= 0 ? 'Neste mål: ' + WORLDS[next].name + ' venter!' : 'Du har reddet hele stjernemannskapet! Pynt boten din i Garderoben.');
+  let nt = dc ? tr('🎉 Dagens stjerneutfordring klart! +150 mynter') + (dc.streak ? tf(' · 🔥 {0} dager på rad! +{1}', dc.streak.streak, dc.streak.coins) + (dc.streak.gift ? tf(' · 🎁 Overraskelse: {0}!', dc.streak.gift.kind === 'item' ? tr(dc.streak.gift.name) : tf('{0} mynter', dc.streak.gift.n)) : '') : '') : '';
+  if (!nt) nt = r.rescued < r.total ? tf('Neste mål: finn de {0} siste mini-botene i {1}!', r.total - r.rescued, wname(WORLDS[r.wi])) : (next >= 0 ? tf('Neste mål: {0} venter!', wname(WORLDS[next])) : tr('Du har reddet hele stjernemannskapet! Pynt boten din i Garderoben.'));
   $('cNext').textContent = nt;
-  $('cGo').textContent = next >= 0 ? 'Neste verden ▶' : 'Til Stjernebasen ★';
+  $('cGo').textContent = tr(next >= 0 ? 'Neste verden ▶' : 'Til Stjernebasen ★');
   $('cGo').onclick = () => { sfx.click(); if (next >= 0) startWorld(next); else show('hub'); };
 }
 
@@ -149,14 +151,14 @@ let hubGal = -1;
 function renderHubUI() {
   $('hubCoins').textContent = save.coins;
   const tot = totalRescued(), gold = save.worlds.filter(w => w.golden).length, pcs = save.worlds.filter(w => w.piece).length;
-  $('hubStats').innerHTML = 'Reddet mannskap: <b>' + tot + '/' + WORLDS.length * 5 + '</b> · Gylne boter: <b>' + gold + '/' + WORLDS.length + '</b> · Puslebiter: <b>' + pcs + '/' + WORLDS.filter(w => w.piece !== false).length + '</b>';
+  $('hubStats').innerHTML = tr('Reddet mannskap: <b>') + tot + '/' + WORLDS.length * 5 + '</b>' + tr(' · Gylne boter: <b>') + gold + '/' + WORLDS.length + '</b>' + tr(' · Puslebiter: <b>') + pcs + '/' + WORLDS.filter(w => w.piece !== false).length + '</b>';
   if (hubGal < 0) { let hi = 0; WORLDS.forEach((w, i) => { if (unlocked(i)) hi = i; }); hubGal = WORLDS[hi].galaxy; }
-  $('galTabs').innerHTML = GALAXIES.map((g, k) => { const lk = !unlocked(k * 5); const n = save.worlds.slice(k * 5, k * 5 + 5).reduce((a, w) => a + w.bots.filter(Boolean).length, 0); return '<button data-g="' + k + '" class="' + (k === hubGal ? 'on' : '') + (lk ? ' lk' : '') + '"><b>' + (lk ? '🔒' : g.ico) + ' Galakse ' + (k + 1) + '</b><small>' + g.name + ' · ' + n + '/25</small></button>'; }).join('');
+  $('galTabs').innerHTML = GALAXIES.map((g, k) => { const lk = !unlocked(k * 5); const n = save.worlds.slice(k * 5, k * 5 + 5).reduce((a, w) => a + w.bots.filter(Boolean).length, 0); return '<button data-g="' + k + '" class="' + (k === hubGal ? 'on' : '') + (lk ? ' lk' : '') + '"><b>' + (lk ? '🔒' : g.ico) + ' ' + tf('Galakse {0}', k + 1) + '</b><small>' + tr(g.name) + ' · ' + n + '/25</small></button>'; }).join('');
   $('galTabs').querySelectorAll('button').forEach(b => b.onclick = () => { sfx.click(); hubGal = +b.dataset.g; renderHubUI(); });
-  $('worlds').innerHTML = WORLDS.map((w, i) => { if (w.galaxy !== hubGal) return ''; const s = save.worlds[i]; const lk = !unlocked(i); return '<button class="wcard' + (lk ? ' locked' : '') + (w.boss ? ' boss' : '') + '" data-w="' + i + '" style="background:linear-gradient(135deg,' + w.card[0] + ',' + w.card[1] + ')"><div class="wn">' + (i + 1) + '. ' + w.name + (w.boss ? ' <span class="bt">BOSS</span>' : '') + '</div><div class="we">' + w.en + (w.gadget ? ' · ' + (w.gadget === 'turbo' ? '⚡ Turbo' : '🧲 Magnet') : '') + '</div><div class="wb"><span class="dots">' + s.bots.map(b => '<i class="' + (b ? 'on' : '') + '"></i>').join('') + '</span><b class="bcount">' + s.bots.filter(Boolean).length + '/5</b><span class="bdg' + (s.golden ? ' on' : '') + '" title="Gyllen bot">★</span>' + '<span class="bdg pz' + (s.piece ? ' on' : '') + '" title="Puslebit">✦</span>' + '</div>' + (lk ? '<span class="lock">🔒</span>' : s.done ? '<span class="done">✔</span>' : '') + '</button>'; }).join('');
+  $('worlds').innerHTML = WORLDS.map((w, i) => { if (w.galaxy !== hubGal) return ''; const s = save.worlds[i]; const lk = !unlocked(i); return '<button class="wcard' + (lk ? ' locked' : '') + (w.boss ? ' boss' : '') + '" data-w="' + i + '" style="background:linear-gradient(135deg,' + w.card[0] + ',' + w.card[1] + ')"><div class="wn">' + (i + 1) + '. ' + wname(w) + (w.boss ? ' <span class="bt">BOSS</span>' : '') + '</div><div class="we">' + (isEn() ? '' : w.en) + (w.gadget ? (isEn() ? '' : ' · ') + (w.gadget === 'turbo' ? '⚡ Turbo' : '🧲 Magnet') : '') + '</div><div class="wb"><span class="dots">' + s.bots.map(b => '<i class="' + (b ? 'on' : '') + '"></i>').join('') + '</span><b class="bcount">' + s.bots.filter(Boolean).length + '/5</b><span class="bdg' + (s.golden ? ' on' : '') + '" title="' + tr('Gyllen bot') + '">★</span>' + '<span class="bdg pz' + (s.piece ? ' on' : '') + '" title="' + tr('Puslebit') + '">✦</span>' + '</div>' + (lk ? '<span class="lock">🔒</span>' : s.done ? '<span class="done">✔</span>' : '') + '</button>'; }).join('');
   $('worlds').querySelectorAll('.wcard').forEach(b => b.onclick = () => { sfx.click(); startWorld(+b.dataset.w); });
   const c = daily();
-  $('daily').innerHTML = '<b>★ Dagens stjerneutfordring</b>' + c.txt + ' · <b style="display:inline">+150</b>' + '<div class="dt">' + (save.daily.done ? '✔ Klart! Ny utfordring om ' + untilTomorrow() : 'Ny utfordring hver dag – kom tilbake i morgen!') + '</div>';
+  $('daily').innerHTML = '<b>' + tr('★ Dagens stjerneutfordring') + '</b>' + tr(c.txt) + ' · <b style="display:inline">+150</b>' + '<div class="dt">' + (save.daily.done ? tf('✔ Klart! Ny utfordring om {0}', untilTomorrow()) : tr('Ny utfordring hver dag – kom tilbake i morgen!')) + '</div>';
   $('daily').onclick = () => { if (!save.daily.done) { sfx.click(); startWorld(c.w); } };
 }
 // ---------- Garderobe ----------
@@ -173,28 +175,28 @@ let wdTab = 'hat', wdFrom = 'hub';
 const swBg = (cat, id) => { const col = SW[cat] ? SW[cat][id] : null; return col === 'rainbow' ? 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)' : (col || 'rgba(255,255,255,.2)'); };
 function renderRewards() {
   const resc = totalRescued(), a = save.arena, st = SK.dailyStatus(save);
-  $('wdItems').innerHTML = '<div class="rw-note">🎁 Spill Kaste-kamp, fullfør dagens utfordring og redd mini-boter for å låse opp nye farger, hatter, stjernespor og seiersshow. Av og til dukker det også opp en overraskelsesgave etter en kamp!</div>'
-    + '<div class="rw-note">🔥 Streak: <b>' + st.streak + '</b> ' + (st.streak === 1 ? 'dag' : 'dager') + ' · 🎁 Gaver funnet: <b>' + (a.gifts || 0) + '</b></div>'
-    + SK.MILESTONES.map(m => { const [n, t] = SK.msProgress(save, m.id, resc), done = !!a.ms[m.id], it = SK.itemOf(m.rew[0], m.rew[1]) || {}; return '<div class="rw' + (done ? ' done' : '') + '" data-ms="' + m.id + '"><i style="--c:' + (it.col || '') + '">' + (it.icon || '🎨') + '</i><div style="flex:1">' + m.txt + '<small> → ' + (it.name || '') + '</small><div class="bar"><u style="width:' + Math.round(n / t * 100) + '%"></u></div></div><b>' + (done ? '✔' : n + '/' + t) + '</b></div>'; }).join('');
+  $('wdItems').innerHTML = '<div class="rw-note">' + tr('🎁 Spill Kaste-kamp, fullfør dagens utfordring og redd mini-boter for å låse opp nye farger, hatter, stjernespor og seiersshow. Av og til dukker det også opp en overraskelsesgave etter en kamp!')
+    + '<div class="rw-note">' + tr('🔥 Streak: <b>') + st.streak + '</b> ' + tr(st.streak === 1 ? 'dag' : 'dager') + tr(' · 🎁 Gaver funnet: <b>') + (a.gifts || 0) + '</b></div>'
+    + SK.MILESTONES.map(m => { const [n, t] = SK.msProgress(save, m.id, resc), done = !!a.ms[m.id], it = SK.itemOf(m.rew[0], m.rew[1]) || {}; return '<div class="rw' + (done ? ' done' : '') + '" data-ms="' + m.id + '"><i style="--c:' + (it.col || '') + '">' + (it.icon || '🎨') + '</i><div style="flex:1">' + tr(m.txt) + '<small> → ' + tr(it.name || '') + '</small><div class="bar"><u style="width:' + Math.round(n / t * 100) + '%"></u></div></div><b>' + (done ? '✔' : n + '/' + t) + '</b></div>'; }).join('');
 }
 function renderWardrobe() {
   $('wdCoins').textContent = save.coins; hubPreview(save.eq);
-  $('wdTabs').innerHTML = Object.entries(SHOP).map(([k, v]) => '<button data-t="' + k + '" class="' + (k === wdTab ? 'on' : '') + '">' + v.name + '</button>').join('');
+  $('wdTabs').innerHTML = Object.entries(SHOP).map(([k, v]) => '<button data-t="' + k + '" class="' + (k === wdTab ? 'on' : '') + '">' + tr(v.name) + '</button>').join('');
   $('wdTabs').querySelectorAll('button').forEach(b => b.onclick = () => { sfx.click(); wdTab = b.dataset.t; renderWardrobe(); });
   $('wdItems').className = 'items' + (wdTab === 'rew' ? ' rew' : '');
   if (wdTab === 'rew') { renderRewards(); return; }
   const resc = totalRescued(), wins = (save.arena && save.arena.wins) || 0; $('wdItems').innerHTML = SHOP[wdTab].items.map(([id, nm, pr, ic, req, wreq, ms, sec]) => { const own = save.owned[wdTab].includes(id), on = save.eq[wdTab] === id; const rl = req && resc < req;
-    if (wreq && !own) return '<button class="item" data-id="' + id + '"><div class="sw" style="background:rgba(255,255,255,.2)">' + ic + '</div>' + nm + '<div class="pr req">🔒 ' + wins + '/' + wreq + ' seire</div></button>';
-    if (sec && !own) return '<button class="item sec" data-id="' + id + '" title="Hemmelig gave"><div class="sw">🎁</div>Hemmelig<div class="pr req">Overraskelse!</div></button>';
-    if (ms && !own) { const [n, t] = SK.msProgress(save, ms, resc); return '<button class="item lk" data-id="' + id + '" title="' + SK.msById(ms).txt + '"><div class="sw" style="background:' + swBg(wdTab, id) + ';opacity:.6">' + (SW[wdTab] ? '🔒' : ic) + '</div>' + nm + '<div class="pr req">🔒 ' + n + '/' + t + '</div></button>'; }
-    return '<button class="item' + (on ? ' on' : '') + '" data-id="' + id + '"><div class="sw" style="background:' + swBg(wdTab, id) + '">' + (ic || '') + '</div>' + nm + '<div class="pr' + (own ? ' owned' : '') + (rl ? ' req' : '') + '">' + (on ? 'I bruk' : own ? 'Eid' : rl ? '🔒 ' + resc + '/' + req + ' boter' : req ? '🎁 Gratis!' : '◎ ' + pr) + '</div></button>'; }).join('');
+    if (wreq && !own) return '<button class="item" data-id="' + id + '"><div class="sw" style="background:rgba(255,255,255,.2)">' + ic + '</div>' + tr(nm) + '<div class="pr req">🔒 ' + wins + '/' + wreq + tr(' seire') + '</div></button>';
+    if (sec && !own) return '<button class="item sec" data-id="' + id + '" title="' + tr('Hemmelig gave') + '"><div class="sw">🎁</div>' + tr('Hemmelig') + '<div class="pr req">' + tr('Overraskelse!') + '</div></button>';
+    if (ms && !own) { const [n, t] = SK.msProgress(save, ms, resc); return '<button class="item lk" data-id="' + id + '" title="' + tr(SK.msById(ms).txt) + '"><div class="sw" style="background:' + swBg(wdTab, id) + ';opacity:.6">' + (SW[wdTab] ? '🔒' : ic) + '</div>' + tr(nm) + '<div class="pr req">🔒 ' + n + '/' + t + '</div></button>'; }
+    return '<button class="item' + (on ? ' on' : '') + '" data-id="' + id + '"><div class="sw" style="background:' + swBg(wdTab, id) + '">' + (ic || '') + '</div>' + tr(nm) + '<div class="pr' + (own ? ' owned' : '') + (rl ? ' req' : '') + '">' + (on ? tr('I bruk') : own ? tr('Eid') : rl ? '🔒 ' + resc + '/' + req + tr(' boter') : req ? tr('🎁 Gratis!') : '◎ ' + pr) + '</div></button>'; }).join('');
   $('wdItems').querySelectorAll('.item').forEach(b => b.onclick = () => {
     const id = b.dataset.id, it = SHOP[wdTab].items.find(x => x[0] === id); const own = save.owned[wdTab].includes(id);
-    if (!own && it[5]) { sfx.deny(); toast('Vinn ' + it[5] + ' Kaste-kamp' + (it[5] > 1 ? 'er' : '') + ' for å låse opp ' + it[1] + '! ⚔️', 2400); return; }
-    if (!own && it[7]) { sfx.deny(); toast('Hemmelig gave! Den kan dukke opp som overraskelse etter en kamp 🎁', 2600); return; }
-    if (!own && it[6]) { const [n, t] = SK.msProgress(save, it[6], totalRescued()); sfx.deny(); toast('Slik får du ' + it[1] + ': ' + SK.msById(it[6]).txt + ' (' + n + '/' + t + ')', 2800); return; }
-    if (!own && it[4] && totalRescued() < it[4]) { sfx.deny(); toast('Redd ' + it[4] + ' mini-boter for å låse opp ' + it[1] + '! (' + totalRescued() + '/' + it[4] + ')', 2200); return; }
-    if (!own) { if (save.coins < it[2]) { sfx.deny(); toast('Du trenger ' + (it[2] - save.coins) + ' mynter til – spill Kaste-kamp eller finn dem i verdenene!', 2200); return; } save.coins -= it[2]; save.owned[wdTab].push(id); sfx.buy(); toast(it[1] + ' kjøpt!', 1400); }
+    if (!own && it[5]) { sfx.deny(); toast(tf(it[5] > 1 ? 'Vinn {0} Kaste-kamper for å låse opp {1}! ⚔️' : 'Vinn {0} Kaste-kamp for å låse opp {1}! ⚔️', it[5], tr(it[1])), 2400); return; }
+    if (!own && it[7]) { sfx.deny(); toast(tr('Hemmelig gave! Den kan dukke opp som overraskelse etter en kamp 🎁'), 2600); return; }
+    if (!own && it[6]) { const [n, t] = SK.msProgress(save, it[6], totalRescued()); sfx.deny(); toast(tf('Slik får du {0}: {1} ({2}/{3})', tr(it[1]), tr(SK.msById(it[6]).txt), n, t), 2800); return; }
+    if (!own && it[4] && totalRescued() < it[4]) { sfx.deny(); toast(tf('Redd {0} mini-boter for å låse opp {1}! ({2}/{3})', it[4], tr(it[1]), totalRescued(), it[4]), 2200); return; }
+    if (!own) { if (save.coins < it[2]) { sfx.deny(); toast(tf('Du trenger {0} mynter til – spill Kaste-kamp eller finn dem i verdenene!', it[2] - save.coins), 2200); return; } save.coins -= it[2]; save.owned[wdTab].push(id); sfx.buy(); toast(tf('{0} kjøpt!', tr(it[1])), 1400); }
     else sfx.click();
     save.eq[wdTab] = id; persist(); Game.setEquipped(save.eq); renderWardrobe(); wardrobeReact(); hubPreview(save.eq, wdTab === 'win' ? id : null);
   });
@@ -219,7 +221,7 @@ onTap('pRestart', () => { sfx.click(); startWorld(current); });
 onTap('pBase', () => { sfx.click(); show('hub'); });
 onTap('cBase', () => { sfx.click(); show('hub'); });
 onTap('hintBtn', () => { Game.input.hint = true; setTimeout(() => Game.input.hint = false, 80); });
-function muteIcon() { $('pMute').textContent = isMuted() ? '🔇 Lyd: av' : '🔊 Lyd: på'; $('muteIco').setAttribute('d', isMuted() ? 'M4 9v6h4l5 4V5L8 9zm11.3 0.3 1.4-1.4 2.3 2.3 2.3-2.3 1.4 1.4-2.3 2.3 2.3 2.3-1.4 1.4-2.3-2.3-2.3 2.3-1.4-1.4 2.3-2.3z' : 'M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z'); }
+function muteIcon() { $('pMute').textContent = tr(isMuted() ? '🔇 Lyd: av' : '🔊 Lyd: på'); $('muteIco').setAttribute('d', isMuted() ? 'M4 9v6h4l5 4V5L8 9zm11.3 0.3 1.4-1.4 2.3 2.3 2.3-2.3 1.4 1.4-2.3 2.3 2.3 2.3-1.4 1.4-2.3-2.3-2.3 2.3-1.4-1.4 2.3-2.3z' : 'M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z'); }
 onTap('muteBtn', () => { setMuted(!isMuted()); muteIcon(); }); onTap('pMute', () => { setMuted(!isMuted()); muteIcon(); sfx.click(); }); muteIcon();
 function pause(on) { if (on && screen === 'play') { Game.S.paused = true; hoverHum(false); show('pause'); sfx.click(); } else if (!on && screen === 'pause') { Game.S.paused = false; Game.S.active = true; show('play'); sfx.click(); } }
 
@@ -273,5 +275,5 @@ function loop(now) {
 // Testkrok
 window.SB = { skins: SK, native: NV, openDaily, reviewDue, hubFxLive, arena: { Arena, offline: arenaOffline, quick: arenaQuick, room: arenaRoom, join: arenaJoin, ui: arenaUIState }, hubDebug, hubTap, Game, save: () => save, show, startWorld, screen: () => screen, WORLDS, setCoins: n => { save.coins = n; persist(); }, renderHubUI, hubInfo, setGal: g => { hubGal = g; renderHubUI(); } };
 show('title');
-{ const rom = (params.get('room') || params.get('rom') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^[A-Z0-9]{4,5}$/.test(rom)) { arenaFrom = 'title'; setTimeout(() => { toast('Du blir med i rom ' + rom + '… 👫', 2200); arenaJoin(rom); }, 200); } }
+{ const rom = (params.get('room') || params.get('rom') || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (/^[A-Z0-9]{4,5}$/.test(rom)) { arenaFrom = 'title'; setTimeout(() => { toast(tf('Du blir med i rom {0}… 👫', rom), 2200); arenaJoin(rom); }, 200); } }
 requestAnimationFrame(t => { last = t; loop(t); setTimeout(() => $('loading').hidden = true, 150); });

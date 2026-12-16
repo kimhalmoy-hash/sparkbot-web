@@ -5,6 +5,7 @@ import { sfx, unlockAudio } from './audio.js';
 import { isTouch, COLORS } from './game.js';
 import * as S from './skins.js';
 import * as NV from './native.js';
+import { tr, tf, isEn } from './i18n.js';
 
 let C = null; const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25,7 +26,7 @@ export const getDiff = () => { const d = C && C.save().arena && C.save().arena.d
 function setDiff(d) { C.save().arena.diff = d; C.persist(); renderDiff(); }
 function renderDiff() {
   const d = getDiff(); for (const b of document.querySelectorAll('#amDiff button')) { const on = +b.dataset.d === d; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
-  $('amDiffHint').textContent = DIFF_UI[d][2];
+  $('amDiffHint').textContent = tr(DIFF_UI[d][2]);
 }
 function randName() { const n = A.BOT_NAMES[Math.floor(Math.random() * A.BOT_NAMES.length)]; return n; }
 const myName = () => C.save().arena.name;
@@ -38,7 +39,7 @@ export function initArenaUI(ctx) {
   on('amBack', () => { sfx.click(); C.show(C.from || 'title'); });
   on('amQuick', () => { sfx.click(); quick(); });
   on('amRoom', () => { sfx.click(); createRoom(); });
-  on('amJoin', () => { sfx.click(); const c = $('amCode').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4,5}$/.test(c)) { sfx.deny(); C.toast('Skriv inn koden du fikk av vennen din (4–5 tegn)', 2000); return; } joinRoom(c); });
+  on('amJoin', () => { sfx.click(); const c = $('amCode').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4,5}$/.test(c)) { sfx.deny(); C.toast(tr('Skriv inn koden du fikk av vennen din (4–5 tegn)'), 2000); return; } joinRoom(c); });
   $('amCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); });
   $('amCode').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('amJoin').click(); });
   on('amBots', () => { sfx.click(); startOffline(); });
@@ -57,7 +58,7 @@ export function initArenaUI(ctx) {
   on('aeShare', () => { sfx.click(); openShareCard(); });
   on('shClose', () => { sfx.click(); $('shareModal').hidden = true; });
   on('shGo', () => { sfx.click(); doShareCard(); });
-  on('shCopy', async () => { sfx.click(); C.toast(await NV.copyText(cardUrl()) ? 'Lenken er kopiert! 📋' : 'Kunne ikke kopiere – del bildet i stedet', 1800); });
+  on('shCopy', async () => { sfx.click(); C.toast(await NV.copyText(cardUrl()) ? tr('Lenken er kopiert! 📋') : tr('Kunne ikke kopiere – del bildet i stedet'), 1800); });
   on('amGarage', () => { sfx.click(); C.openGarage(); });
   on('amDaily', () => { sfx.click(); openDaily(); });
   $('amDaily').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('amDaily').click(); } });
@@ -73,20 +74,20 @@ export function initArenaUI(ctx) {
 export function onShow(name) {
   const pb = $('bPunch');
   if (name === 'arena') { pb.dataset.arena = '1'; setAct(false, true); $('bGrab').hidden = true; $('bGadget').hidden = true; $('arenaEnd').hidden = true; $('arenaQuit').hidden = true; $('shareModal').hidden = true; $('dailyModal').hidden = true; $('reviewModal').hidden = true; }
-  else if (pb.dataset.arena) { delete pb.dataset.arena; pb.innerHTML = '<span>SLAG</span><small>hold=superspinn</small>'; pb.classList.remove('arena-act', 'hold'); }
+  else if (pb.dataset.arena) { delete pb.dataset.arena; pb.innerHTML = tr('<span>SLAG</span><small>hold=superspinn</small>'); pb.classList.remove('arena-act', 'hold'); }
   if (name === 'arenaMenu') renderMenu();
   if (name === 'arenaLobby') renderLobby();
   if (name !== 'arena' && name !== 'arenaLobby' && A.arenaActive() && SS.role === 'off') A.arenaStop();
 }
-let actHold = null; function setAct(h, force) { if (h === actHold && !force) return; actHold = h; const pb = $('bPunch'); pb.classList.add('arena-act'); pb.classList.toggle('hold', h); pb.innerHTML = h ? '<span>KAST</span><small>🚀 sikter selv</small>' : '<span>DYTT</span><small>✋ / kast</small>'; }
+let actHold = null; function setAct(h, force) { if (h === actHold && !force) return; actHold = h; const pb = $('bPunch'); pb.classList.add('arena-act'); pb.classList.toggle('hold', h); pb.innerHTML = h ? tr('<span>KAST</span><small>🚀 sikter selv</small>') : tr('<span>DYTT</span><small>✋ / kast</small>'); }
 
 // ---------- Meny ----------
 export function renderMenu() {
-  const s = C.save(), a = s.arena; $('amCoins').textContent = s.coins; $('amName').textContent = a.name; renderDiff();
-  const d = daily(), ds = S.dailyStatus(s); $('amDaily').innerHTML = '<b>📅 Dagens utfordring' + (ds.streak ? '<span class="stk">🔥 ' + ds.streak + '</span>' : '') + '</b>' + esc(d.ico + ' ' + d.txt) + ' · <b style="display:inline">+150</b><div class="dt">' + (a.daily.done ? '✔ Klart! Ny utfordring i morgen' : 'Trykk for streak og belønning') + '</div>';
-  $('amGarageN').textContent = a.newGear ? '🎁 ' + a.newGear + ' nytt!' : '';
+  const s = C.save(), a = s.arena; $('amCoins').textContent = s.coins; $('amName').textContent = tr(a.name); renderDiff();
+  const d = daily(), ds = S.dailyStatus(s); $('amDaily').innerHTML = '<b>' + tr('📅 Dagens utfordring') + (ds.streak ? '<span class="stk">🔥 ' + ds.streak + '</span>' : '') + '</b>' + esc(d.ico + ' ' + tr(d.txt)) + ' · <b style="display:inline">+150</b><div class="dt">' + tr(a.daily.done ? '✔ Klart! Ny utfordring i morgen' : 'Trykk for streak og belønning') + '</div>';
+  $('amGarageN').textContent = a.newGear ? '🎁 ' + a.newGear + tr(' nytt!') : '';
   const nx = WIN_HATS.find(h => a.wins < h[1]);
-  $('amStats').innerHTML = '<div>👑 Seire: <b>' + a.wins + '</b></div><div>💥 Utslag: <b>' + a.kos + '</b></div><div>🎮 Kamper: <b>' + a.games + '</b></div>' + (nx ? '<div class="nx">🎁 ' + esc(nx[2]) + ' ved ' + nx[1] + ' ' + (nx[1] === 1 ? 'seier' : 'seire') + '</div>' : '<div class="nx">🏆 Alle kamp-hatter låst opp!</div>');
+  $('amStats').innerHTML = '<div>' + tr('👑 Seire: <b>') + a.wins + '</b></div><div>' + tr('💥 Utslag: <b>') + a.kos + '</b></div><div>' + tr('🎮 Kamper: <b>') + a.games + '</b></div>' + (nx ? '<div class="nx">🎁 ' + esc(tr(nx[2])) + tr(' ved ') + nx[1] + ' ' + tr(nx[1] === 1 ? 'seier' : 'seire') + '</div>' : '<div class="nx">' + tr('🏆 Alle kamp-hatter låst opp!') + '</div>');
 }
 // ---------- Offline mot boter ----------
 function botRoster(players, diff = 2) {
@@ -105,14 +106,14 @@ export function startOffline(opts = {}) {
 function resetNet() { SS.token++; clearInterval(SS.tick); try { SS.peer && SS.peer.destroy(); } catch (e) {} Object.assign(SS, { role: 'off', peer: null, host: null, code: '', quick: false, players: [], nextId: 1, startAt: 0, matchOn: false, myId: 0, startIn: -1 }); SS.conns.clear(); }
 function hello() { return { t: 'hello', v: 1, name: myName(), eq: C.save().eq }; }
 function lobbyStatus(txt) { SS.status = txt; if (C.screen() === 'arenaLobby') renderLobby(); }
-function fallbackOffline(why) { resetNet(); C.toast(why || 'Fant ingen online akkurat nå – du spiller mot boter! 🤖', 2600); startOffline(); }
+function fallbackOffline(why) { resetNet(); C.toast(why || tr('Fant ingen online akkurat nå – du spiller mot boter! 🤖'), 2600); startOffline(); }
 function code4() { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let i = 0; i < 4; i++) s += L[Math.floor(Math.random() * L.length)]; return s; }
 export async function quick() {
-  resetNet(); const tk = SS.token; SS.quick = true; lobbyStatus('Kobler til…'); C.show('arenaLobby');
+  resetNet(); const tk = SS.token; SS.quick = true; lobbyStatus(tr('Kobler til…')); C.show('arenaLobby');
   if (!await N.loadLib()) return tk === SS.token && fallbackOffline();
   let peer; try { peer = await N.openPeer(null); } catch (e) { return tk === SS.token && fallbackOffline(); }
   if (tk !== SS.token) { peer.destroy(); return; }
-  lobbyStatus('Ser etter en åpen kamp…');
+  lobbyStatus(tr('Ser etter en åpen kamp…'));
   for (const id of N.QUICK_IDS) {
     try { const r = await N.connectTo(peer, id, hello(), 4000); if (tk !== SS.token) { peer.destroy(); return; } return becomeClient(peer, r.conn, r.welcome); }
     catch (e) {
@@ -124,26 +125,26 @@ export async function quick() {
       }
     }
   }
-  try { peer.destroy(); } catch (e) {} if (tk === SS.token) fallbackOffline('Alle kampene er fulle – du spiller mot boter mens du venter! 🤖');
+  try { peer.destroy(); } catch (e) {} if (tk === SS.token) fallbackOffline(tr('Alle kampene er fulle – du spiller mot boter mens du venter! 🤖'));
 }
 export async function createRoom(code) {
-  resetNet(); const tk = SS.token; lobbyStatus('Lager rom…'); C.show('arenaLobby');
-  if (!await N.loadLib()) { if (tk === SS.token) { C.toast('Fikk ikke kontakt med nettet. Prøv «Øv mot boter».', 2800); resetNet(); C.show('arenaMenu'); } return; }
+  resetNet(); const tk = SS.token; lobbyStatus(tr('Lager rom…')); C.show('arenaLobby');
+  if (!await N.loadLib()) { if (tk === SS.token) { C.toast(tr('Fikk ikke kontakt med nettet. Prøv «Øv mot boter».'), 2800); resetNet(); C.show('arenaMenu'); } return; }
   for (let k = 0; k < 4; k++) { const c = code || code4();
     try { const p = await N.openPeer(N.roomPeerId(c)); if (tk !== SS.token) { p.destroy(); return; } return becomeHost(p, { quick: false, code: c }); }
-    catch (e) { if (tk !== SS.token) return; if (e.type !== 'unavailable-id') { C.toast('Fikk ikke kontakt med nettet. Prøv «Øv mot boter».', 2800); resetNet(); C.show('arenaMenu'); return; } if (code) return joinRoom(code, true); }
+    catch (e) { if (tk !== SS.token) return; if (e.type !== 'unavailable-id') { C.toast(tr('Fikk ikke kontakt med nettet. Prøv «Øv mot boter».'), 2800); resetNet(); C.show('arenaMenu'); return; } if (code) return joinRoom(code, true); }
   }
 }
 export async function joinRoom(code, noCreate) {
-  resetNet(); const tk = SS.token; SS.code = code; lobbyStatus('Kobler til rom ' + code + '…'); C.show('arenaLobby');
-  if (!await N.loadLib()) { if (tk === SS.token) fallbackOffline('Fikk ikke kontakt med nettet – du spiller mot boter! 🤖'); return; }
-  let peer; try { peer = await N.openPeer(null); } catch (e) { if (tk === SS.token) fallbackOffline('Fikk ikke kontakt med nettet – du spiller mot boter! 🤖'); return; }
+  resetNet(); const tk = SS.token; SS.code = code; lobbyStatus(tf('Kobler til rom {0}…', code)); C.show('arenaLobby');
+  if (!await N.loadLib()) { if (tk === SS.token) fallbackOffline(tr('Fikk ikke kontakt med nettet – du spiller mot boter! 🤖')); return; }
+  let peer; try { peer = await N.openPeer(null); } catch (e) { if (tk === SS.token) fallbackOffline(tr('Fikk ikke kontakt med nettet – du spiller mot boter! 🤖')); return; }
   if (tk !== SS.token) { peer.destroy(); return; }
   try { const r = await N.connectTo(peer, N.roomPeerId(code), hello(), 7000); if (tk !== SS.token) { peer.destroy(); return; } becomeClient(peer, r.conn, r.welcome); }
   catch (e) { try { peer.destroy(); } catch (er) {} if (tk !== SS.token) return;
-    if (e.type === 'busy') { C.toast(e.why === 'full' ? 'Rommet er fullt (8 spillere).' : 'Rommet er midt i en kamp – prøv igjen om litt!', 2600); resetNet(); C.show('arenaMenu'); }
-    else if (e.type === 'peer-unavailable' && !noCreate) { C.toast('Rom ' + code + ' fantes ikke – nå er det ditt! Del lenken 🙌', 2600); createRoom(code); }
-    else { C.toast('Fikk ikke kontakt med rommet. Prøv igjen!', 2400); resetNet(); C.show('arenaMenu'); } }
+    if (e.type === 'busy') { C.toast(e.why === 'full' ? tr('Rommet er fullt (8 spillere).') : tr('Rommet er midt i en kamp – prøv igjen om litt!'), 2600); resetNet(); C.show('arenaMenu'); }
+    else if (e.type === 'peer-unavailable' && !noCreate) { C.toast(tf('Rom {0} fantes ikke – nå er det ditt! Del lenken 🙌', code), 2600); createRoom(code); }
+    else { C.toast(tr('Fikk ikke kontakt med rommet. Prøv igjen!'), 2400); resetNet(); C.show('arenaMenu'); } }
 }
 // ---------- Vert ----------
 function becomeHost(peer, o) {
@@ -151,7 +152,7 @@ function becomeHost(peer, o) {
   SS.players = [{ id: 0, name: myName(), eq: C.save().eq, human: true }]; SS.startAt = o.quick ? performance.now() + 9000 : 0;
   peer.on('connection', conn => { conn.on('data', d => hostData(conn, d)); conn.on('close', () => hostLost(conn)); conn.on('error', () => hostLost(conn)); });
   peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} });
-  SS.status = o.quick ? 'Venter på flere spillere…' : 'Rommet er klart! Del lenken med venner.';
+  SS.status = o.quick ? tr('Venter på flere spillere…') : tr('Rommet er klart! Del lenken med venner.');
   clearInterval(SS.tick); SS.tick = setInterval(hostTick, 250); C.show('arenaLobby');
 }
 const cleanName = n => String(n || 'Robot').replace(/[\u0000-\u001f<>]/g, '').slice(0, 18) || 'Robot';
@@ -164,14 +165,14 @@ function hostData(conn, d) {
     SS.conns.set(conn.peer, { conn, id }); SS.players.push({ id, name: nm, eq: cleanEq(d.eq), human: true });
     try { conn.send({ t: 'welcome', id, code: SS.code, quick: SS.quick }); } catch (e) {}
     if (SS.quick) SS.startAt = Math.max(SS.startAt, performance.now() + 4000);
-    sfx.chime(); C.toast(nm + ' ble med! 🎉', 1600); broadcastRoster(); renderLobby(); return;
+    sfx.chime(); C.toast(tf('{0} ble med! 🎉', tr(nm)), 1600); broadcastRoster(); renderLobby(); return;
   }
   const c = SS.conns.get(conn.peer); if (!c) return;
   if (d.t === 'i' && SS.matchOn) A.arenaRemoteInput(c.id, d);
 }
 function hostLost(conn) {
   const c = SS.conns.get(conn.peer); if (!c) return; SS.conns.delete(conn.peer); const p = SS.players.find(q => q.id === c.id);
-  if (SS.matchOn) { A.arenaDropHuman(c.id); if (p) C.toast(p.name + ' forlot kampen – en bot tar over 🤖', 1800); }
+  if (SS.matchOn) { A.arenaDropHuman(c.id); if (p) C.toast(tf('{0} forlot kampen – en bot tar over 🤖', tr(p.name)), 1800); }
   SS.players = SS.players.filter(q => q.id !== c.id); broadcastRoster(); renderLobby();
 }
 function broadcast(m) { for (const c of SS.conns.values()) if (c.conn.open) { try { c.conn.send(m); } catch (e) {} } }
@@ -191,7 +192,7 @@ function hostStartMatch() {
 }
 // ---------- Klient ----------
 function becomeClient(peer, conn, w) {
-  SS.role = 'client'; SS.peer = peer; SS.host = conn; SS.myId = w.id | 0; SS.code = w.code || ''; SS.quick = !!w.quick; SS.matchOn = false; SS.status = 'Du er med! Venter på at kampen starter…';
+  SS.role = 'client'; SS.peer = peer; SS.host = conn; SS.myId = w.id | 0; SS.code = w.code || ''; SS.quick = !!w.quick; SS.matchOn = false; SS.status = tr('Du er med! Venter på at kampen starter…');
   conn.on('data', clientData); conn.on('close', clientLost); conn.on('error', clientLost);
   peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} });
   clearInterval(SS.tick); SS.lastSnap = performance.now(); let lastTick = performance.now(); SS.tick = setInterval(() => { const now = performance.now(); if (now - lastTick > 2500) SS.lastSnap = now; lastTick = now; if (SS.role === 'client' && SS.matchOn && now - SS.lastSnap > 8000) clientLost(); }, 1000); // tåler at fanen/telefonen hakker (f.eks. ved lasting av arenaen)
@@ -203,41 +204,41 @@ function clientData(d) {
   if (d.t === 'roster') { SS.players = (d.players || []).map(p => ({ id: p.id | 0, name: cleanName(p.name), eq: cleanEq(p.eq) })); SS.startIn = d.startIn; if ([0, 1, 2].includes(d.diff)) SS.diff = d.diff; if (C.screen() === 'arenaLobby') renderLobby(); return; }
   if (d.t === 'start') { SS.matchOn = true; SS.lastSnap = performance.now(); const roster = (d.roster || []).slice(0, 8).map(p => ({ id: p.id | 0, name: cleanName(p.name), eq: p.ai ? p.eq : cleanEq(p.eq), human: !!p.human, ai: !!p.ai }));
     beginMatch({ mode: 'client', roster, diff: d.diff, myId: SS.myId, send: m => { if (SS.host && SS.host.open) SS.host.send(m); }, room: SS.code }); return; }
-  if (d.t === 'lobby') { SS.matchOn = false; SS.status = 'Verten gjør klar en ny kamp…'; return; }
+  if (d.t === 'lobby') { SS.matchOn = false; SS.status = tr('Verten gjør klar en ny kamp…'); return; }
 }
-function clientLost() { if (SS.role !== 'client') return; resetNet(); A.arenaStop(); C.toast('Mistet kontakten med verten 😕', 2400); C.show('arenaMenu'); }
+function clientLost() { if (SS.role !== 'client') return; resetNet(); A.arenaStop(); C.toast(tr('Mistet kontakten med verten 😕'), 2400); C.show('arenaMenu'); }
 // ---------- Lobby ----------
 const skinCol = eq => (eq && COLORS.accent[eq.accent]) || '#1597c9';
-function slotHtml(p, me) { const e = p.eq || {}; const ic = e.hat && e.hat !== 'ingen' && HAT_ICON[e.hat] ? HAT_ICON[e.hat] : '🤖'; return '<div class="slot on' + (p.id === me ? ' me' : '') + '"><i class="sk" style="--c:' + skinCol(e) + '">' + ic + '</i>' + esc(p.id === me ? p.name + ' (deg)' : p.name) + '</div>'; }
+function slotHtml(p, me) { const e = p.eq || {}; const ic = e.hat && e.hat !== 'ingen' && HAT_ICON[e.hat] ? HAT_ICON[e.hat] : '🤖'; return '<div class="slot on' + (p.id === me ? ' me' : '') + '"><i class="sk" style="--c:' + skinCol(e) + '">' + ic + '</i>' + esc(p.id === me ? tr(p.name) + tr(' (deg)') : tr(p.name)) + '</div>'; }
 function renderLobby() {
-  $('alTitle').textContent = SS.code ? 'Rom ' + SS.code : (SS.quick ? 'Hurtigkamp' : 'Kaste-kamp');
-  $('alStatus').textContent = SS.status;
+  $('alTitle').textContent = SS.code ? tr('Rom ') + SS.code : tr(SS.quick ? 'Hurtigkamp' : 'Kaste-kamp');
+  $('alStatus').textContent = tr(SS.status);
   $('alCodeBox').hidden = !SS.code; $('alCode').textContent = SS.code; $('alShareRow').hidden = !SS.code || SS.role === 'off'; $('alLink').textContent = SS.code ? roomUrl().replace(/^https?:\/\//, '') : '';
   const pl = SS.players.slice(0, 8); let h = '';
-  for (let i = 0; i < 8; i++) { const p = pl[i]; h += p ? slotHtml(p, SS.myId) : '<div class="slot"><i class="sk empty">🤖</i>Bot fyller plassen</div>'; }
+  for (let i = 0; i < 8; i++) { const p = pl[i]; h += p ? slotHtml(p, SS.myId) : '<div class="slot"><i class="sk empty">🤖</i>' + tr('Bot fyller plassen') + '</div>'; }
   $('alSlots').innerHTML = SS.role === 'off' ? '' : h;
-  $('alStart').hidden = SS.role !== 'host'; $('alStart').textContent = SS.quick ? '▶ Start nå' : '▶ Start kampen';
+  $('alStart').hidden = SS.role !== 'host'; $('alStart').textContent = tr(SS.quick ? '▶ Start nå' : '▶ Start kampen');
   renderLobbyCount();
 }
 function renderLobbyCount() {
   let t = '';
-  if (SS.role === 'host' && SS.quick && SS.startAt) t = 'Starter om ' + Math.max(0, Math.ceil((SS.startAt - performance.now()) / 1000)) + ' s – boter fyller tomme plasser';
-  else if (SS.role === 'host') t = SS.players.length > 1 ? 'Trykk Start når alle er med! Tomme plasser fylles av boter.' : 'Send lenken eller koden til en venn. Tomme plasser fylles av boter 🤖';
-  else if (SS.role === 'client') t = SS.startIn > 0 ? 'Starter om ' + SS.startIn + ' s' : 'Venter på at verten starter – boter fyller tomme plasser';
-  const dd = SS.role === 'host' ? getDiff() : SS.diff; if (SS.role !== 'off' && [0, 1, 2].includes(dd)) t += (t ? ' · ' : '') + '🤖 Bot-nivå: ' + DIFF_UI[dd][1];
+  if (SS.role === 'host' && SS.quick && SS.startAt) t = tf('Starter om {0} s – boter fyller tomme plasser', Math.max(0, Math.ceil((SS.startAt - performance.now()) / 1000)));
+  else if (SS.role === 'host') t = tr(SS.players.length > 1 ? 'Trykk Start når alle er med! Tomme plasser fylles av boter.' : 'Send lenken eller koden til en venn. Tomme plasser fylles av boter 🤖');
+  else if (SS.role === 'client') t = SS.startIn > 0 ? (isEn() ? 'Starting in ' + SS.startIn + ' s' : 'Starter om ' + SS.startIn + ' s') : tr('Venter på at verten starter – boter fyller tomme plasser');
+  const dd = SS.role === 'host' ? getDiff() : SS.diff; if (SS.role !== 'off' && [0, 1, 2].includes(dd)) t += (t ? ' · ' : '') + tf('🤖 Bot-nivå: {0}', tr(DIFF_UI[dd][1]));
   $('alCount').textContent = t;
 }
 export const roomUrl = (code = SS.code) => shareBase() + '?room=' + code;
 async function shareLink() {
-  const url = roomUrl(), text = 'Bli med meg i Sparkbot Kaste-kamp! 🤖⚔️ Rom-kode: ' + SS.code;
-  const res = await NV.shareLink({ title: 'Sparkbot – Kaste-kamp', text, url });
-  if (res === 'copied') C.toast('Lenken er kopiert – lim den inn til en venn! 📋', 2400); else if (res === 'none') C.toast('Kopier lenken under koden 👇', 2600);
+  const url = roomUrl(), text = tf('Bli med meg i Sparkbot Kaste-kamp! 🤖⚔️ Rom-kode: {0}', SS.code);
+  const res = await NV.shareLink({ title: tr('Sparkbot – Kaste-kamp'), text, url });
+  if (res === 'copied') C.toast(tr('Lenken er kopiert – lim den inn til en venn! 📋'), 2400); else if (res === 'none') C.toast(tr('Kopier lenken under koden 👇'), 2600);
 }
-async function copyLink() { C.toast(await NV.copyText(roomUrl()) ? 'Lenken er kopiert! 📋' : 'Hold fingeren på lenken under koden for å kopiere 👇', 2200); }
+async function copyLink() { C.toast(await NV.copyText(roomUrl()) ? tr('Lenken er kopiert! 📋') : tr('Hold fingeren på lenken under koden for å kopiere 👇'), 2200); }
 // ---------- I kampen ----------
 let hudL = {}, flashTxt = '', flashUntil = 0, flashCls = '', tipUntil = 0, outAt = 0;
 function flash(txt, ms = 1600, cls = 'big') { flashTxt = txt; flashUntil = performance.now() + ms; flashCls = cls; }
-function feedClear() { $('ahFeed').innerHTML = ''; hudL = {}; flashUntil = 0; tipUntil = performance.now() + 9000; outAt = 0; $('ahTip').textContent = isTouch ? 'Gå over ting = plukk opp · KAST mot rivalene · Ikke fall av øya!' : 'WASD = gå · Mellomrom = hopp · F / klikk = kast & dytt · Q = dash · X = emote'; $('ahTip').hidden = false; }
+function feedClear() { $('ahFeed').innerHTML = ''; hudL = {}; flashUntil = 0; tipUntil = performance.now() + 9000; outAt = 0; $('ahTip').textContent = tr(isTouch ? 'Gå over ting = plukk opp · KAST mot rivalene · Ikke fall av øya!' : 'WASD = gå · Mellomrom = hopp · F / klikk = kast & dytt · Q = dash · X = emote'); $('ahTip').hidden = false; }
 function feed(html) { const el = document.createElement('div'); el.className = 'fe'; el.innerHTML = html; const f = $('ahFeed'); f.prepend(el); while (f.children.length > 4) f.lastChild.remove(); setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 4500); }
 function hud(h) {
   const now = performance.now();
@@ -248,14 +249,14 @@ function hud(h) {
   else if (now < flashUntil) { b = flashTxt; cls = flashCls; }
   else if (h.t < 0) { b = String(Math.ceil(-h.t)); cls = 'count'; }
   else if (h.t < 1.1) { b = 'KAST! 🚀'; cls = 'go'; }
-  else if (h.warn && h.warn.now) { b = h.warn.ring >= A.BEACH_R ? '⚠️ Stranden synker – hopp opp på åsen!' : h.warn.ring >= A.HILL_R ? '⚠️ Åsene synker – hopp opp på toppen!' : '⚠️ Toppen smuldrer!'; cls = 'warn'; }
-  else if (h.warn && h.warn.next < 5.5) { b = (h.warn.ring >= A.BEACH_R ? 'Stranden synker om ' : h.warn.ring >= A.HILL_R ? 'Åsene synker om ' : 'Toppen synker om ') + Math.ceil(h.warn.next) + '…'; cls = 'warn soft'; }
-  else if (!h.meAlive && h.spec) { b = '👀 Ser på ' + h.spec; cls = 'spec'; }
+  else if (h.warn && h.warn.now) { b = tr(h.warn.ring >= A.BEACH_R ? '⚠️ Stranden synker – hopp opp på åsen!' : h.warn.ring >= A.HILL_R ? '⚠️ Åsene synker – hopp opp på toppen!' : '⚠️ Toppen smuldrer!'); cls = 'warn'; }
+  else if (h.warn && h.warn.next < 5.5) { b = tf('{0} synker om {1}', tr(h.warn.ring >= A.BEACH_R ? 'Stranden' : h.warn.ring >= A.HILL_R ? 'Åsene' : 'Toppen'), Math.ceil(h.warn.next)) + '…'; cls = 'warn soft'; }
+  else if (!h.meAlive && h.spec) { b = tr('👀 Ser på ') + tr(h.spec); cls = 'spec'; }
   if (b !== hudL.b || cls !== hudL.cls) { const e = $('ahBanner'); e.textContent = b; e.className = 'ah-banner ' + cls; e.hidden = !b; if (cls === 'count' || cls === 'go') { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; if (cls === 'count' && b !== hudL.b) sfx.click(); } hudL.b = b; hudL.cls = cls; }
   if (now > tipUntil && !$('ahTip').hidden) $('ahTip').hidden = true;
   if ($('bPunch').dataset.arena) setAct(h.holding && h.meAlive);
   const dn = h.meAlive ? h.dashN : 0; if (dn !== hudL.dn) { $('bDash').hidden = !dn; $('bDashN').textContent = 'DASH ×' + dn; hudL.dn = dn; }
-  const pw = (h.shield ? '<span class="pw sh">🛡️ Skjold</span>' : '') + (h.mega ? '<span class="pw mg">💥 MEGA-kast</span>' : ''); if (pw !== hudL.pw) { $('ahPows').innerHTML = pw; hudL.pw = pw; }
+  const pw = (h.shield ? '<span class="pw sh">' + tr('🛡️ Skjold') + '</span>' : '') + (h.mega ? '<span class="pw mg">' + tr('💥 MEGA-kast') + '</span>' : ''); if (pw !== hudL.pw) { $('ahPows').innerHTML = pw; hudL.pw = pw; }
   if (!h.meAlive && h.phase === 'play' && h.t > 0) { if (!outAt) outAt = now; if (!outShown && now - outAt > 2200) { outShown = true; record(A.arenaResult()); showEnd(A.arenaResult(), false); } }
 }
 const NICE = { throw: '🎯', mega: '💥', shove: '✋', dash: '💨', boom: '🧨' };
@@ -265,12 +266,12 @@ function onEvent(e, rn, bn) {
   if (e.k === 'hit') lastCause[e.r] = e.why;
   if (e.k === 'ko') {
     const ic = NICE[lastCause[e.r]] || '💥';
-    feed(e.by >= 0 ? '<b class="' + (e.by === me ? 'me' : '') + '">' + esc(bn) + '</b> ' + ic + ' <b class="' + (e.r === me ? 'me' : '') + '">' + esc(rn) + '</b>' : '<b class="' + (e.r === me ? 'me' : '') + '">' + esc(rn) + '</b> falt utfor kanten 😱');
-    if (e.by === me) flash('💥 UTSLAG! +10', 1500, 'big ko'); if (e.r === me) flash('😵 Du er ute! Nr. ' + e.place, 2200, 'big out');
+    feed(e.by >= 0 ? '<b class="' + (e.by === me ? 'me' : '') + '">' + esc(bn) + '</b> ' + ic + ' <b class="' + (e.r === me ? 'me' : '') + '">' + esc(rn) + '</b>' : '<b class="' + (e.r === me ? 'me' : '') + '">' + esc(rn) + '</b> ' + tr('falt utfor kanten 😱'));
+    if (e.by === me) flash(tr('💥 UTSLAG! +10'), 1500, 'big ko'); if (e.r === me) flash(tr('😵 Du er ute!') + tr(' Nr. ') + e.place, 2200, 'big out');
   }
-  if (e.k === 'pow' && e.r === me) flash(e.type === 'mega' ? '💥 MEGA-kast ×2!' : e.type === 'shield' ? '🛡️ Skjold på!' : '💨 Dash ×3 – trykk DASH!', 1500, 'pow');
-  if (e.k === 'shield' && e.r === me) flash('🛡️ Skjoldet reddet deg!', 1200, 'pow');
-  if (e.k === 'win') { feed('👑 <b class="' + (e.r === me ? 'me' : '') + '">' + esc(rn) + '</b> vant kronen!'); }
+  if (e.k === 'pow' && e.r === me) flash(tr(e.type === 'mega' ? '💥 MEGA-kast ×2!' : e.type === 'shield' ? '🛡️ Skjold på!' : '💨 Dash ×3 – trykk DASH!'), 1500, 'pow');
+  if (e.k === 'shield' && e.r === me) flash(tr('🛡️ Skjoldet reddet deg!'), 1200, 'pow');
+  if (e.k === 'win') { feed('👑 <b class="' + (e.r === me ? 'me' : '') + '">' + esc(rn) + '</b> ' + tr('vant kronen!')); }
   if (e.k === 'go') lastCause = {};
 }
 // ---------- Slutt ----------
@@ -296,26 +297,26 @@ let giftT = 0, reviewT = 0;
 function showEnd(r, final) {
   if (!r) return; lastRes = r; const s = C.save(), a = s.arena; const rw = r.reward || { coins: 0 };
   const medal = r.place === 2 ? '🥈' : r.place === 3 ? '🥉' : '😵';
-  $('aeTitle').textContent = r.win ? '👑 DU VANT!' : medal + ' Nr. ' + r.place + ' av ' + r.total;
+  $('aeTitle').textContent = r.win ? tr('👑 DU VANT!') : medal + tr(' Nr. ') + r.place + tr(' av ') + r.total;
   $('aeCard').classList.toggle('lose', !r.win);
-  $('aeSub').textContent = r.win ? 'Sistemann på øya – kronen er din!' : final ? (r.winnerName ? r.winnerName + ' vant kronen.' : 'Kampen er over.') : 'Du falt av øya – kampen fortsetter uten deg.';
+  $('aeSub').textContent = r.win ? tr('Sistemann på øya – kronen er din!') : final ? (r.winnerName ? tf('{0} vant kronen.', tr(r.winnerName)) : tr('Kampen er over.')) : tr('Du falt av øya – kampen fortsetter uten deg.');
   const mm = Math.floor(r.survived / 60) + ':' + String(r.survived % 60).padStart(2, '0');
-  $('aeStats').innerHTML = '<span>💥 <b>' + r.kos + '</b> utslag</span><span>🎯 <b>' + r.landed + '</b> treff</span><span>⏱ <b>' + mm + '</b> på øya</span><span>✨ <b>' + r.pows + '</b> power-ups</span>';
+  $('aeStats').innerHTML = '<span>💥 <b>' + r.kos + '</b> ' + tr('utslag') + '</span><span>🎯 <b>' + r.landed + '</b> ' + tr('treff') + '</span><span>⏱ <b>' + mm + '</b> ' + tr('på øya') + '</span><span>✨ <b>' + r.pows + '</b> power-ups</span>';
   const nx = WIN_HATS.find(h => a.wins < h[1]);
-  let nt = '<b>+' + rw.coins + ' mynter</b>'; if (rw.daily) nt += '<br>🎉 Dagens utfordring klart! (+150)'; if (rw.streak) nt += '<br>🔥 ' + rw.streak.streak + (rw.streak.streak === 1 ? ' dag' : ' dager') + ' på rad! +' + rw.streak.coins + ' i streak-bonus';
-  if (rw.unlock) nt += '<br>🎁 Ny hatt låst opp: <b>' + esc(rw.unlock) + '</b> – se Garderoben!';
-  else if (nx && !(rw.unlocks && rw.unlocks.length)) nt += '<br>Neste premie: ' + esc(nx[2]) + ' ved ' + nx[1] + ' ' + (nx[1] === 1 ? 'seier' : 'seire') + ' (' + a.wins + '/' + nx[1] + ')';
-  if (!rw.daily && !a.daily.done) nt += '<br>📅 Dagens: ' + esc(daily().txt);
-  const nm = nextMilestone(s); if (nm && !(rw.unlocks && rw.unlocks.length)) nt += '<br>🎯 Neste belønning: ' + esc(nm.m.txt) + ' (' + Math.min(nm.n, nm.t) + '/' + nm.t + ')';
+  let nt = '<b>+' + rw.coins + tr(' mynter') + '</b>'; if (rw.daily) nt += '<br>' + tr('🎉 Dagens utfordring klart! (+150)'); if (rw.streak) nt += '<br>🔥 ' + tf('{0} {1} på rad! +{2} i streak-bonus', rw.streak.streak, tr(rw.streak.streak === 1 ? 'dag' : 'dager'), rw.streak.coins);
+  if (rw.unlock) nt += '<br>' + tf('🎁 Ny hatt låst opp: <b>{0}</b> – se Garderoben!', esc(tr(rw.unlock)));
+  else if (nx && !(rw.unlocks && rw.unlocks.length)) nt += '<br>' + tr('Neste premie: ') + esc(tr(nx[2])) + tr(' ved ') + nx[1] + ' ' + tr(nx[1] === 1 ? 'seier' : 'seire') + ' (' + a.wins + '/' + nx[1] + ')';
+  if (!rw.daily && !a.daily.done) nt += '<br>' + tr('📅 Dagens: ') + esc(tr(daily().txt));
+  const nm = nextMilestone(s); if (nm && !(rw.unlocks && rw.unlocks.length)) nt += '<br>' + tr('🎯 Neste belønning: ') + esc(tr(nm.m.txt)) + ' (' + Math.min(nm.n, nm.t) + '/' + nm.t + ')';
   $('aeNext').innerHTML = nt;
   const un = rw.unlocks || []; $('aeUnlocks').hidden = !un.length;
-  $('aeUnlocks').innerHTML = un.map((u, i) => '<div class="un" style="animation-delay:' + (0.15 + i * 0.2) + 's"><i style="--c:' + (u.col || 'rgba(255,255,255,.25)') + '">' + (u.icon || '🎨') + '</i><div><b>Ny belønning!</b> ' + esc(u.name) + '<small>' + esc(u.txt) + (rw.equipped && rw.equipped.includes(u.id) ? ' · Den er på deg nå!' : '') + '</small></div></div>').join('');
+  $('aeUnlocks').innerHTML = un.map((u, i) => '<div class="un" style="animation-delay:' + (0.15 + i * 0.2) + 's"><i style="--c:' + (u.col || 'rgba(255,255,255,.25)') + '">' + (u.icon || '🎨') + '</i><div><b>' + tr('Ny belønning!') + '</b> ' + esc(tr(u.name)) + '<small>' + esc(tr(u.txt)) + (rw.equipped && rw.equipped.includes(u.id) ? tr(' · Den er på deg nå!') : '') + '</small></div></div>').join('');
   const gf = $('aeGift'); gf.classList.remove('open'); gf.hidden = !rw.gift;
-  if (rw.gift) { const g = rw.gift; gf.innerHTML = '<div class="box">🎁</div><div class="wait">Overraskelse til deg!</div><div class="rv">' + (g.kind === 'item' ? (g.icon || '🎁') + ' ' + esc(g.name) + ' er låst opp! <small>' + (rw.equipped && rw.equipped.includes(g.id) ? 'Den er på deg nå!' : 'Se Garderoben') + '</small>' : '🪙 +' + g.n + ' bonusmynter!') + '</div>';
+  if (rw.gift) { const g = rw.gift; gf.innerHTML = '<div class="box">🎁</div><div class="wait">' + tr('Overraskelse til deg!') + '</div><div class="rv">' + (g.kind === 'item' ? (g.icon || '🎁') + ' ' + tf('{0} er låst opp!', esc(tr(g.name))) + ' <small>' + tr(rw.equipped && rw.equipped.includes(g.id) ? 'Den er på deg nå!' : 'Se Garderoben') + '</small>' : '🪙 +' + tf('{0} bonusmynter!', g.n)) + '</div>';
     clearTimeout(giftT); if (rw.giftShown) gf.classList.add('open'); else giftT = setTimeout(() => { gf.classList.add('open'); rw.giftShown = true; sfx.chime(); }, 1100); }
   const online = matchMode !== 'offline';
-  $('aeAgain').hidden = online && !final; $('aeAgain').textContent = online && SS.role === 'client' ? '↻ Bli med på neste' : '↻ Spill igjen';
-  $('aeWatch').hidden = final; $('aeShare').textContent = r.win ? '📤 Del seier' : '📤 Utfordre venner';
+  $('aeAgain').hidden = online && !final; $('aeAgain').textContent = tr(online && SS.role === 'client' ? '↻ Bli med på neste' : '↻ Spill igjen');
+  $('aeWatch').hidden = final; $('aeShare').textContent = tr(r.win ? '📤 Del seier' : '📤 Utfordre venner');
   $('aeGetApp').hidden = !(r.win && !NV.inApp());
   $('arenaEnd').hidden = false; if (r.win) { sfx.fanfare(); maybeReview(r); }
 }
@@ -332,25 +333,25 @@ function maybeReview(r) {
 // ---------- Dagens utfordring (vindu) ----------
 export function openDaily() {
   const s = C.save(), a = s.arena, d = daily(), st = S.dailyStatus(s); const done = !!a.daily.done;
-  $('dlIco').textContent = d.ico; $('dlTxt').textContent = d.txt; $('dlRew').textContent = 'Belønning: +150 mynter + streak-bonus' + (st.streak >= 1 ? ' (' + Math.min(st.streak + (st.done ? 0 : 1), 7) * 10 + ')' : ' (10)');
-  $('dlState').textContent = done ? '✔ Klart i dag! Ny utfordring i morgen.' : 'Ikke tatt i dag – ingen stress, du har hele dagen!'; $('dlState').classList.toggle('done', done);
+  $('dlIco').textContent = d.ico; $('dlTxt').textContent = tr(d.txt); $('dlRew').textContent = tr('Belønning: +150 mynter + streak-bonus') + (st.streak >= 1 ? ' (' + Math.min(st.streak + (st.done ? 0 : 1), 7) * 10 + ')' : ' (10)');
+  $('dlState').textContent = tr(done ? '✔ Klart i dag! Ny utfordring i morgen.' : 'Ikke tatt i dag – ingen stress, du har hele dagen!'); $('dlState').classList.toggle('done', done);
   let lit = st.streak > 0 ? ((st.streak - 1) % 7) + 1 : 0; if (!st.done && lit === 7) lit = 0; const today = st.done ? lit : lit + 1;
-  $('dlStreakTxt').textContent = st.streak > 0 ? '🔥 ' + st.streak + (st.streak === 1 ? ' dag' : ' dager') + ' på rad' : '🔥 Start en streak i dag!';
+  $('dlStreakTxt').textContent = st.streak > 0 ? '🔥 ' + st.streak + tr(st.streak === 1 ? ' dag' : ' dager') + tr(' på rad') : tr('🔥 Start en streak i dag!');
   $('dlDays').innerHTML = Array.from({ length: 7 }, (_, i) => { const n = i + 1, gift = n === 3 || n === 7; return '<div class="dd' + (n <= lit ? ' on' : '') + (n === today ? ' today' : '') + (gift ? ' gift' : '') + '"><i>' + (n <= lit ? '🔥' : gift ? '🎁' : '⭐') + '</i>' + n + '</div>'; }).join('');
-  $('dlHint').textContent = st.streak > 0 ? 'Gave på dag 3 og 7. Hopper du over en dag, mister du ikke streaken 💛' : 'Gave på dag 3 og 7. Hopper du over en dag, mister du ikke streaken 💛';
-  const sd = C.starDaily ? C.starDaily() : null; $('dlStar').innerHTML = sd ? '★ <b>Stjerne-utfordring</b> i Stjernebasen: ' + esc(sd.txt) + (sd.done ? ' ✔' : '') + '<br><small>Teller også for streaken din.</small>' : '';
-  $('dlGo').textContent = done ? '⚔️ Spill Kaste-kamp' : '⚔️ Ta utfordringen'; $('dailyModal').hidden = false;
+  $('dlHint').textContent = tr('Gave på dag 3 og 7. Hopper du over en dag, mister du ikke streaken 💛');
+  const sd = C.starDaily ? C.starDaily() : null; $('dlStar').innerHTML = sd ? tr('★ <b>Stjerne-utfordring</b> i Stjernebasen: {0}').replace('{0}', '') + esc(tr(sd.txt)) + (sd.done ? ' ✔' : '') + '<br><small>' + tr('Teller også for streaken din.') + '</small>' : '';
+  $('dlGo').textContent = tr(done ? '⚔️ Spill Kaste-kamp' : '⚔️ Ta utfordringen'); $('dailyModal').hidden = false;
 }
 function playAgain() {
   $('arenaEnd').hidden = true;
-  if (SS.role === 'host') { A.arenaStop(); SS.matchOn = false; broadcast({ t: 'lobby' }); if (SS.quick) SS.startAt = performance.now() + 8000; SS.status = SS.quick ? 'Ny kamp snart – venter på flere spillere…' : 'Klar for ny kamp! Trykk Start.'; C.show('arenaLobby'); }
-  else if (SS.role === 'client') { A.arenaStop(); SS.status = 'Venter på at verten starter neste kamp…'; C.show('arenaLobby'); }
+  if (SS.role === 'host') { A.arenaStop(); SS.matchOn = false; broadcast({ t: 'lobby' }); if (SS.quick) SS.startAt = performance.now() + 8000; SS.status = tr(SS.quick ? 'Ny kamp snart – venter på flere spillere…' : 'Klar for ny kamp! Trykk Start.'); C.show('arenaLobby'); }
+  else if (SS.role === 'client') { A.arenaStop(); SS.status = tr('Venter på at verten starter neste kamp…'); C.show('arenaLobby'); }
   else startOffline();
 }
 function leaveMatch() { $('arenaQuit').hidden = true; $('arenaEnd').hidden = true; resetNet(); A.arenaStop(); C.show('arenaMenu'); }
 // ---------- Delekort ----------
 let cardCanvas = null;
-const hatName = id => (S.itemOf('hat', id) || {}).name || ({ blomst: 'Blomsterkrans', kaptein: 'Kapteinslue', nisse: 'Nisselue', propell: 'Propell-lue', viking: 'Vikinghjelm', krone: 'Krone', polar: 'Polar-helt', vulkan: 'Vulkan-ridder', galakse: 'Galakse-ring', stjerne: 'Galakse-konge', kamphjelm: 'Kamp-hjelm', lynkrone: 'Lyn-krone', mester: 'Arena-mester' })[id] || '';
+const hatName = id => tr((S.itemOf('hat', id) || {}).name || ({ blomst: 'Blomsterkrans', kaptein: 'Kapteinslue', nisse: 'Nisselue', propell: 'Propell-lue', viking: 'Vikinghjelm', krone: 'Krone', polar: 'Polar-helt', vulkan: 'Vulkan-ridder', galakse: 'Galakse-ring', stjerne: 'Galakse-konge', kamphjelm: 'Kamp-hjelm', lynkrone: 'Lyn-krone', mester: 'Arena-mester' })[id] || '');
 const cardUrl = () => (SS.role !== 'off' && SS.code ? roomUrl() : shareBase());
 export function openShareCard() {
   const r = lastRes || A.arenaResult(); if (!r) return; const eq = C.save().eq || {}; const hero = A.captureHero(undefined, !!r.win);
@@ -360,23 +361,23 @@ export function openShareCard() {
   if (r.win) { g.save(); g.translate(W / 2, 560); for (let k = 0; k < 14; k++) { g.rotate(Math.PI / 7); g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-90, -900); g.lineTo(90, -900); g.fill(); } g.restore(); }
   g.globalAlpha = 0.16; const cols = ['#fff', '#ffe36b', '#7ff7ff', '#ff9ad0']; for (let i = 0; i < 34; i++) { g.save(); g.translate(Math.random() * W, Math.random() * H); g.rotate(Math.random() * 3); g.fillStyle = cols[i % 4]; g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, rr = k % 2 ? 8 : 20; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.fill(); g.restore(); } g.globalAlpha = 1;
   const txt = (s, x, y, size, fill, stroke, sw = 10, align = 'center') => { g.font = '700 ' + size + 'px Fredoka, sans-serif'; g.textAlign = align; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (stroke) { g.lineWidth = sw; g.strokeStyle = stroke; g.strokeText(s, x, y); } g.fillStyle = fill; g.fillText(s, x, y); };
-  txt('SPARK', 430, 110, 120, '#ffffff', '#1f4fd0', 16); txt('BOT', 760, 118, 120, '#ffd23f', '#d0601f', 16); txt('⚔️ KASTE-KAMP', W / 2, 205, 50, '#ffffff', 'rgba(10,20,60,.6)', 8);
+  txt('SPARK', 430, 110, 120, '#ffffff', '#1f4fd0', 16); txt('BOT', 760, 118, 120, '#ffd23f', '#d0601f', 16); txt(tr('⚔️ KASTE-KAMP'), W / 2, 205, 50, '#ffffff', 'rgba(10,20,60,.6)', 8);
   const X = 110, Y = 260, S2 = 860; g.save(); g.beginPath(); g.roundRect(X, Y, S2, S2 * 0.78, 50); g.clip(); g.fillStyle = 'rgba(20,40,140,.35)'; g.fillRect(X, Y, S2, S2); if (hero) g.drawImage(hero, 0, 720 * 0.11, 720, 720 * 0.78, X, Y, S2, S2 * 0.78); else { g.fillStyle = '#4f7bff'; g.fillRect(X, Y, S2, S2); } g.restore();
   g.lineWidth = 10; g.strokeStyle = '#ffffff'; g.beginPath(); g.roundRect(X, Y, S2, S2 * 0.78, 50); g.stroke();
-  const nm = myName(), hn = eq.hat && eq.hat !== 'ingen' ? hatName(eq.hat) : ''; const tag = '🤖 ' + nm + (hn ? ' · ' + hn : ''); g.font = '700 38px Fredoka, sans-serif'; const tw = Math.min(g.measureText(tag).width + 56, S2 - 40); g.fillStyle = 'rgba(15,30,80,.72)'; g.beginPath(); g.roundRect(X + 22, Y + S2 * 0.78 - 78, tw, 56, 28); g.fill(); txt(tag, X + 22 + tw / 2, Y + S2 * 0.78 - 49, 38, '#ffffff');
+  const nm = tr(myName()), hn = eq.hat && eq.hat !== 'ingen' ? hatName(eq.hat) : ''; const tag = '🤖 ' + nm + (hn ? ' · ' + hn : ''); g.font = '700 38px Fredoka, sans-serif'; const tw = Math.min(g.measureText(tag).width + 56, S2 - 40); g.fillStyle = 'rgba(15,30,80,.72)'; g.beginPath(); g.roundRect(X + 22, Y + S2 * 0.78 - 78, tw, 56, 28); g.fill(); txt(tag, X + 22 + tw / 2, Y + S2 * 0.78 - 49, 38, '#ffffff');
   const by = Y + S2 * 0.78 + 20; g.fillStyle = r.win ? '#ffd23f' : '#ffffff'; g.beginPath(); g.roundRect(150, by, W - 300, 120, 60); g.fill();
-  txt(r.win ? '👑 JEG VANT!' : 'Nr. ' + r.place + ' av ' + r.total + '!', W / 2, by + 62, 76, r.win ? '#5a2a00' : '#1f3f9a');
-  const chips = ['💥 ' + r.kos + ' utslag', '🎯 ' + r.landed + ' treff', '⏱ ' + Math.floor(r.survived / 60) + ':' + String(r.survived % 60).padStart(2, '0')];
+  txt(r.win ? tr('👑 JEG VANT!') : tr('Nr. ') + r.place + tr(' av ') + r.total + '!', W / 2, by + 62, 76, r.win ? '#5a2a00' : '#1f3f9a');
+  const chips = ['💥 ' + r.kos + tr(' utslag'), '🎯 ' + r.landed + tr(' treff'), '⏱ ' + Math.floor(r.survived / 60) + ':' + String(r.survived % 60).padStart(2, '0')];
   chips.forEach((s, i) => { const cx = 210 + i * 330; g.fillStyle = 'rgba(15,30,80,.55)'; g.beginPath(); g.roundRect(cx - 150, by + 145, 300, 84, 42); g.fill(); txt(s, cx, by + 189, 40, '#ffffff'); });
-  txt('Kan du slå meg? Spill gratis i nettleseren:', W / 2, H - 92, 38, '#ffffff', 'rgba(10,20,60,.5)', 6);
+  txt(tr('Kan du slå meg? Spill gratis i nettleseren:'), W / 2, H - 92, 38, '#ffffff', 'rgba(10,20,60,.5)', 6);
   txt(cardUrl().replace(/^https?:\/\//, ''), W / 2, H - 42, 34, '#ffe36b', 'rgba(10,20,60,.6)', 6);
-  cardCanvas = c; $('shImg').src = c.toDataURL('image/png'); $('shLink').textContent = cardUrl().replace(/^https?:\/\//, '') + (SS.role !== 'off' && SS.code ? '  ·  Kode: ' + SS.code : ''); $('shareModal').hidden = false;
+  cardCanvas = c; $('shImg').src = c.toDataURL('image/png'); $('shLink').textContent = cardUrl().replace(/^https?:\/\//, '') + (SS.role !== 'off' && SS.code ? '  ·  ' + tr('Kode: ') + SS.code : ''); $('shareModal').hidden = false;
 }
-const shareText = r => (r.win ? 'Jeg vant Kaste-kamp i Sparkbot! 👑 Kan du slå meg?' : 'Jeg ble nr. ' + r.place + ' i Kaste-kamp i Sparkbot! Kan du slå meg? 🤖');
+const shareText = r => (r.win ? tr('Jeg vant Kaste-kamp i Sparkbot! 👑 Kan du slå meg?') : tf('Jeg ble nr. {0} i Kaste-kamp i Sparkbot! Kan du slå meg? 🤖', r.place));
 async function doShareCard() {
-  const r = lastRes || {}; const url = cardUrl(), text = shareText(r), title = 'Sparkbot – Kaste-kamp';
+  const r = lastRes || {}; const url = cardUrl(), text = shareText(r), title = tr('Sparkbot – Kaste-kamp');
   try {
-    if (NV.inApp()) { const res = await NV.shareLink({ title, text, url }); if (res === 'copied') C.toast('Lenken er kopiert! 📋 Lim den inn til en venn.', 2400); return; } // appen: tekst + lenke (bildet kan tas skjermbilde av)
+    if (NV.inApp()) { const res = await NV.shareLink({ title, text, url }); if (res === 'copied') C.toast(tr('Lenken er kopiert! 📋 Lim den inn til en venn.'), 2400); return; } // appen: tekst + lenke (bildet kan tas skjermbilde av)
     let blob = null; try { blob = await new Promise(res => cardCanvas.toBlob(res, 'image/png')); } catch (e) {}
     // 1) delingsark (kan være blokkert i en portal-iframe – da går vi videre uten feilmelding)
     try {
@@ -386,7 +387,7 @@ async function doShareCard() {
     // 2) last ned bildet + kopier lenken – begge kan være blokkert i en iframe
     let saved = false; try { if (blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sparkbot-kastekamp.png'; document.body.appendChild(a); a.click(); a.remove(); saved = true; setTimeout(() => URL.revokeObjectURL(a.href), 4000); } } catch (e) {}
     const copied = await NV.copyText(text + ' ' + url);
-    C.toast(saved && copied ? 'Bildet er lagret og lenken kopiert! 📋' : copied ? 'Lenken er kopiert 📋 – hold fingeren på bildet for å lagre det' : saved ? 'Bildet er lagret! Lenken står under bildet 👇' : 'Hold fingeren på bildet for å lagre det – lenken står under 👇', 3200);
-  } catch (e) { C.toast('Hold fingeren på bildet for å lagre det – lenken står under 👇', 3000); }
+    C.toast(saved && copied ? tr('Bildet er lagret og lenken kopiert! 📋') : copied ? tr('Lenken er kopiert 📋 – hold fingeren på bildet for å lagre det') : saved ? tr('Bildet er lagret! Lenken står under bildet 👇') : tr('Hold fingeren på bildet for å lagre det – lenken står under 👇'), 3200);
+  } catch (e) { C.toast(tr('Hold fingeren på bildet for å lagre det – lenken står under 👇'), 3000); }
 }
 export const arenaUIState = () => ({ role: SS.role, code: SS.code, quick: SS.quick, players: SS.players.map(p => ({ id: p.id, name: p.name, eq: p.eq })), matchOn: SS.matchOn, myId: SS.myId, status: SS.status });

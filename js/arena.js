@@ -1,5 +1,6 @@
 // Sparkbot – KASTE-KAMP: battle royale på en flytende øy som krymper.
 // Verten (eller offline-spillet) kjører den autoritative simuleringen; klienter sender input og får øyeblikksbilder.
+import { tr } from './i18n.js';
 import * as THREE from 'three';
 import { makeBot, makeHat } from './robot.js';
 import { throwMesh, applyCostume, COLORS, input, isTouch, buzz } from './game.js';
@@ -550,7 +551,7 @@ function makeRV(p) {
   else if (e.hat && e.hat !== 'ingen') bot.hatSlot.add(makeHat(e.hat));
   slimBot(bot);
   scene.add(bot.root);
-  const plate = makePlate(isMe ? 'DU' : p.name, isMe); scene.add(plate);
+  const plate = makePlate(isMe ? tr('DU') : tr(p.name), isMe); scene.add(plate);
   const emo = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTex(EMO[0]), depthWrite: false, depthTest: false, toneMapped: false })); emo.visible = false; emo.renderOrder = 21; scene.add(emo);
   const shield = new THREE.Mesh(new THREE.SphereGeometry(0.95, 28, 18), shieldMat); shield.visible = false; shield.renderOrder = 4; scene.add(shield);
   return { id: p.id, p, isMe, bot, plate, emo, shield, x: 0, y: 0, z: 0, yaw: 0, sp: 0, walkPh: Math.random() * 6, st: null, emoK: -1, emoT: 0, crown: false, prevAlive: true };
@@ -687,7 +688,7 @@ function onEv(e) {
   }
   hooks.event && hooks.event(e, nameOf(e.r), nameOf(e.by));
 }
-export function nameOf(id) { if (id === undefined || id < 0 || !cur) return ''; if (id === myId) return 'Du'; const p = cur.roster.find(q => q.id === id); return p ? p.name : '?'; }
+export function nameOf(id) { if (id === undefined || id < 0 || !cur) return ''; if (id === myId) return tr('Du'); const p = cur.roster.find(q => q.id === id); return p ? tr(p.name) : '?'; }
 // ---------- Kamera ----------
 function updCamera(dt, t) {
   const me = V.bots.get(myId); let tx = 0, tz = 0, ty = 0; const pos = new THREE.Vector3(), look = new THREE.Vector3();

@@ -4,6 +4,7 @@ import { makeBot, makeCrab, makeSpiky, makeHoverbot, makeBeetle, makeHat, coinGe
 import { sfx, hoverHum, startMusic } from './audio.js';
 import { WORLDS, TOASTS } from './worlds.js';
 import { installProps } from './props.js';
+import { tr, tf } from './i18n.js';
 import { decorate, biomeOf, landmark } from './detail.js';
 import { buildPalm } from './trees.js';
 import { NEW_ACCENT, createFX } from './skins.js';
@@ -209,7 +210,7 @@ export const W = {
     if (golden) { b.mShell.metalness = 0.9; b.mShell.roughness = 0.18; b.mAcc.metalness = 1; }
     if (o.captain) b.hatSlot.add(makeHat('kaptein'));
     b.root.position.set(x, y, z); b.root.rotation.y = Math.atan2(-x * 0.2, 1) + Math.PI * 0; b.setEye('sad'); add(b.root);
-    const bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(golden ? '★!' : 'Hjelp!', golden ? '#fff3b0' : '#ffffff', golden ? '#a06a00' : '#1d3b6b'), depthWrite: false })); bub.scale.set(1.3, 0.65, 1); bub.position.set(0, (o.captain ? 2.1 : 1.65), 0); b.root.add(bub);
+    const bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(golden ? '★!' : tr('Hjelp!'), golden ? '#fff3b0' : '#ffffff', golden ? '#a06a00' : '#1d3b6b'), depthWrite: false })); bub.scale.set(1.3, 0.65, 1); bub.position.set(0, (o.captain ? 2.1 : 1.65), 0); b.root.add(bub);
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, 14, 16, 1, true), addMat(golden ? '#ffe36b' : '#7ff7ff', 0.12)); beam.position.y = 7; b.root.add(beam);
     const idx = golden || o.captain ? -1 : S.bots.filter(q => !q.golden && !q.captain).length;
     const m = { b, x, y, z, golden, captain: !!o.captain, idx, state: 'stuck', t: Math.random() * 5, bub, beam }; S.bots.push(m); return m;
@@ -417,7 +418,7 @@ function pullCable(c) {
   if (c.pulled) return; const P = S.P; c.pulled = true; c.t = 0; S.stats.cables++; sfx.zip(); hooks.shake && hooks.shake(0.14); buzz([15, 30, 15]);
   if (P.hp < MAX_HP) { P.hp++; updateHud(); popup('+1 ♥', c.x, c.y + 2.6, c.z, '#ff6a8a', 0.8); }
   c.fT = 0.22;
-  popup('HEMMELIG!', c.x, c.y + 3.2, c.z, '#ffe36b', 1); progress();
+  popup(tr('HEMMELIG!'), c.x, c.y + 3.2, c.z, '#ffe36b', 1); progress();
 }
 Object.assign(W, {
   toy(x, y, z, kind) {
@@ -605,10 +606,10 @@ function hurt(fromX, fromZ, src) {
   updateHud();
 }
 function respawn(full) { const P = S.P; if (P.held) dropHeld(P); P.x = P.safe[0]; P.y = P.safe[1] + 0.2; P.z = P.safe[2]; P.vx = P.vy = P.vz = 0; if (full) P.hp = MAX_HP; P.inv = INV_TIME; P.hovering = false; hoverHum(false); emit(P.x, P.y + 0.8, P.z, { n: 24, color: ['#7ff7ff', '#ffffff'], speed: 3 }); updateHud(); }
-function addCoins(n, x, y, z) { S.stats.coins += n; if (S.P) S.P.happyT = 0.45; if (S.t - S.lastCoinT < 1.4) S.combo++; else S.combo = 1; S.lastCoinT = S.t; S.stats.maxCombo = Math.max(S.stats.maxCombo, S.combo); sfx.coinCombo(S.combo); if (S.combo >= 5 && S.combo % 5 === 0 && S.P) { popup('KOMBO x' + S.combo + '!', S.P.x, S.P.y + 2.3, S.P.z, '#7ff7ff', 0.85); buzz(12); } updateHud(); }
+function addCoins(n, x, y, z) { S.stats.coins += n; if (S.P) S.P.happyT = 0.45; if (S.t - S.lastCoinT < 1.4) S.combo++; else S.combo = 1; S.lastCoinT = S.t; S.stats.maxCombo = Math.max(S.stats.maxCombo, S.combo); sfx.coinCombo(S.combo); if (S.combo >= 5 && S.combo % 5 === 0 && S.P) { popup(tr('KOMBO x') + S.combo + '!', S.P.x, S.P.y + 2.3, S.P.z, '#7ff7ff', 0.85); buzz(12); } updateHud(); }
 function popCoins(x, y, z, n) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 3; S.coins.push({ x, y, z, alive: true, pop: true, ph: Math.random() * 6, fly: 0.55, vx: Math.cos(a) * sp, vy: 7 + Math.random() * 4, vz: Math.sin(a) * sp }); } }
 function breakCrate(c) { if (!c.alive) return; c.alive = false; c.s.active = false; c.g.visible = false; sfx.crate(); sfx.crunch(); splinters(c.x, c.y + 0.5, c.z, 16); popup('+' + c.coins, c.x, c.y + 1.6, c.z, '#ffe36b', 0.7); hooks.shake && hooks.shake(0.12); ringFx(c.x, c.y + 0.1, c.z, '#ffd23f', 0.6, 0.45, 2.2); emit(c.x, c.y + 0.5, c.z, { n: 22, color: ['#c98a4a', '#ffd23f', '#ffffff'], speed: 5, size: 0.4 }); popCoins(c.x, c.y + 0.6, c.z, c.coins); progress(); }
-function openChest(c) { if (c.open) return; c.open = true; sfx.chest(); const lucky = Math.random() < 0.35; popCoins(c.x, c.y + 1, c.z, lucky ? c.coins * 2 : c.coins); confetti(c.x, c.y + 1.2, c.z, 50, 6); emit(c.x, c.y + 1, c.z, { n: 40, color: ['#ffe36b', '#ffffff'], speed: 6, size: 0.5 }); S.stats.chests++; hooks.toast(lucky ? 'GYLLEN SKATT! Dobbelt mynter!' : 'Skattekiste! +' + c.coins + ' mynter', 1800); progress(); }
+function openChest(c) { if (c.open) return; c.open = true; sfx.chest(); const lucky = Math.random() < 0.35; popCoins(c.x, c.y + 1, c.z, lucky ? c.coins * 2 : c.coins); confetti(c.x, c.y + 1.2, c.z, 50, 6); emit(c.x, c.y + 1, c.z, { n: 40, color: ['#ffe36b', '#ffffff'], speed: 6, size: 0.5 }); S.stats.chests++; hooks.toast(lucky ? tr('GYLLEN SKATT! Dobbelt mynter!') : tf('Skattekiste! +{0} mynter', c.coins), 1800); progress(); }
 function killEnemy(e, bounce) { if (!e.alive) return; e.alive = false; e.dieT = 0.75; if (e.g.userData.mat) e.g.userData.mat.emissive.setRGB(0.45, 0.45, 0.45); emit(e.g.position.x, e.g.position.y + 1.3, e.g.position.z, { n: 10, color: ['#ffe36b', '#ffffff'], speed: 3, size: 0.5, grav: 0 }); sfx.pop(); emit(e.g.position.x, e.g.position.y + 0.6, e.g.position.z, { n: 26, color: ['#ffffff', '#ffd23f', '#ff9a2e'], speed: 6, size: 0.45 }); popCoins(e.g.position.x, e.g.position.y + 0.8, e.g.position.z, 3); S.stats.enemies++; hooks.shake && hooks.shake(0.15); buzz(20); if (bounce) { S.P.vy = 13; S.P.hoverT = HOVER_TIME; } progress(); }
 function progress() { S.P.lastProg = S.t; }
 function rescue(m) {
@@ -616,13 +617,13 @@ function rescue(m) {
   sfx.rescue(); buzz([30, 40, 40]); confetti(m.x, m.y + 1.5, m.z, 70, 8); emit(m.x, m.y + 1, m.z, { n: 40, color: m.golden ? ['#ffe36b', '#ffffff'] : ['#7ff7ff', '#ffd23f', '#ff7cf0'], speed: 7, size: 0.5 });
   setTimeout(() => { for (let k = 0; k < 3; k++) setTimeout(() => { const fx = m.x + (Math.random() - 0.5) * 6, fz = m.z + (Math.random() - 0.5) * 6; emit(fx, m.y + 9 + Math.random() * 3, fz, { n: 50, color: ['#ff4f8a', '#ffd23f', '#3fd0ff', '#7ce36b'][k] , speed: 7, grav: 2, size: 0.55, life: 1.2 }); sfx.pop(); }, k * 260); }, 300);
   S.P.danceT = 1.2; progress();
-  if (m.golden) { S.stats.golden = true; hooks.toast('GYLDEN BOT funnet! Superhemmelig! ★', 2600); popCoins(m.x, m.y + 1, m.z, 20); }
-  else if (m.captain) { S.stats.captain = true; hooks.toast('Kaptein-Bot er reddet! Hopp inn i stjerneportalen!', 3000); if (S.goal) { S.goal.g.visible = true; S.goal.active = true; } }
-  else { S.stats.bots++; const n = rescued(), t = totalBots(); hooks.toast(n === t ? 'Alle ' + t + ' mini-botene er reddet! Finn stjerneportalen!' : 'Mini-bot reddet! ' + n + '/' + t, 2200); }
+  if (m.golden) { S.stats.golden = true; hooks.toast(tr('GYLDEN BOT funnet! Superhemmelig! ★'), 2600); popCoins(m.x, m.y + 1, m.z, 20); }
+  else if (m.captain) { S.stats.captain = true; hooks.toast(tr('Kaptein-Bot er reddet! Hopp inn i stjerneportalen!'), 3000); if (S.goal) { S.goal.g.visible = true; S.goal.active = true; } }
+  else { S.stats.bots++; const n = rescued(), t = totalBots(); hooks.toast(n === t ? tf('Alle {0} mini-botene er reddet! Finn stjerneportalen!', t) : tf('Mini-bot reddet! {0}/{1}', n, t), 2200); }
   updateHud(); hooks.rescue && hooks.rescue(m);
 }
 function nearestTarget() { const P = S.P; let best = null, bd = 1e9; for (const m of S.bots) { if (m.state !== 'stuck' || m.golden) continue; const d = Math.hypot(m.x - P.x, m.z - P.z) + Math.abs(m.y - P.y) * 0.5; if (d < bd) { bd = d; best = m; } } if (!best && S.boss && S.boss.state !== 'dead') return S.boss.s; if (!best && S.goal && S.goal.active) return S.goal; return best; }
-export function useHint() { const t = nearestTarget(); if (!t) return; S.P.hintT = 4.5; S.hintTarget = t; sfx.chime(); const P = S.P; for (let i = 1; i <= 12; i++) { const k = i / 12; emit(P.x + (t.x - P.x) * k, P.y + 1 + (t.y - P.y) * k + Math.sin(k * Math.PI) * 2, P.z + (t.z - P.z) * k, { n: 3, color: '#ffe36b', speed: 0.4, grav: 0, life: 1.6 + k, size: 0.5 }); } hooks.toast('Følg de gylne gnistene!', 1500); }
+export function useHint() { const t = nearestTarget(); if (!t) return; S.P.hintT = 4.5; S.hintTarget = t; sfx.chime(); const P = S.P; for (let i = 1; i <= 12; i++) { const k = i / 12; emit(P.x + (t.x - P.x) * k, P.y + 1 + (t.y - P.y) * k + Math.sin(k * Math.PI) * 2, P.z + (t.z - P.z) * k, { n: 3, color: '#ffe36b', speed: 0.4, grav: 0, life: 1.6 + k, size: 0.5 }); } hooks.toast(tr('Følg de gylne gnistene!'), 1500); }
 
 
 // ---------- Spill-løkke ----------
@@ -675,14 +676,14 @@ export function update(dt) {
   if (gPress && eGadget && S.def.gadget && P.gadgetCD <= 0 && !S.done) {
     if (S.def.gadget === 'turbo') { P.dashT = 0.42; P.gadgetCD = 1.1; S.fovKick = Math.max(S.fovKick, 10); buzz(20); const s = 23; P.vx = Math.sin(P.yaw) * s; P.vz = Math.cos(P.yaw) * s; P.vy = Math.max(P.vy, 1.5); sfx.gadget(); hooks.shake && hooks.shake(0.15); }
     else if (S.def.gadget === 'magnet') { P.magnetT = 0.9; P.gadgetCD = 1.4; sfx.magnet(); magnetWave.visible = true; magnetWave.userData.t = 0;
-      for (const p of S.pylons) if (!p.on && Math.hypot(p.x - P.x, p.z - P.z) < 10) { p.on = true; sfx.chime(); hooks.toast('Magnetbroen bygges!', 1600); for (const m of S.magnets) if (m.id === p.id && !m.on) { m.on = true; m.t = -Math.random() * 0.4; m.m.material = m.m.userData.real; m.m.castShadow = true; m.s.active = true; } }
+      for (const p of S.pylons) if (!p.on && Math.hypot(p.x - P.x, p.z - P.z) < 10) { p.on = true; sfx.chime(); hooks.toast(tr('Magnetbroen bygges!'), 1600); for (const m of S.magnets) if (m.id === p.id && !m.on) { m.on = true; m.t = -Math.random() * 0.4; m.m.material = m.m.userData.real; m.m.castShadow = true; m.s.active = true; } }
       for (const c of S.coins) if (c.alive && Math.hypot(c.x - P.x, c.y - P.y, c.z - P.z) < 10) c.mag = true; }
     updateHud();
   }
   if (P.dashT > 0) { P.dashT -= dt; P.vy = Math.max(P.vy, 0.5); if (S.t % 0.04 < dt) emit(P.x, P.y + 0.7, P.z, { n: 4, color: [hero.jetColor === 'rainbow' ? '#ff5fa8' : hero.jetColor, '#ffffff'], speed: 1, grav: 0, size: 0.5, life: 0.5 }); }
   // slag / spinn
   if (pPress && ePunch && !S.done) { if (P.spinT <= 0) { P.punchT = PUNCH_TIME; P.punchHits = new Set(); P.punchFx = false; sfx.punch(); } P.punchHold = 0; P.spinUsed = false; }
-  if (input.punch && !P.held && !P.throwLock) { P.punchHold += dt; if (P.punchHold > 0.28 && !P.spinUsed && P.spinT <= 0) { P.spinT = SPIN_TIME; P.spinUsed = true; P.punchT = 0; popup('SUPERSPINN!', P.x, P.y + 2.5, P.z, '#ffd23f', 0.85); P.spinHits = new Set(); sfx.spin(); if (!P.grounded) P.vy = Math.max(P.vy, 3); } }
+  if (input.punch && !P.held && !P.throwLock) { P.punchHold += dt; if (P.punchHold > 0.28 && !P.spinUsed && P.spinT <= 0) { P.spinT = SPIN_TIME; P.spinUsed = true; P.punchT = 0; popup(tr('SUPERSPINN!'), P.x, P.y + 2.5, P.z, '#ffd23f', 0.85); P.spinHits = new Set(); sfx.spin(); if (!P.grounded) P.vy = Math.max(P.vy, 3); } }
   P.punchT -= dt; P.spinT -= dt;
   // gravitasjon
   if (P.hovering) { P.vy += (0.9 - P.vy) * Math.min(1, dt * 9); }
@@ -701,7 +702,7 @@ export function update(dt) {
     else if (g.kind === 'static' || g.kind === 'spinner') { P.safeT += dt; if (P.safeT > 0.25 && (g.type === 'cyl' ? Math.hypot(P.x - g.x, P.z - g.z) < g.r - 0.8 : true)) { P.safe = [P.x, P.y, P.z]; } }
     else P.safeT = 0;
   } else P.safeT = 0;
-  if (P.y < S.def.env.sea.y - 1.5) { if (S.def.env.sea.cloud) sfx.pop(); else sfx.splash(); emit(P.x, S.def.env.sea.y + 0.2, P.z, { n: 30, color: ['#ffffff', S.def.env.sea.shallow], speed: 5, up: 4, size: 0.5 }); respawn(false); hooks.toast('Plask! Prøv igjen – du har uendelig med forsøk.', 1500); }
+  if (P.y < S.def.env.sea.y - 1.5) { if (S.def.env.sea.cloud) sfx.pop(); else sfx.splash(); emit(P.x, S.def.env.sea.y + 0.2, P.z, { n: 30, color: ['#ffffff', S.def.env.sea.shallow], speed: 5, up: 4, size: 0.5 }); respawn(false); hooks.toast(tr('Plask! Prøv igjen – du har uendelig med forsøk.'), 1500); }
   // falleffekt
   if (P.vy < -14 && !P.grounded) P.fallT += dt; else P.fallT = 0;
   updateEntities(dt, P);
@@ -713,7 +714,7 @@ export function update(dt) {
   if (fxS) { fxS.update(dt, innerHeight * 0.5 * Math.min(devicePixelRatio || 1, 1.75)); if (equipped.trail && equipped.trail !== 'ingen' && !S.done) fxS.trail('hero', equipped.trail, P.x, P.y, P.z, P.vx, P.vz, dt, S.t); }
   updCheckpoints(dt, P);
   // toasts
-  for (const t of S.toasts) { if (t.done) continue; if (t.auto && S.t > 0.6 || Math.hypot(P.x - t.x, P.z - t.z) < t.r && Math.abs(P.y - t.y) < 3) { t.done = true; const m = TOASTS[t.key]; if (m) hooks.toast(isTouch ? m.touch : m.key, 3200); } }
+  for (const t of S.toasts) { if (t.done) continue; if (t.auto && S.t > 0.6 || Math.hypot(P.x - t.x, P.z - t.z) < t.r && Math.abs(P.y - t.y) < 3) { t.done = true; const m = TOASTS[t.key]; if (m) hooks.toast(tr(isTouch ? m.touch : m.key), 3200); } }
   if (S.t - P.lastProg > 25) { hooks.hintPulse && hooks.hintPulse(true); } else hooks.hintPulse && hooks.hintPulse(false);
 }
 function collide(prevY) {
@@ -735,7 +736,7 @@ function collide(prevY) {
   }
   if (landed) { P.vyLand = P.vy; P.y = landY; P.vy = 0; P.grounded = true; P.ground = landed; }
 }
-function smashWall(s) { const w = S.walls.find(w => w.s === s); if (!w || !w.alive) return; w.alive = false; s.active = false; w.m.visible = false; sfx.shatter(); hooks.shake && hooks.shake(0.35); emit(w.x, w.y + w.h / 2, w.z, { n: 60, color: ['#c9a77c', '#ffd23f', '#ffffff'], speed: 9, size: 0.6 }); confetti(w.x, w.y + 1.5, w.z, 20, 5); popCoins(w.x, w.y + 1, w.z, 5); hooks.toast('KRASJ! Turbo-Raketten knuste veggen!', 1600); progress(); }
+function smashWall(s) { const w = S.walls.find(w => w.s === s); if (!w || !w.alive) return; w.alive = false; s.active = false; w.m.visible = false; sfx.shatter(); hooks.shake && hooks.shake(0.35); emit(w.x, w.y + w.h / 2, w.z, { n: 60, color: ['#c9a77c', '#ffd23f', '#ffffff'], speed: 9, size: 0.6 }); confetti(w.x, w.y + 1.5, w.z, 20, 5); popCoins(w.x, w.y + 1, w.z, 5); hooks.toast(tr('KRASJ! Turbo-Raketten knuste veggen!'), 1600); progress(); }
 
 
 function hitTargets(P, range, arc, spin) {
@@ -748,7 +749,7 @@ function hitTargets(P, range, arc, spin) {
   for (const o of S.toys) if (test(o.x, o.y, o.z, o.r) && toyHit(o, true)) hit = true;
   for (const t of (S.throwTargets || [])) if (t.type === 'stack' && t.alive && test(t.x, t.y + 0.5, t.z, 0.5)) { breakStack(t); hit = true; }
   for (const c of S.cables) if (!c.pulled && test(c.x, c.y + 0.8, c.z, 0.5)) { pullCable(c); hit = true; }
-  for (const sw of S.switches) if (!sw.on && test(sw.x, sw.y + 0.8, sw.z, 0.4)) { sw.on = true; sw.btn.material.color.set('#5aff9a'); sw.btn.material.emissive.set('#1fd060'); sw.btn.scale.y = 0.25; sfx.chime(); for (const m of S.movers) if (m.id === sw.id) m.on = true; hooks.toast('Heisen er i gang! Hopp på!', 1800); hit = true; progress(); }
+  for (const sw of S.switches) if (!sw.on && test(sw.x, sw.y + 0.8, sw.z, 0.4)) { sw.on = true; sw.btn.material.color.set('#5aff9a'); sw.btn.material.emissive.set('#1fd060'); sw.btn.scale.y = 0.25; sfx.chime(); for (const m of S.movers) if (m.id === sw.id) m.on = true; hooks.toast(tr('Heisen er i gang! Hopp på!'), 1800); hit = true; progress(); }
   if (hit) { emit(P.x + fx * 0.9, P.y + 0.7, P.z + fz * 0.9, { n: 18, color: ['#ffffff', '#ffe36b', '#7ff7ff'], speed: 6, size: 0.5 }); hooks.shake && hooks.shake(0.14); S.hitStop = 0.07; P.landSq = 0.25; buzz(18); }
   return hit;
 }
@@ -775,7 +776,7 @@ function updateEntities(dt, P) {
     const b = m.b; m.t += dt;
     if (m.state === 'stuck') {
       const dN = Math.hypot(P.x - m.x, P.z - m.z); const ex = dN < 8 && Math.abs(P.y - m.y) < 6; m.ex = (m.ex || 0) + ((ex ? 1 : 0) - (m.ex || 0)) * Math.min(1, dt * 5);
-      const hop = ex ? Math.abs(Math.sin(m.t * 7)) * 0.38 : Math.abs(Math.sin(m.t * 3)) * 0.05; if (m.drop > 0) { m.drop = Math.max(0, m.drop - dt * 9); if (m.drop === 0) { sfx.fanfare(); confetti(m.x, m.y + 2, m.z, 80, 8); ringFx(m.x, m.y + 0.1, m.z, '#ffe36b', 1, 0.8, 4); hooks.shake && hooks.shake(0.3); buzz(40); popup(m.capName || 'KAPTEIN-BOT!', m.x, m.y + 3, m.z, '#ffe36b', 1); } } b.root.position.y = m.y + hop + (m.drop || 0);
+      const hop = ex ? Math.abs(Math.sin(m.t * 7)) * 0.38 : Math.abs(Math.sin(m.t * 3)) * 0.05; if (m.drop > 0) { m.drop = Math.max(0, m.drop - dt * 9); if (m.drop === 0) { sfx.fanfare(); confetti(m.x, m.y + 2, m.z, 80, 8); ringFx(m.x, m.y + 0.1, m.z, '#ffe36b', 1, 0.8, 4); hooks.shake && hooks.shake(0.3); buzz(40); popup(tr(m.capName || 'KAPTEIN-BOT!'), m.x, m.y + 3, m.z, '#ffe36b', 1); } } b.root.position.y = m.y + hop + (m.drop || 0);
       if (ex) { const w = Math.sin(m.t * 18) * 0.45; b.arms[0].rotation.z = -2.5 - w; b.arms[1].rotation.z = 2.5 + w; b.legs[0].rotation.x = Math.sin(m.t * 14) * 0.3; b.legs[1].rotation.x = -Math.sin(m.t * 14) * 0.3; b.body.rotation.z = Math.sin(m.t * 9) * 0.12; }
       else { b.arms[1].rotation.z = 2.4 + Math.sin(m.t * 9) * 0.5; b.arms[0].rotation.z = -0.35; b.legs[0].rotation.x = 0; b.legs[1].rotation.x = 0; b.body.rotation.z = 0; }
       b.root.rotation.y += angDiff(b.root.rotation.y, Math.atan2(P.x - m.x, P.z - m.z)) * Math.min(1, dt * 3);
@@ -860,7 +861,7 @@ function updateEntities(dt, P) {
   for (const p of S.pylons) p.orb.scale.setScalar(p.on ? 1.4 : 1 + Math.sin(t * 6) * 0.15);
   if (magnetWave.visible) { magnetWave.userData.t += dt; const k = magnetWave.userData.t; magnetWave.position.set(P.x, P.y + 0.5, P.z); magnetWave.scale.setScalar(1 + k * 12); magnetWave.material.opacity = Math.max(0, 0.9 - k); if (k > 0.9) magnetWave.visible = false; }
   // brikker
-  for (const p of S.pieces) { if (!p.alive) continue; p.g.rotation.y += dt * 2; p.g.position.y = p.y + Math.sin(t * 2) * 0.15; if (Math.hypot(P.x - p.x, pc - p.y, P.z - p.z) < 1.4) { p.alive = false; p.g.visible = false; S.stats.piece = true; sfx.chest(); confetti(p.x, p.y, p.z, 40, 6); hooks.toast('Stjerne-puslebit funnet! ✦', 2200); updateHud(); progress(); } }
+  for (const p of S.pieces) { if (!p.alive) continue; p.g.rotation.y += dt * 2; p.g.position.y = p.y + Math.sin(t * 2) * 0.15; if (Math.hypot(P.x - p.x, pc - p.y, P.z - p.z) < 1.4) { p.alive = false; p.g.visible = false; S.stats.piece = true; sfx.chest(); confetti(p.x, p.y, p.z, 40, 6); hooks.toast(tr('Stjerne-puslebit funnet! ✦'), 2200); updateHud(); progress(); } }
   // mål
   const gl = S.goal; if (gl && gl.active) { gl.ring.rotation.z += dt; gl.star.rotation.y += dt * 2; gl.star.position.y = 4.4 + Math.sin(t * 2) * 0.2; gl.portal.material.opacity = 0.35 + Math.sin(t * 3) * 0.12; if (!S.done && Math.hypot(P.x - gl.x, P.z - gl.z) < 1.9 && Math.abs(P.y - gl.y) < 3) complete(); }
   // pynt
@@ -893,13 +894,13 @@ function bossHit() {
   const dx = P.x - b.s.x, dz = P.z - b.s.z, d = Math.hypot(dx, dz) || 1; P.vy = 15; P.vx = dx / d * 9; P.vz = dz / d * 9; P.grounded = false; P.ground = null;
   emit(b.s.x, b.y + 3, b.s.z, { n: 60, color: ['#ffe36b', '#ff4fd8', '#ffffff'], speed: 10, size: 0.6 });
   hooks.boss && hooks.boss(b.hits); progress();
-  if (b.hits >= 3) { S.slowT = 1.0; popup('KNOCKOUT!', b.s.x, b.y + 6, b.s.z, '#ff4fd8', 1.4); buzz([60, 40, 120]); b.state = 'defeat'; b.t = 0; sfx.fanfare(); hooks.toast(b.name + ' er slått! ★★★', 2500); }
-  else hooks.toast(b.hits === 1 ? 'TREFF! 2 igjen!' : 'TREFF! Én til!', 1500);
+  if (b.hits >= 3) { S.slowT = 1.0; popup('KNOCKOUT!', b.s.x, b.y + 6, b.s.z, '#ff4fd8', 1.4); buzz([60, 40, 120]); b.state = 'defeat'; b.t = 0; sfx.fanfare(); hooks.toast(tf('{0} er slått! ★★★', tr(b.name)), 2500); }
+  else hooks.toast(tr(b.hits === 1 ? 'TREFF! 2 igjen!' : 'TREFF! Én til!'), 1500);
 }
 function updateBoss(dt, P) {
   const b = S.boss, B = b.B, s = b.s; b.t += dt;
   const onArena = Math.hypot(P.x - b.cx, P.z - b.cz) < b.R && P.y > b.y - 1;
-  if (b.state === 'sleep') { B.g.position.y = b.y + Math.sin(S.t * 1.5) * 0.05; if (onArena) { b.state = 'roar'; b.t = 0; startMusic('boss'); hooks.boss && hooks.boss(0, true); hooks.toast(b.name.toUpperCase() + '! Vent til den er svimmel – hopp så på den glødende kjernen!' + (b.beam ? ' Hopp over laserstrålen!' : ''), 3400); sfx.slam(); } }
+  if (b.state === 'sleep') { B.g.position.y = b.y + Math.sin(S.t * 1.5) * 0.05; if (onArena) { b.state = 'roar'; b.t = 0; startMusic('boss'); hooks.boss && hooks.boss(0, true); hooks.toast(tf('{0}! Vent til den er svimmel – hopp så på den glødende kjernen!', tr(b.name.toUpperCase())) + (b.beam ? ' ' + tr('Hopp over laserstrålen!') : ''), 3400); sfx.slam(); } }
   else if (b.state === 'roar') { B.g.position.y = b.y + Math.abs(Math.sin(b.t * 14)) * 0.15; if (b.t > 1.6) { b.state = 'walk'; b.t = 0; } }
   else if (b.state === 'walk') {
     const ty = Math.atan2(P.x - s.x, P.z - s.z); b.yaw += angDiff(b.yaw, ty) * Math.min(1, dt * 1.8);
@@ -912,7 +913,7 @@ function updateBoss(dt, P) {
   else if (b.state === 'slam') {
     const k = b.t; B.g.position.y = b.y + (k < 0.55 ? Math.sin(k / 0.55 * Math.PI / 2) * 1.8 : Math.max(0, 1.8 - (k - 0.55) * 14));
     if (k < 0.3) b.slammed = false; if (k > 0.68 && !b.slammed) { b.slammed = true; bossWaves(b); sfx.slam(); hooks.shake && hooks.shake(0.5); emit(s.x, b.y + 0.3, s.z, { n: 40, color: [BOSSK[b.kind].wave, '#ffffff'], speed: 8, flat: true, size: 0.6 }); }
-    if (k > 1.0) { b.state = 'stunned'; b.t = 0; hooks.toast('Den er svimmel! Hopp på den glødende kjernen!', 1800); }
+    if (k > 1.0) { b.state = 'stunned'; b.t = 0; hooks.toast(tr('Den er svimmel! Hopp på den glødende kjernen!'), 1800); }
   }
   else if (b.state === 'stunned') { b.lower += (1 - b.lower) * Math.min(1, dt * 6); if (b.t > 5.0) { b.state = 'walk'; b.t = 0; } }
   else if (b.state === 'hurt') { b.lower += (0 - b.lower) * Math.min(1, dt * 6); B.g.position.y = b.y + Math.abs(Math.sin(b.t * 20)) * 0.2; if (b.t > 1.2) { b.state = 'walk'; b.t = 0; } }
@@ -1156,13 +1157,13 @@ function bossThrowHit() {
   const b = S.boss; if (!b || ['dead', 'defeat', 'sleep'].includes(b.state)) return false;
   if (b.state === 'stunned') { const P = S.P, sv = [P.vx, P.vy, P.vz, P.grounded, P.ground]; bossHit(); [P.vx, P.vy, P.vz, P.grounded, P.ground] = sv; }
   else if (b.state === 'hurt') b.flash = 1;
-  else { b.state = 'stunned'; b.t = 0; b.flash = 1; sfx.bossHit(); hooks.shake && hooks.shake(0.35); popup('SVIMMEL!', b.s.x, b.y + 5, b.s.z, '#ffe36b', 1.1); hooks.toast('Fullt treff! ' + b.name + ' er svimmel – hopp på den glødende kjernen!', 2000); }
+  else { b.state = 'stunned'; b.t = 0; b.flash = 1; sfx.bossHit(); hooks.shake && hooks.shake(0.35); popup(tr('SVIMMEL!'), b.s.x, b.y + 5, b.s.z, '#ffe36b', 1.1); hooks.toast(tf('Fullt treff! {0} er svimmel – hopp på den glødende kjernen!', tr(b.name)), 2000); }
   S.stats.bossThrows = (S.stats.bossThrows || 0) + 1; return true;
 }
 function breakStack(t) { if (!t.alive) return; t.alive = false; t.g.visible = false; sfx.crate(); sfx.crunch(); splinters(t.x, t.y + 0.6, t.z, 18); confetti(t.x, t.y + 1, t.z, 50, 7); popCoins(t.x, t.y + 1, t.z, 6); popup('+6', t.x, t.y + 1.9, t.z, '#ffe36b', 0.8); ringFx(t.x, t.y + 0.1, t.z, '#ffd23f', 0.7, 0.5, 2.6); hooks.shake && hooks.shake(0.15); S.stats.stacks = (S.stats.stacks || 0) + 1; progress(); }
 function bullseye(t) {
   t.spinT = 1.2; sfx.bullseye(); ringFx(t.x, t.y, t.z, '#ffe36b', 0.9, 0.6, 3); emit(t.x, t.y, t.z, { n: 40, color: ['#ffe36b', '#ff3b5c', '#ffffff'], speed: 7, size: 0.5 });
-  if (t.alive) { t.alive = false; popCoins(t.x, t.y + 0.4, t.z, 10); confetti(t.x, t.y + 0.5, t.z, 70, 8); popup('BLINK! +10', t.x, t.y + 1.3, t.z, '#ffe36b', 1); hooks.toast('BLINK! Mini-botene jubler for deg! 🎯', 1800); S.stats.bullseyes = (S.stats.bullseyes || 0) + 1;
+  if (t.alive) { t.alive = false; popCoins(t.x, t.y + 0.4, t.z, 10); confetti(t.x, t.y + 0.5, t.z, 70, 8); popup('BLINK! +10', t.x, t.y + 1.3, t.z, '#ffe36b', 1); hooks.toast(tr('BLINK! Mini-botene jubler for deg! 🎯'), 1800); S.stats.bullseyes = (S.stats.bullseyes || 0) + 1;
     for (const m of S.bots) if (m.state === 'stuck' && Math.hypot(m.x - t.x, m.z - t.z) < 18) { m.ex = 1; m.cheerT = 1.6; emit(m.x, m.y + 1.6, m.z, { n: 14, color: ['#ffe36b', '#7ff7ff', '#ff7cf0'], speed: 3, size: 0.4, grav: -1 }); } }
   progress();
 }
@@ -1181,7 +1182,7 @@ function explode(o) {
 function impactThrow(o, label) {
   S.stats.throwHits = (S.stats.throwHits || 0) + 1; S.lastImpact = { label, kind: o.kind, t: S.t };
   ringFx(o.x, o.y, o.z, o.cols[0], 0.5, 0.45, 2.6); emit(o.x, o.y, o.z, { n: 24, color: o.cols.concat('#ffffff'), speed: 6, size: 0.45, life: 0.5 }); sfx.thud(); hooks.shake && hooks.shake(0.15); S.hitStop = Math.max(S.hitStop || 0, 0.05); buzz(25);
-  if (label === 'enemy' || label === 'boss') popup('TREFF!', o.x, o.y + 1.2, o.z, '#7ff7ff', 0.9);
+  if (label === 'enemy' || label === 'boss') popup(tr('TREFF!'), o.x, o.y + 1.2, o.z, '#7ff7ff', 0.9);
   if (o.blast) { explode(o); return; }
   o.vx *= -0.25; o.vz *= -0.25; o.vy = 5; o.state = 'roll';
 }
@@ -1302,7 +1303,7 @@ function updCheckpoints(dt, P) {
     if (Math.hypot(P.x - c.x, P.z - c.z) < 1.9 && Math.abs(P.y - c.y) < 1.8) {
       c.on = true; c.flag.material.color.set('#ffd23f'); c.flag.material.emissive.set('#7a5a00'); c.orb.material = glowMat('#7cff6b');
       P.safe = [c.x - 1.0, c.y, c.z - 0.6]; P.hp = MAX_HP; updateHud(); sfx.chime(); buzz(20);
-      confetti(c.x, c.y + 2.4, c.z, 40, 5); popup('SJEKKPUNKT!', c.x, c.y + 3, c.z, '#7cff6b', 1.2); S.stats.checkpoints = (S.stats.checkpoints || 0) + 1;
+      confetti(c.x, c.y + 2.4, c.z, 40, 5); popup(tr('SJEKKPUNKT!'), c.x, c.y + 3, c.z, '#7cff6b', 1.2); S.stats.checkpoints = (S.stats.checkpoints || 0) + 1;
     }
   }
 }

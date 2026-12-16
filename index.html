@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2f6bff">
-<title>Sparkbot – Redd mini-botene!</title>
+<title data-i18n="Sparkbot – Redd mini-botene!">Sparkbot – Redd mini-botene!</title>
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
@@ -14,14 +14,15 @@
   <div id="vig"></div>
 
   <div id="title" class="screen">
-    <div class="logo"><span class="l1">SPARK</span><span class="l2">BOT</span><div class="tag">Redd mini-botene i 4 fargerike verdener!</div></div>
+    <div class="logo"><span class="l1">SPARK</span><span class="l2">BOT</span><div class="tag" data-i18n="Redd mini-botene i 4 fargerike verdener!">Redd mini-botene i 4 fargerike verdener!</div></div>
     <div class="title-btns">
-      <button id="btnPlay" class="big-btn play">▶ SPILL NÅ</button>
-      <button id="btnBase" class="mid-btn">★ Stjernebasen</button>
-      <button id="btnArena" class="mid-btn arena-btn">⚔️ Kaste-kamp <small>NY · online</small></button>
-      <div class="title-chips"><button id="btnFriends" class="chip-btn">👫 Spill med venner</button><button id="btnDaily" class="chip-btn">📅 Dagens utfordring <b id="tdStreak"></b></button><button id="btnGarage" class="chip-btn">🎨 Garderobe</button></div>
+      <button id="btnPlay" class="big-btn play" data-i18n="▶ SPILL NÅ">▶ SPILL NÅ</button>
+      <button id="btnBase" class="mid-btn" data-i18n="★ Stjernebasen">★ Stjernebasen</button>
+      <button id="btnArena" class="mid-btn arena-btn" data-i18n="⚔️ Kaste-kamp <small>NY · online</small>">⚔️ Kaste-kamp <small>NY · online</small></button>
+      <div class="title-chips"><button id="btnFriends" class="chip-btn" data-i18n="👫 Spill med venner">👫 Spill med venner</button><button id="btnDaily" class="chip-btn" data-i18n='📅 Dagens utfordring <b id="tdStreak"></b>'>📅 Dagens utfordring <b id="tdStreak"></b></button><button id="btnGarage" class="chip-btn" data-i18n="🎨 Garderobe">🎨 Garderobe</button></div>
     </div>
-    <div class="keys desk-only">WASD / piler · Mellomrom = hopp (hold = svev) · F / klikk = spinn-slag (hold = superspinn) · E = plukk opp / kast (ellers gadget) · F / Shift = kast · H = hint · Q/R = kamera</div>
+    <div class="lang-toggle title-lang" role="group" aria-label="Språk" data-i18n-aria="Språk"><button type="button" data-lang="no">NO</button><button type="button" data-lang="en">EN</button></div>
+    <div class="keys desk-only" data-i18n="WASD / piler · Mellomrom = hopp (hold = svev) · F / klikk = spinn-slag (hold = superspinn) · E = plukk opp / kast (ellers gadget) · F / Shift = kast · H = hint · Q/R = kamera">WASD / piler · Mellomrom = hopp (hold = svev) · F / klikk = spinn-slag (hold = superspinn) · E = plukk opp / kast (ellers gadget) · F / Shift = kast · H = hint · Q/R = kamera</div>
   </div>
 
   <div id="hud" hidden>
@@ -33,97 +34,98 @@
     </div>
     <div class="hud-right">
       <button id="hintBtn" class="round-btn" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-2 19h4v1a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Hint</span></button>
-      <button id="muteBtn" class="round-btn" aria-label="Lyd"><svg viewBox="0 0 24 24"><path id="muteIco" d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/></svg></button>
+      <button id="muteBtn" class="round-btn" aria-label="Lyd" data-i18n-aria="Lyd"><svg viewBox="0 0 24 24"><path id="muteIco" d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/></svg></button>
       <button id="pauseBtn" class="round-btn" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button>
     </div>
     <div id="grabTip" class="grabtip" hidden></div>
-    <div id="bossBar" hidden><span id="bossName">MECHA-BILLEN</span><div class="bb"><i id="bossFill"></i></div></div>
+    <div id="bossBar" hidden><span id="bossName" data-i18n="MECHA-BILLEN">MECHA-BILLEN</span><div class="bb"><i id="bossFill"></i></div></div>
   </div>
 
   <div id="touch" hidden>
     <div id="stickBase"><div id="stickKnob"></div></div>
     <button id="bGadget" class="tbtn gadget" hidden><span class="tico" id="gIco">⚡</span><small id="gLbl">TURBO</small></button>
-    <button id="bPunch" class="tbtn punch"><span>SLAG</span><small>hold=superspinn</small></button>
-    <button id="bGrab" class="tbtn grab" hidden><span class="tico" id="grabIco">✋</span><small id="grabLbl">PLUKK OPP</small></button>
-    <button id="bJump" class="tbtn jump"><span>HOPP</span><small>hold = svev</small></button>
+    <button id="bPunch" class="tbtn punch"><span data-i18n="SLAG">SLAG</span><small data-i18n="hold=superspinn">hold=superspinn</small></button>
+    <button id="bGrab" class="tbtn grab" hidden><span class="tico" id="grabIco">✋</span><small id="grabLbl" data-i18n="PLUKK OPP">PLUKK OPP</small></button>
+    <button id="bJump" class="tbtn jump"><span data-i18n="HOPP">HOPP</span><small data-i18n="hold = svev">hold = svev</small></button>
   </div>
 
   <div id="toast"></div>
 
   <div id="hub" class="screen" hidden>
-    <div class="hub-top"><button id="hubBack" class="round-btn" aria-label="Tilbake">‹</button><h2>Stjernebasen</h2><div class="pill"><span class="ico coin-ico"></span><b id="hubCoins">0</b></div></div>
+    <div class="hub-top"><button id="hubBack" class="round-btn" aria-label="Tilbake" data-i18n-aria="Tilbake">‹</button><h2 data-i18n="Stjernebasen">Stjernebasen</h2><div class="pill"><span class="ico coin-ico"></span><b id="hubCoins">0</b></div></div>
     <div class="hub-panel">
       <div class="hub-stats" id="hubStats"></div>
       <div id="galTabs" class="galtabs"></div>
       <div id="worlds" class="worlds"></div>
       <div class="row2">
         <div id="daily" class="daily"></div>
-        <button id="btnArenaHub" class="mid-btn arena-btn">⚔️ Kaste-kamp</button>
-        <button id="btnWardrobe" class="mid-btn wardrobe">👕 Garderobe</button>
+        <button id="btnArenaHub" class="mid-btn arena-btn" data-i18n="⚔️ Kaste-kamp">⚔️ Kaste-kamp</button>
+        <button id="btnWardrobe" class="mid-btn wardrobe" data-i18n="👕 Garderobe">👕 Garderobe</button>
       </div>
     </div>
   </div>
 
   <div id="wardrobe" class="screen" hidden>
-    <div class="hub-top"><button id="wdBack" class="round-btn" aria-label="Tilbake">‹</button><h2>Garderobe</h2><div class="pill"><span class="ico coin-ico"></span><b id="wdCoins">0</b></div></div>
+    <div class="hub-top"><button id="wdBack" class="round-btn" aria-label="Tilbake" data-i18n-aria="Tilbake">‹</button><h2 data-i18n="Garderobe">Garderobe</h2><div class="pill"><span class="ico coin-ico"></span><b id="wdCoins">0</b></div></div>
     <div class="wd-panel">
       <div class="tabs" id="wdTabs"></div>
       <div class="items" id="wdItems"></div>
-      <div class="wd-note">Mynter, milepæler og overraskelser fra spillet – ingen ekte penger.</div>
+      <div class="wd-note" data-i18n="Mynter, milepæler og overraskelser fra spillet – ingen ekte penger.">Mynter, milepæler og overraskelser fra spillet – ingen ekte penger.</div>
     </div>
   </div>
 
   <div id="pause" class="modal" hidden>
     <div class="card"><h2>Pause</h2>
-      <button id="pResume" class="big-btn play">▶ Fortsett</button>
-      <button id="pRestart" class="mid-btn">↻ Start verdenen på nytt</button>
-      <button id="pBase" class="mid-btn">★ Stjernebasen</button>
-      <button id="pMute" class="mid-btn">🔊 Lyd: på</button>
+      <button id="pResume" class="big-btn play" data-i18n="▶ Fortsett">▶ Fortsett</button>
+      <button id="pRestart" class="mid-btn" data-i18n="↻ Start verdenen på nytt">↻ Start verdenen på nytt</button>
+      <button id="pBase" class="mid-btn" data-i18n="★ Stjernebasen">★ Stjernebasen</button>
+      <div class="lang-toggle" role="group" aria-label="Språk" data-i18n-aria="Språk"><button type="button" data-lang="no">NO</button><button type="button" data-lang="en">EN</button></div>
+      <button id="pMute" class="mid-btn" data-i18n="🔊 Lyd: på">🔊 Lyd: på</button>
     </div>
   </div>
 
   <div id="complete" class="modal" hidden>
-    <div class="card win"><div class="burst"></div><h2 id="cTitle">Verden fullført!</h2>
+    <div class="card win"><div class="burst"></div><h2 id="cTitle" data-i18n="Verden fullført!">Verden fullført!</h2>
       <div id="cBots" class="cbots"></div>
       <div id="cInfo" class="cinfo"></div>
       <div id="cNext" class="cnext"></div>
-      <button id="cGo" class="big-btn play">Neste verden ▶</button>
-      <button id="cBase" class="mid-btn">★ Stjernebasen</button>
+      <button id="cGo" class="big-btn play" data-i18n="Neste verden ▶">Neste verden ▶</button>
+      <button id="cBase" class="mid-btn" data-i18n="★ Stjernebasen">★ Stjernebasen</button>
     </div>
   </div>
 
 
   <div id="arenaMenu" class="screen" hidden>
-    <div class="hub-top"><button id="amBack" class="round-btn" aria-label="Tilbake">‹</button><h2>⚔️ Kaste-kamp</h2><div class="pill"><span class="ico coin-ico"></span><b id="amCoins">0</b></div></div>
+    <div class="hub-top"><button id="amBack" class="round-btn" aria-label="Tilbake" data-i18n-aria="Tilbake">‹</button><h2 data-i18n="⚔️ Kaste-kamp">⚔️ Kaste-kamp</h2><div class="pill"><span class="ico coin-ico"></span><b id="amCoins">0</b></div></div>
     <div class="am-panel">
-      <div class="am-intro">Kast ting og dytt rivalene av øya som krymper. <b>Sistemann på øya vinner kronen! 👑</b></div>
-      <div class="am-name">Kampnavnet ditt: <b id="amName"></b> <button id="amReroll" class="chip" aria-label="Nytt navn">🎲</button></div>
-      <div class="am-diffbox"><div class="am-difflbl">🤖 Bot-nivå</div><div id="amDiff" class="am-diff" role="radiogroup" aria-label="Bot-nivå"><button type="button" role="radio" data-d="0"><i>🙂</i>Lett</button><button type="button" role="radio" data-d="1"><i>😎</i>Middels</button><button type="button" role="radio" data-d="2"><i>🔥</i>Vanskelig</button></div><div id="amDiffHint" class="am-diffhint"></div></div>
+      <div class="am-intro" data-i18n="Kast ting og dytt rivalene av øya som krymper. <b>Sistemann på øya vinner kronen! 👑</b>">Kast ting og dytt rivalene av øya som krymper. <b>Sistemann på øya vinner kronen! 👑</b></div>
+      <div class="am-name" data-i18n='Kampnavnet ditt: <b id="amName"></b> <button id="amReroll" class="chip" aria-label="Nytt navn">🎲</button>'>Kampnavnet ditt: <b id="amName"></b> <button id="amReroll" class="chip" aria-label="Nytt navn">🎲</button></div>
+      <div class="am-diffbox"><div class="am-difflbl" data-i18n="🤖 Bot-nivå">🤖 Bot-nivå</div><div id="amDiff" class="am-diff" role="radiogroup" aria-label="Bot-nivå" data-i18n-aria="Bot-nivå"><button type="button" role="radio" data-d="0"><i>🙂</i><span data-i18n="Lett">Lett</span></button><button type="button" role="radio" data-d="1"><i>😎</i><span data-i18n="Middels">Middels</span></button><button type="button" role="radio" data-d="2"><i>🔥</i><span data-i18n="Vanskelig">Vanskelig</span></button></div><div id="amDiffHint" class="am-diffhint"></div></div>
       <div class="am-btns">
-        <button id="amQuick" class="big-btn play">⚡ Hurtigkamp</button>
-        <button id="amRoom" class="mid-btn">👫 Spill med venner</button>
-        <div class="am-join"><label for="amCode" class="am-joinlbl">Bli med med kode</label><div class="am-joinrow"><input id="amCode" maxlength="5" placeholder="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="amJoin" class="mid-btn">🔑 Bli med</button></div></div>
-        <button id="amBots" class="mid-btn">🤖 Øv mot boter</button>
+        <button id="amQuick" class="big-btn play" data-i18n="⚡ Hurtigkamp">⚡ Hurtigkamp</button>
+        <button id="amRoom" class="mid-btn" data-i18n="👫 Spill med venner">👫 Spill med venner</button>
+        <div class="am-join"><label for="amCode" class="am-joinlbl" data-i18n="Bli med med kode">Bli med med kode</label><div class="am-joinrow"><input id="amCode" maxlength="5" placeholder="KODE" data-i18n-ph="KODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="amJoin" class="mid-btn" data-i18n="🔑 Bli med">🔑 Bli med</button></div></div>
+        <button id="amBots" class="mid-btn" data-i18n="🤖 Øv mot boter">🤖 Øv mot boter</button>
       </div>
-      <div class="am-row"><div id="amDaily" class="daily" role="button" tabindex="0"></div><div id="amStats" class="am-stats"></div><button id="amGarage" class="mid-btn am-garage">🎨 Garderobe<small id="amGarageN"></small></button></div>
+      <div class="am-row"><div id="amDaily" class="daily" role="button" tabindex="0"></div><div id="amStats" class="am-stats"></div><button id="amGarage" class="mid-btn am-garage" data-i18n='🎨 Garderobe<small id="amGarageN"></small>'>🎨 Garderobe<small id="amGarageN"></small></button></div>
     </div>
   </div>
 
   <div id="arenaLobby" class="screen" hidden>
-    <div class="hub-top"><button id="alBack" class="round-btn" aria-label="Tilbake">‹</button><h2 id="alTitle">Kaste-kamp</h2></div>
+    <div class="hub-top"><button id="alBack" class="round-btn" aria-label="Tilbake" data-i18n-aria="Tilbake">‹</button><h2 id="alTitle" data-i18n="Kaste-kamp">Kaste-kamp</h2></div>
     <div class="al-panel">
-      <div id="alStatus" class="al-status">Kobler til…</div>
-      <div id="alCodeBox" class="al-code" hidden><small>Rom-kode – skriv den inn hos en venn, eller send lenken</small><b id="alCode">ABCD</b><div id="alLink" class="al-link"></div></div>
-      <div class="al-share" id="alShareRow" hidden><button id="alShare" class="big-btn al-sharebtn">📤 Send til en venn</button><button id="alCopy" class="mid-btn">📋 Kopier lenke</button></div>
+      <div id="alStatus" class="al-status" data-i18n="Kobler til…">Kobler til…</div>
+      <div id="alCodeBox" class="al-code" hidden><small data-i18n="Rom-kode – skriv den inn hos en venn, eller send lenken">Rom-kode – skriv den inn hos en venn, eller send lenken</small><b id="alCode">ABCD</b><div id="alLink" class="al-link"></div></div>
+      <div class="al-share" id="alShareRow" hidden><button id="alShare" class="big-btn al-sharebtn" data-i18n="📤 Send til en venn">📤 Send til en venn</button><button id="alCopy" class="mid-btn" data-i18n="📋 Kopier lenke">📋 Kopier lenke</button></div>
       <div id="alSlots" class="al-slots"></div>
       <div id="alCount" class="al-count"></div>
-      <button id="alStart" class="big-btn play" hidden>▶ Start kampen</button>
+      <button id="alStart" class="big-btn play" hidden data-i18n="▶ Start kampen">▶ Start kampen</button>
     </div>
   </div>
 
   <div id="arenaHud" hidden>
-    <div class="ah-top"><div class="pill" id="ahAlive"><span class="ah-ico">🤖</span><b id="ahAliveN">8</b><small>igjen</small></div><div class="pill ah-timer" id="ahTimer">⏱ 0:00</div></div>
-    <div class="hud-right"><button id="ahEmote" class="round-btn" aria-label="Emote">😎</button><button id="ahExit" class="round-btn" aria-label="Forlat">✕</button></div>
+    <div class="ah-top"><div class="pill" id="ahAlive"><span class="ah-ico">🤖</span><b id="ahAliveN">8</b><small data-i18n="igjen">igjen</small></div><div class="pill ah-timer" id="ahTimer">⏱ 0:00</div></div>
+    <div class="hud-right"><button id="ahEmote" class="round-btn" aria-label="Emote">😎</button><button id="ahExit" class="round-btn" aria-label="Forlat" data-i18n-aria="Forlat">✕</button></div>
     <div id="ahFeed" class="ah-feed"></div>
     <div id="ahBanner" class="ah-banner" hidden></div>
     <div id="ahTip" class="ah-tip"></div>
@@ -132,44 +134,44 @@
   </div>
 
   <div id="arenaEnd" class="modal" hidden>
-    <div class="card win ae" id="aeCard"><div class="burst"></div><h2 id="aeTitle">👑 DU VANT!</h2>
+    <div class="card win ae" id="aeCard"><div class="burst"></div><h2 id="aeTitle" data-i18n="👑 DU VANT!">👑 DU VANT!</h2>
       <div id="aeSub" class="cinfo"></div>
       <div id="aeStats" class="ae-stats"></div>
       <div id="aeNext" class="cnext"></div>
       <div id="aeUnlocks" class="ae-unlocks" hidden></div>
       <div id="aeGift" class="ae-gift" hidden></div>
-      <button id="aeAgain" class="big-btn play">↻ Spill igjen</button>
-      <div class="ae-row"><button id="aeShare" class="mid-btn">📤 Del seier</button><button id="aeWatch" class="mid-btn">👀 Se på</button><button id="aeMenu" class="mid-btn">⚔️ Meny</button></div>
-      <a id="aeGetApp" class="ae-get" href="https://play.google.com/store/apps/details?id=com.hendtas.sparkbot" target="_blank" rel="noopener" hidden>📲 Hent Sparkbot på Google Play</a>
+      <button id="aeAgain" class="big-btn play" data-i18n="↻ Spill igjen">↻ Spill igjen</button>
+      <div class="ae-row"><button id="aeShare" class="mid-btn" data-i18n="📤 Del seier">📤 Del seier</button><button id="aeWatch" class="mid-btn" data-i18n="👀 Se på">👀 Se på</button><button id="aeMenu" class="mid-btn" data-i18n="⚔️ Meny">⚔️ Meny</button></div>
+      <a id="aeGetApp" class="ae-get" href="https://play.google.com/store/apps/details?id=com.hendtas.sparkbot" target="_blank" rel="noopener" hidden data-i18n="📲 Hent Sparkbot på Google Play">📲 Hent Sparkbot på Google Play</a>
     </div>
   </div>
 
   <div id="arenaQuit" class="modal" hidden>
-    <div class="card"><h2>Forlate kampen?</h2><button id="aqStay" class="big-btn play">Bli og kjemp!</button><button id="aqLeave" class="mid-btn">Forlat</button></div>
+    <div class="card"><h2 data-i18n="Forlate kampen?">Forlate kampen?</h2><button id="aqStay" class="big-btn play" data-i18n="Bli og kjemp!">Bli og kjemp!</button><button id="aqLeave" class="mid-btn" data-i18n="Forlat">Forlat</button></div>
   </div>
 
   <div id="shareModal" class="modal" hidden>
-    <div class="card share"><img id="shImg" alt="Delekort"><div id="shLink" class="sh-link"></div><div class="ae-row"><button id="shGo" class="big-btn play">📤 Del</button><button id="shCopy" class="mid-btn">📋 Kopier lenke</button><button id="shClose" class="mid-btn">Lukk</button></div></div>
+    <div class="card share"><img id="shImg" alt="Delekort" data-i18n-alt="Delekort" ><div id="shLink" class="sh-link"></div><div class="ae-row"><button id="shGo" class="big-btn play" data-i18n="📤 Del">📤 Del</button><button id="shCopy" class="mid-btn" data-i18n="📋 Kopier lenke">📋 Kopier lenke</button><button id="shClose" class="mid-btn" data-i18n="Lukk">Lukk</button></div></div>
   </div>
 
   <div id="dailyModal" class="modal" hidden>
-    <div class="card dl" role="dialog" aria-label="Dagens utfordring">
-      <h2>📅 Dagens utfordring</h2>
+    <div class="card dl" role="dialog" aria-label="Dagens utfordring" data-i18n-aria="Dagens utfordring">
+      <h2 data-i18n="📅 Dagens utfordring">📅 Dagens utfordring</h2>
       <div class="dl-main"><span id="dlIco" class="dl-ico">💥</span><div><b id="dlTxt"></b><small id="dlRew"></small></div></div>
       <div id="dlState" class="dl-state"></div>
       <div class="dl-streak"><div class="dl-slbl" id="dlStreakTxt"></div><div id="dlDays" class="dl-days"></div><small id="dlHint" class="dl-hint"></small></div>
       <div id="dlStar" class="dl-star"></div>
-      <div class="ae-row"><button id="dlGo" class="big-btn play">⚔️ Ta utfordringen</button><button id="dlClose" class="mid-btn">Lukk</button></div>
+      <div class="ae-row"><button id="dlGo" class="big-btn play" data-i18n="⚔️ Ta utfordringen">⚔️ Ta utfordringen</button><button id="dlClose" class="mid-btn" data-i18n="Lukk">Lukk</button></div>
     </div>
   </div>
 
   <div id="reviewModal" class="modal" hidden>
-    <div class="card rv" role="dialog" aria-label="Anmeldelse">
+    <div class="card rv" role="dialog" aria-label="Anmeldelse" data-i18n-aria="Anmeldelse">
       <div class="rv-stars">⭐⭐⭐⭐⭐</div>
-      <h2>Gøy å vinne! 🎉</h2>
-      <div class="cinfo">Liker du Sparkbot? En anmeldelse på Google Play hjelper andre med å finne spillet.</div>
-      <button id="rvYes" class="big-btn play">⭐ Gi anmeldelse</button>
-      <button id="rvLater" class="mid-btn">Kanskje senere</button>
+      <h2 data-i18n="Gøy å vinne! 🎉">Gøy å vinne! 🎉</h2>
+      <div class="cinfo" data-i18n="Liker du Sparkbot? En anmeldelse på Google Play hjelper andre med å finne spillet.">Liker du Sparkbot? En anmeldelse på Google Play hjelper andre med å finne spillet.</div>
+      <button id="rvYes" class="big-btn play" data-i18n="⭐ Gi anmeldelse">⭐ Gi anmeldelse</button>
+      <button id="rvLater" class="mid-btn" data-i18n="Kanskje senere">Kanskje senere</button>
     </div>
   </div>
 

@@ -295,3 +295,10 @@ body:has(#arenaLobby:not([hidden])) #toast, body:has(#wardrobe:not([hidden])) #t
   .al-slots { gap: 5px; } .slot { padding: 3px 7px; font-size: 12px; }
   #alStart { position: sticky; bottom: 0; padding-top: 6px; padding-bottom: 6px; font-size: 17px; flex-shrink: 0; }
 }
+
+/* Språkvalg NO/EN (tittel + pause) */
+.lang-toggle{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(10,20,60,.35);align-self:center}
+.lang-toggle button{min-width:46px;min-height:36px;border:0;border-radius:999px;background:transparent;color:#fff;font:700 16px Fredoka,sans-serif;cursor:pointer;opacity:.75}
+.lang-toggle button.on{background:#ffd23f;color:#3a2a00;opacity:1}
+.title-lang{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:5}
+#pause .lang-toggle{margin:2px auto 6px}
