@@ -12,7 +12,7 @@ const BASE = [
       W.island(0, 0, 0, 7, 'grass', { depth: 5 });
       W.palm(-5, 0, -1.5, 1.1); W.palm(5.4, 0, 1.5, 1); W.palm(-3.8, 0, 4.5, 0.8); W.rock(5, 0, -3.5, 0.9); W.flowers(0, 0, 0, 6.2, 20);
       W.mushroomDeco(-5.6, 0, 2, 0.7, '#ff5f7a'); W.mushroomDeco(4.6, 0, 4.4, 0.55, '#ffb43a');
-      W.coinLine(0, 0.7, -1.5, 0, 0.7, -5.5, 4);
+      W.coinLine(0, 0.7, 1.2, 0, 0.7, -5.4, 7); W.gate(0, 0, -5.9);
       W.toast(0, 0, 3, 4, 'move', { once: true, auto: true });
       W.toast(0, 0, -5, 2.6, 'jump', { once: true });
       W.coinArc(0, 1.2, -6.8, 0, 1.8, -9.5, 3, 1.4);
@@ -184,7 +184,7 @@ export const GALAXIES = [{ name: 'Soløya', ico: '🏝️' }, { name: 'Nordlys-k
 
 export const TOASTS = {
   grab: { touch: 'Trykk PLUKK OPP ✋ – Sparkbot løfter leken! Trykk KAST for å treffe fiender, kasser og blinker!', key: 'Trykk E for å plukke opp – E / F / Shift for å KASTE på fiender, kasser og blinker!' },
-  move: { touch: 'Dra spaken for å gå – følg myntene!', key: 'Gå med WASD / piltaster – følg myntene!' },
+  move: { touch: 'Dra spaken for å gå – følg gnistene!', key: 'Gå med WASD / piltaster – følg gnistene!' },
   jump: { touch: 'Trykk HOPP for å hoppe!', key: 'Hopp med MELLOMROM!' },
   hover: { touch: 'Hopp – og HOLD HOPP i lufta for å sveve med jet-laseren!', key: 'Hopp – og HOLD MELLOMROM i lufta for å sveve!' },
   punch: { touch: 'Trykk SLAG – Sparkbot snurrer rundt og knuser kassa!', key: 'Trykk F (eller klikk) – Sparkbot snurrer rundt og knuser kassa!' },

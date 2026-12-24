@@ -2,13 +2,13 @@
 import * as THREE from 'three';
 
 // ---------- Katalog ----------
-// cat: accent (robot-farge), hat, trail (stjernespor), win (seiersshow). how: price (mynter) | ms (milepæl) | gift (kun overraskelse)
+// cat: accent (robot-farge), hat, trail (stjernespor), win (seiersshow). how: price (gnister) | ms (milepæl) | gift (kun overraskelse)
 export const CAT_NAMES = { trail: '✨ Stjernespor', win: '🎆 Seiersshow' };
 export const ITEMS = [
   { cat: 'accent', id: 'isblaa', name: 'Isblå', col: '#5cc8ff', ms: 'm_g5' },
   { cat: 'accent', id: 'lime', name: 'Limegrønn', col: '#7bd83a', price: 60 },
-  { cat: 'accent', id: 'solnedgang', name: 'Solnedgang', col: '#ff8a3d', ms: 'm_s3' },
-  { cat: 'accent', id: 'lava', name: 'Lava', col: '#e2392f', ms: 'm_k30' },
+  { cat: 'accent', id: 'solnedgang', name: 'Solrav', col: '#ffa02e', ms: 'm_s3' },
+  { cat: 'accent', id: 'lava', name: 'Lava-kobber', col: '#e8623a', ms: 'm_k30' },
   { cat: 'accent', id: 'natt', name: 'Natteblå', col: '#3a4a8c', ms: 'm_w6' },
   { cat: 'accent', id: 'turkis', name: 'Turkis', col: '#19d3c5', gift: true },
   { cat: 'hat', id: 'kokk', name: 'Kokkelue', icon: '👨‍🍳', price: 100 },
@@ -26,7 +26,7 @@ export const ITEMS = [
   { cat: 'win', id: 'stjerneregn', name: 'Stjerneregn', icon: '🌠', ms: 'm_w1' },
   { cat: 'win', id: 'hjerteregn', name: 'Hjerteregn', icon: '💕', price: 120 },
   { cat: 'win', id: 'fontene', name: 'Regnbue-fontene', icon: '🌈', price: 200 },
-  { cat: 'win', id: 'gullregn', name: 'Gullregn', icon: '🪙', ms: 'm_s7' },
+  { cat: 'win', id: 'gullregn', name: 'Gullregn', icon: '⚡', ms: 'm_s7' },
 ];
 export const NEW_ACCENT = Object.fromEntries(ITEMS.filter(i => i.cat === 'accent').map(i => [i.id, i.col]));
 export const itemOf = (cat, id) => ITEMS.find(i => i.cat === cat && i.id === id) || null;

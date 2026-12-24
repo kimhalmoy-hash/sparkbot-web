@@ -208,7 +208,7 @@ function clientData(d) {
 }
 function clientLost() { if (SS.role !== 'client') return; resetNet(); A.arenaStop(); C.toast(tr('Mistet kontakten med verten 😕'), 2400); C.show('arenaMenu'); }
 // ---------- Lobby ----------
-const skinCol = eq => (eq && COLORS.accent[eq.accent]) || '#1597c9';
+const skinCol = eq => (eq && COLORS.accent[eq.accent]) || '#2fc2a6';
 function slotHtml(p, me) { const e = p.eq || {}; const ic = e.hat && e.hat !== 'ingen' && HAT_ICON[e.hat] ? HAT_ICON[e.hat] : '🤖'; return '<div class="slot on' + (p.id === me ? ' me' : '') + '"><i class="sk" style="--c:' + skinCol(e) + '">' + ic + '</i>' + esc(p.id === me ? tr(p.name) + tr(' (deg)') : tr(p.name)) + '</div>'; }
 function renderLobby() {
   $('alTitle').textContent = SS.code ? tr('Rom ') + SS.code : tr(SS.quick ? 'Hurtigkamp' : 'Kaste-kamp');
@@ -275,7 +275,7 @@ function onEvent(e, rn, bn) {
   if (e.k === 'go') lastCause = {};
 }
 // ---------- Slutt ----------
-// Belønningsflyt: forutsigbart (mynter, milepæler, dagens utfordring + streak) + en liten overraskelsesgave av og til. Ingen straff.
+// Belønningsflyt: forutsigbart (gnister, milepæler, dagens utfordring + streak) + en liten overraskelsesgave av og til. Ingen straff.
 function autoEquip(cat, id) { const s = C.save(); const cur = s.eq[cat]; if (!cur || cur === DEFAULT_EQ[cat]) { C.equip(cat, id); return true; } return false; }
 function record(r) {
   if (recorded || !r) return; recorded = true; const s = C.save(), a = s.arena; const out = { coins: 5 + r.kos * 10 + (r.win ? 60 : 0), daily: null, unlock: null, streak: null, unlocks: [], gift: null, equipped: [] };
@@ -303,7 +303,7 @@ function showEnd(r, final) {
   const mm = Math.floor(r.survived / 60) + ':' + String(r.survived % 60).padStart(2, '0');
   $('aeStats').innerHTML = '<span>💥 <b>' + r.kos + '</b> ' + tr('utslag') + '</span><span>🎯 <b>' + r.landed + '</b> ' + tr('treff') + '</span><span>⏱ <b>' + mm + '</b> ' + tr('på øya') + '</span><span>✨ <b>' + r.pows + '</b> power-ups</span>';
   const nx = WIN_HATS.find(h => a.wins < h[1]);
-  let nt = '<b>+' + rw.coins + tr(' mynter') + '</b>'; if (rw.daily) nt += '<br>' + tr('🎉 Dagens utfordring klart! (+150)'); if (rw.streak) nt += '<br>🔥 ' + tf('{0} {1} på rad! +{2} i streak-bonus', rw.streak.streak, tr(rw.streak.streak === 1 ? 'dag' : 'dager'), rw.streak.coins);
+  let nt = '<b>+' + rw.coins + tr(' gnister') + '</b>'; if (rw.daily) nt += '<br>' + tr('🎉 Dagens utfordring klart! (+150)'); if (rw.streak) nt += '<br>🔥 ' + tf('{0} {1} på rad! +{2} i streak-bonus', rw.streak.streak, tr(rw.streak.streak === 1 ? 'dag' : 'dager'), rw.streak.coins);
   if (rw.unlock) nt += '<br>' + tf('🎁 Ny hatt låst opp: <b>{0}</b> – se Garderoben!', esc(tr(rw.unlock)));
   else if (nx && !(rw.unlocks && rw.unlocks.length)) nt += '<br>' + tr('Neste premie: ') + esc(tr(nx[2])) + tr(' ved ') + nx[1] + ' ' + tr(nx[1] === 1 ? 'seier' : 'seire') + ' (' + a.wins + '/' + nx[1] + ')';
   if (!rw.daily && !a.daily.done) nt += '<br>' + tr('📅 Dagens: ') + esc(tr(daily().txt));
@@ -312,7 +312,7 @@ function showEnd(r, final) {
   const un = rw.unlocks || []; $('aeUnlocks').hidden = !un.length;
   $('aeUnlocks').innerHTML = un.map((u, i) => '<div class="un" style="animation-delay:' + (0.15 + i * 0.2) + 's"><i style="--c:' + (u.col || 'rgba(255,255,255,.25)') + '">' + (u.icon || '🎨') + '</i><div><b>' + tr('Ny belønning!') + '</b> ' + esc(tr(u.name)) + '<small>' + esc(tr(u.txt)) + (rw.equipped && rw.equipped.includes(u.id) ? tr(' · Den er på deg nå!') : '') + '</small></div></div>').join('');
   const gf = $('aeGift'); gf.classList.remove('open'); gf.hidden = !rw.gift;
-  if (rw.gift) { const g = rw.gift; gf.innerHTML = '<div class="box">🎁</div><div class="wait">' + tr('Overraskelse til deg!') + '</div><div class="rv">' + (g.kind === 'item' ? (g.icon || '🎁') + ' ' + tf('{0} er låst opp!', esc(tr(g.name))) + ' <small>' + tr(rw.equipped && rw.equipped.includes(g.id) ? 'Den er på deg nå!' : 'Se Garderoben') + '</small>' : '🪙 +' + tf('{0} bonusmynter!', g.n)) + '</div>';
+  if (rw.gift) { const g = rw.gift; gf.innerHTML = '<div class="box">🎁</div><div class="wait">' + tr('Overraskelse til deg!') + '</div><div class="rv">' + (g.kind === 'item' ? (g.icon || '🎁') + ' ' + tf('{0} er låst opp!', esc(tr(g.name))) + ' <small>' + tr(rw.equipped && rw.equipped.includes(g.id) ? 'Den er på deg nå!' : 'Se Garderoben') + '</small>' : '⚡ +' + tf('{0} bonusgnister!', g.n)) + '</div>';
     clearTimeout(giftT); if (rw.giftShown) gf.classList.add('open'); else giftT = setTimeout(() => { gf.classList.add('open'); rw.giftShown = true; sfx.chime(); }, 1100); }
   const online = matchMode !== 'offline';
   $('aeAgain').hidden = online && !final; $('aeAgain').textContent = tr(online && SS.role === 'client' ? '↻ Bli med på neste' : '↻ Spill igjen');
@@ -333,7 +333,7 @@ function maybeReview(r) {
 // ---------- Dagens utfordring (vindu) ----------
 export function openDaily() {
   const s = C.save(), a = s.arena, d = daily(), st = S.dailyStatus(s); const done = !!a.daily.done;
-  $('dlIco').textContent = d.ico; $('dlTxt').textContent = tr(d.txt); $('dlRew').textContent = tr('Belønning: +150 mynter + streak-bonus') + (st.streak >= 1 ? ' (' + Math.min(st.streak + (st.done ? 0 : 1), 7) * 10 + ')' : ' (10)');
+  $('dlIco').textContent = d.ico; $('dlTxt').textContent = tr(d.txt); $('dlRew').textContent = tr('Belønning: +150 gnister + streak-bonus') + (st.streak >= 1 ? ' (' + Math.min(st.streak + (st.done ? 0 : 1), 7) * 10 + ')' : ' (10)');
   $('dlState').textContent = tr(done ? '✔ Klart i dag! Ny utfordring i morgen.' : 'Ikke tatt i dag – ingen stress, du har hele dagen!'); $('dlState').classList.toggle('done', done);
   let lit = st.streak > 0 ? ((st.streak - 1) % 7) + 1 : 0; if (!st.done && lit === 7) lit = 0; const today = st.done ? lit : lit + 1;
   $('dlStreakTxt').textContent = st.streak > 0 ? '🔥 ' + st.streak + tr(st.streak === 1 ? ' dag' : ' dager') + tr(' på rad') : tr('🔥 Start en streak i dag!');

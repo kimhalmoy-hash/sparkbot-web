@@ -1,7 +1,7 @@
 // Sparkbot – rik verdenspynt per biom (instansiert: få draw calls, null nettverk)
 import * as THREE from 'three';
 import { rng } from './tex.js';
-import { buildPalm, buildPine, buildLush } from './trees.js';
+import { buildCandy, buildPalm, buildPine, buildLush } from './trees.js';
 
 const GC = {}, MC = {};
 const gm = (k, f) => GC[k] || (GC[k] = f());
@@ -161,8 +161,8 @@ export function decorate({ parent, islands, gal = 0, seed = 1, occ = [], solid =
       // svevende holo-ringer i rommet
       if (B === 'space') for (let i = 0; i < 2; i++) { const p = spot(isl, 0.4, 0.9, 0.3, true, 4); if (p) I.add('holo', glow('holo'), p[0], y + 2.2 + r(), p[1], r() * 6, 1 + r(), pick(r, P.bloom), Math.PI / 2 + (r() - 0.5) * 0.6); }
       // trær
-      if (trees && R >= 4.5 && B !== 'space' && B !== 'candy') { const p = spot(isl, 0.8, 0.93, 1.0, true, 8); if (p) { take(p[0], y, p[1], 0.9); let t;
-          if (B === 'ice') t = buildPine(0.95 + r() * 0.3, true, idx); else if (B === 'fire') t = null; else if (B === 'jungle' || B === 'workshop') t = buildLush(0.85 + r() * 0.2, idx, idx % 2 === 0); else t = idx % 3 === 0 ? buildLush(0.9, idx, true) : buildPalm(0.95 + r() * 0.25, idx);
+      if (trees && R >= 4.5 && B !== 'space') { const p = spot(isl, 0.8, 0.93, 1.0, true, 8); if (p) { take(p[0], y, p[1], 0.9); let t;
+          if (B === 'candy') t = buildCandy(0.8 + r() * 0.25, idx); else if (B === 'ice') t = buildPine(0.95 + r() * 0.3, true, idx); else if (B === 'fire') t = null; else if (B === 'jungle' || B === 'workshop') t = buildLush(0.85 + r() * 0.2, idx, idx % 2 === 0); else t = idx % 3 === 0 ? buildLush(0.9, idx, true) : buildPalm(0.95 + r() * 0.25, idx);
           if (t) { t.position.set(p[0], y, p[1]); t.rotation.y = r() * 6; t.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); parent.add(t); groups.push(t); if (t.userData.tree.kind === 'palm') anims.push({ o: t.userData.crown, type: 'sway', ph: idx }); if (solid) solid(p[0], y, p[1], 0.28, t.userData.tree.kind === 'pine' ? 2.6 : 3.4); } } }
       // små landemerker: vindmølle, fyr, radar, vindhjul, parabol
       if (landmarks && R >= 5 && (li++ % 2 === 0)) { const p = spot(isl, 0.8, 0.92, 0.9, true, 8); if (p) { take(p[0], y, p[1], 0.8); const lm = landmark(B, idx); lm.g.position.set(p[0], y, p[1]); lm.g.rotation.y = Math.atan2(isl.x - p[0], isl.z - p[1]); parent.add(lm.g); groups.push(lm.g); anims.push(...lm.anims); if (solid) solid(p[0], y, p[1], 0.35, 2.0); } }

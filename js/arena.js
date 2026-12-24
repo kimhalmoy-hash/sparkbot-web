@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { makeBot, makeHat } from './robot.js';
 import { throwMesh, applyCostume, COLORS, input, isTouch, buzz } from './game.js';
 import { grassTex, rockTex, rep, spriteTex, islandBody } from './tex.js';
+import { model, modelMat, skyMaterial, SKIES } from './assets.js';
 import { buildPalm } from './trees.js';
 import { sfx, startMusic } from './audio.js';
 import { createFX } from './skins.js';
@@ -333,7 +334,7 @@ export function snapshot(s, sinceT) {
 let renderer = null, hooks = {}, scene = null, camera = null, built = false;
 const V = { bots: new Map(), objs: new Map(), pows: new Map(), shake: 0, camP: new THREE.Vector3(0, 30, 30), camL: new THREE.Vector3(), t: 0 };
 let shocks = [], rockTopMesh, pillarMesh, decMesh, palmMeshes = [], cloudMeshes = [], topMesh, bodyMesh, glowMesh, centerDisc, crowd, crowdBase = [], reticle, meRing, blobs, skyM, cloudM, pts, pPos, pVel, pCol, pLife, pMax, pSize, pAlpha, pGrav, pIdx = 0;
-const PN = 700, popups = [], POP_WORDS = ['PANG!', 'BOM!', 'KLONK!', 'SMASH!', 'POFF!', 'BANG!'];
+const PN = 700, popups = [], POP_WORDS = ['ZAP!', 'BOING!', 'BONK!', 'SPARK!', 'POW!', 'BANG!'];
 const dummy = new THREE.Object3D(), tmpC = new THREE.Color();
 const gloss = (c, o = {}) => new THREE.MeshPhysicalMaterial(Object.assign({ color: c, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 }, o));
 
@@ -372,11 +373,11 @@ function bakeInto(target, meshes) {
     target.add(new THREE.Mesh(geo, mat)); for (const c of list) { c.parent.remove(c); if (c.material !== mat) c.material.dispose(); } }
 }
 function slimBot(bot) {
-  const out = new Set([...bot.arms, ...bot.legs, bot.hatSlot, ...bot.jetBeams, bot.eyes, ...bot.fists]); const list = [];
-  const walk = n => { for (const c of n.children) { if (out.has(c)) continue; if (c.isMesh && !c.children.length && c.visible && !Array.isArray(c.material) && !c.material.transparent && !c.material.map && c.geometry.attributes.normal && (c.material.isMeshBasicMaterial || c.material.isMeshStandardMaterial)) list.push(c); else if (c.children.length) walk(c); } };
-  walk(bot.body); bakeInto(bot.body, list);
-  const hl = []; bot.hatSlot.traverse(c => { if (c.isMesh && !c.children.length && c.visible && !Array.isArray(c.material) && !c.material.transparent && !c.material.map && c.geometry.attributes.normal && (c.material.isMeshBasicMaterial || c.material.isMeshStandardMaterial)) hl.push(c); }); if (hl.length > 1) bakeInto(bot.hatSlot, hl);
-  for (const l of [...bot.arms, ...bot.legs]) { const ms = l.children.filter(c => c.isMesh && !c.children.length && c.visible && !c.material.transparent && !c.material.map && !bot.fists.includes(c)); bakeInto(l, ms); }
+  if (!bot.fists) return; const hats = [];
+
+
+  const hl = hats; bot.hatSlot.traverse(c => { if (c.isMesh && !c.children.length && c.visible && !Array.isArray(c.material) && !c.material.transparent && !c.material.map && c.geometry.attributes.normal && (c.material.isMeshBasicMaterial || c.material.isMeshStandardMaterial)) hl.push(c); }); if (hl.length > 1) bakeInto(bot.hatSlot, hl);
+
 }
 // slår sammen statiske pyntegrupper (øyer, palmer) per materiale
 function mergeStatic(root) {
@@ -422,10 +423,10 @@ function buildTufts() {
   for (const t of tiles) for (let k = 0; k < 1; k++) { const a = R() * TAU, d = 0.25 + R() * 0.55; const m = new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * d * HS, 0, Math.sin(a) * d * HS), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, R() * TAU, 0)), new THREE.Vector3().setScalar(t.ring === 0 || t.kind !== 'g' ? 0 : 1.0 + R() * 0.5)); tuftOff.push(m); }
 }
 function buildScene() {
-  scene = new THREE.Scene(); scene.fog = new THREE.Fog('#ffb6a8', 80, 230);
-  skyM = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color('#2238d8') }, hor: { value: new THREE.Color('#ff9a8a') }, bot: { value: new THREE.Color('#b48cf0') } },
-    vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position = projectionMatrix*viewMatrix*w; gl_Position.z = gl_Position.w*0.9999; }',
-    fragmentShader: 'uniform vec3 top,hor,bot; varying vec3 vW; void main(){ vec3 d = normalize(vW - cameraPosition); float h=d.y; vec3 c = h>0.0? mix(hor, top, pow(clamp(h,0.0,1.0),0.55)) : mix(hor, bot, pow(clamp(-h,0.0,1.0),0.5)); vec3 sd = normalize(vec3(0.5,0.22,-1.0)); float s = max(dot(d,sd),0.0); c += vec3(1.0,0.82,0.55)*(pow(s,400.0)*2.5+pow(s,12.0)*0.35); gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}' });
+  scene = new THREE.Scene(); scene.fog = new THREE.Fog(SKIES.candy.fog, 85, 240);
+  skyM = skyMaterial('candy', { sun: '#ffe0b0', sunDir: [0.5, 0.4, -1] });
+
+
   const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), skyM); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
   const env = new THREE.Scene(); env.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyM)); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.02).texture; pm.dispose(); scene.environmentIntensity = 0.95;
   scene.add(new THREE.HemisphereLight('#d6dcff', '#ffb070', 1.55));
@@ -468,12 +469,12 @@ function buildScene() {
   buildTufts();
   for (const m of [topMesh, rockTopMesh, bodyMesh, pillarMesh, glowMesh, decMesh]) { m.frustumCulled = false; scene.add(m); }
   // palmer (1 draw call per palme)
-  const palmMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide });
-  palms.forEach((pl, k) => { const g = buildPalm(0.6 + (k % 3) * 0.05, k + 2); g.updateMatrixWorld(true); const P = [], N = [], C = [];
-    g.traverse(m => { if (!m.isMesh) return; const q = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); q.applyMatrix4(m.matrixWorld); const a = q.attributes.position, b = q.attributes.normal, cc = q.attributes.color; const col = m.material.color;
-      for (let i = 0; i < a.count; i++) { P.push(a.getX(i), a.getY(i), a.getZ(i)); N.push(b.getX(i), b.getY(i), b.getZ(i)); if (cc) C.push(cc.getX(i), cc.getY(i), cc.getZ(i)); else C.push(col.r, col.g, col.b); } q.dispose(); });
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-    const mesh = new THREE.Mesh(geo, palmMat); mesh.frustumCulled = true; mesh.userData.yaw = k * 2.1; scene.add(mesh); palmMeshes[k] = mesh; });
+
+  palms.forEach((pl, k) => { const src = model('palm', 1), h = 2.55 + (k % 3) * 0.2, geo = src.geometry.clone(); geo.scale(h, h, h);
+
+
+
+    const mesh = new THREE.Mesh(geo, modelMat('palm')); mesh.castShadow = false; mesh.frustumCulled = true; mesh.userData.yaw = k * 2.1; scene.add(mesh); palmMeshes[k] = mesh; });
   // skyer (en liten fluffy mesh per flis)
   const cloudMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, emissive: '#ffd6ee', emissiveIntensity: 0.3 });
   for (const t of tiles) { if (t.kind !== 'cloud') continue; const P = [], pc = (geo, x, y, z, sy, col) => { geo.scale(1, sy, 1); geo.translate(x, y, z); P.push({ geo, color: col }); };
@@ -546,7 +547,7 @@ const shieldMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: fals
   fragmentShader: 'uniform float t; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0-abs(dot(normalize(vN), normalize(vV))), 2.2); float h = 0.5+0.5*sin(t*6.0 + vN.y*8.0); vec3 c = mix(vec3(0.25,0.9,1.0), vec3(0.8,1.0,1.0), h); gl_FragColor = vec4(c*(0.12+f*1.3), 0.2+f*0.8); }' });
 function makeRV(p) {
   const isMe = p.id === myId; const e = p.eq || {};
-  const bot = makeBot({ accent: e.acc || '#1597c9', eye: e.eye || '#5ff4ff' });
+  const bot = makeBot({ accent: e.acc || '#2fc2a6', eye: e.eye || '#ffc94a', lod: 1 });
   if (e.accent || e.visor) applyCostume(bot, { hat: e.hat || 'ingen', visor: e.visor || 'cyan', jet: e.jet || 'blaa', accent: e.accent || 'kobolt' });
   else if (e.hat && e.hat !== 'ingen') bot.hatSlot.add(makeHat(e.hat));
   slimBot(bot);
@@ -575,11 +576,12 @@ function animRV(v, st, dt) {
   else if (stun) { body.rotation.z = Math.sin(t * 26) * 0.45; body.rotation.x = -0.45; la.rotation.set(0, 0, -2.2 + Math.sin(t * 30) * 0.6); ra.rotation.set(0, 0, 2.2 - Math.sin(t * 30) * 0.6); ll.rotation.set(-0.5, 0, 0); rl.rotation.set(0.4, 0, 0); eye = 'hurt'; }
   else if (dashing) { body.rotation.x = 0.75; la.rotation.set(1.2, 0, -0.5); ra.rotation.set(1.2, 0, 0.5); ll.rotation.set(0.6, 0, 0); rl.rotation.set(0.6, 0, 0); eye = 'determined'; }
   else if (emoting && v.sp < 1.5) { body.rotation.y = Math.sin(t * 10) * 0.6 + (cur && cur.winner === v.id ? t * 4 : 0); body.position.y = Math.abs(Math.sin(t * 12)) * 0.25; la.rotation.set(0, 0, -2.6 + Math.sin(t * 16) * 0.4); ra.rotation.set(0, 0, 2.6 - Math.sin(t * 16) * 0.4); ll.rotation.x = Math.sin(t * 12) * 0.4; rl.rotation.x = -Math.sin(t * 12) * 0.4; eye = 'happy'; }
-  else if (!gr) { if (v.y > -0.3) { ll.rotation.set(-0.9, 0, 0); rl.rotation.set(0.35, 0, 0); la.rotation.set(-2.4, 0, -0.3); ra.rotation.set(0.6, 0, 0.5); } else { const f = Math.sin(t * 18) * 0.2; ll.rotation.set(-0.3 + f, 0, 0); rl.rotation.set(0.2 - f, 0, 0); la.rotation.set(-1.2, 0, -1.3 + f); ra.rotation.set(-1.2, 0, 1.3 - f); eye = 'wide'; } }
-  else if (v.sp > 0.6) { v.walkPh += dt * (6 + v.sp * 1.4); const s = Math.sin(v.walkPh), amp = Math.min(1.1, 0.5 + v.sp * 0.08); body.position.y = Math.abs(Math.cos(v.walkPh)) * 0.07; ll.rotation.set(s * 0.9 * amp, 0, 0); rl.rotation.set(-s * 0.9 * amp, 0, 0); la.rotation.set(-s * amp, 0, -0.35); ra.rotation.set(s * amp, 0, 0.35); body.rotation.x = 0.12 + v.sp * 0.02; body.rotation.z = Math.cos(v.walkPh) * 0.05;
-    if (Math.sin(v.walkPh) * Math.sin(v.walkPh - dt * 12) < 0 && v.sp > 4) emit(v.x, v.y + 0.08, v.z, { n: 2, color: ['#ffffff', '#fff3d0'], speed: 1.0, flat: true, size: 0.3, life: 0.45, grav: -0.6 }); }
+  else if (!gr) { if (v.y > -0.3) { ll.rotation.set(-0.9, 0, 0); rl.rotation.set(0.35, 0, 0); la.rotation.set(-0.3, 0, -2.3); ra.rotation.set(-0.3, 0, 2.3); } else { const f = Math.sin(t * 18) * 0.2; ll.rotation.set(-0.3 + f, 0, 0); rl.rotation.set(0.2 - f, 0, 0); la.rotation.set(-1.2, 0, -1.3 + f); ra.rotation.set(-1.2, 0, 1.3 - f); eye = 'wide'; } }
+  else if (v.sp > 0.6) { v.walkPh += dt * (6 + v.sp * 1.4); const s = Math.sin(v.walkPh), amp = Math.min(1.1, 0.5 + v.sp * 0.08); body.position.y = Math.abs(Math.cos(v.walkPh)) * 0.12; ll.rotation.set(s * 0.9 * amp, 0, 0); rl.rotation.set(-s * 0.9 * amp, 0, 0); la.rotation.set(-s * amp, 0, -0.35); ra.rotation.set(s * amp, 0, 0.35); body.rotation.x = 0.12 + v.sp * 0.02; body.rotation.z = Math.sin(v.walkPh) * 0.1; b.headG.rotation.z = -Math.sin(v.walkPh) * 0.09;
+    if (Math.sin(v.walkPh) * Math.sin(v.walkPh - dt * 12) < 0 && v.sp > 4) emit(v.x, v.y + 0.08, v.z, { n: 3, color: ['#ffd23f', '#fff3c0'], speed: 1.3, flat: true, size: 0.3, life: 0.45, grav: -0.6 }); }
   else { body.position.y = Math.sin(t * 2.4 + v.id) * 0.025; ll.rotation.set(0, 0, 0); rl.rotation.set(0, 0, 0); la.rotation.set(0, 0, -0.32); ra.rotation.set(0, 0, 0.32); }
-  if (holding && alive && !stun) { la.rotation.set(0, 0, -2.85); ra.rotation.set(0, 0, 2.85); eye = 'determined'; }
+  if (holding && alive && !stun) { la.rotation.set(0, 0, -2.72); ra.rotation.set(0, 0, 2.72); eye = 'determined'; }
+  b.stretch(holding && alive && !stun ? 3.2 : punch ? 1.9 : 1, dt); b.antenna.visible = !(holding && alive && !stun);
   if (punch && alive && !stun && !holding) { la.rotation.set(-1.7, 0, -0.15); ra.rotation.set(-1.7, 0, 0.15); body.rotation.x = 0.25; }
   if (alive && cur && cur.phase === 'end' && cur.winner === v.id) eye = 'happy';
   b.blinkT -= dt; if (b.blinkT < 0) { if (b.blinkT < -0.12) b.blinkT = 2 + Math.random() * 3; else if (eye === 'normal') eye = 'blink'; }
@@ -814,7 +816,7 @@ export function captureHero(id, won) {
   const e = p.eq || {}; const key = JSON.stringify(e) + (won ? 'W' : '');
   if (studio.key !== key) {
     if (studio.bot) studio.sc.remove(studio.bot.root);
-    const bot = makeBot({ accent: e.acc || '#1597c9', eye: e.eye || '#5ff4ff' });
+    const bot = makeBot({ accent: e.acc || '#2fc2a6', eye: e.eye || '#ffc94a', lod: 1 });
     if (e.accent || e.visor) applyCostume(bot, { hat: won ? 'ingen' : (e.hat || 'ingen'), visor: e.visor || 'cyan', jet: e.jet || 'blaa', accent: e.accent || 'kobolt' });
     else if (!won && e.hat && e.hat !== 'ingen') bot.hatSlot.add(makeHat(e.hat));
     if (won) { const c = makeHat('krone'); c.scale.setScalar(1.3); bot.hatSlot.add(c); }

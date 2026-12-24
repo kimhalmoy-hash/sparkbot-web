@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadAssets } from './assets.js';
 import { tr, tf, isEn, wname, applyStatic, lang } from './i18n.js';
 import * as Game from './game.js';
 import { WORLDS, GALAXIES } from './worlds.js';
@@ -28,6 +29,9 @@ SK.ensureSkinSave(save);
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 const unlocked = i => ALL || i === 0 || save.worlds[i - 1].done || save.worlds[i].done;
 const totalRescued = () => save.worlds.reduce((a, w) => a + w.bots.filter(Boolean).length, 0);
+
+// ---------- Laster modeller, teksturer og himler (alt lokalt) ----------
+await loadAssets(p => { const b = $('ldFill'); if (b) b.style.width = Math.round(p * 100) + '%'; });
 
 // ---------- Renderer ----------
 const canvas = $('c');
@@ -105,19 +109,19 @@ let current = 0;
 
 // ---------- Dagens stjerneutfordring ----------
 const DAILY = [
-  { type: 'coins', w: 0, n: 70, txt: 'Samle 70 mynter i Soløy-bukta' },
+  { type: 'coins', w: 0, n: 70, txt: 'Samle 70 gnister i Soløy-bukta' },
   { type: 'time', w: 0, n: 200, txt: 'Fullfør Soløy-bukta på under 3:20' },
   { type: 'enemies', w: 0, n: 4, txt: 'Slå ut 4 fiende-boter i Soløy-bukta' },
-  { type: 'coins', w: 1, n: 70, txt: 'Samle 70 mynter i Sky-verkstedet' },
+  { type: 'coins', w: 1, n: 70, txt: 'Samle 70 gnister i Sky-verkstedet' },
   { type: 'golden', w: 1, n: 1, txt: 'Finn den gylne boten i Sky-verkstedet' },
   { type: 'bots', w: 2, n: 5, txt: 'Redd alle 5 mini-botene i Krystall-jungelen' },
   { type: 'time', w: 4, n: 330, txt: 'Fullfør Neon-borgen på under 5:30' },
 ];
-WORLDS.forEach((w, i) => { if (i === 3 || i > 4) DAILY.push(i % 3 === 0 ? { type: 'golden', w: i, n: 1, txt: tf('Finn den gylne boten i {0}', wname(w)) } : i % 3 === 1 ? { type: 'coins', w: i, n: 60, txt: tf('Samle 60 mynter i {0}', wname(w)) } : { type: 'bots', w: i, n: 5, txt: tf('Redd alle 5 mini-botene i {0}', wname(w)) }); });
+WORLDS.forEach((w, i) => { if (i === 3 || i > 4) DAILY.push(i % 3 === 0 ? { type: 'golden', w: i, n: 1, txt: tf('Finn den gylne boten i {0}', wname(w)) } : i % 3 === 1 ? { type: 'coins', w: i, n: 60, txt: tf('Samle 60 gnister i {0}', wname(w)) } : { type: 'bots', w: i, n: 5, txt: tf('Redd alle 5 mini-botene i {0}', wname(w)) }); });
 const todayKey = () => SK.dayKey();
 function daily() {
   const d = new Date(); const idx = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) % DAILY.length; let c = Object.assign({}, DAILY[idx]);
-  if (!unlocked(c.w)) c = c.type === 'time' ? { type: 'time', w: 0, n: 200, txt: 'Fullfør Soløy-bukta på under 3:20' } : { type: 'coins', w: 0, n: 60, txt: 'Samle 60 mynter i Soløy-bukta' };
+  if (!unlocked(c.w)) c = c.type === 'time' ? { type: 'time', w: 0, n: 200, txt: 'Fullfør Soløy-bukta på under 3:20' } : { type: 'coins', w: 0, n: 60, txt: 'Samle 60 gnister i Soløy-bukta' };
   if (save.daily.day !== todayKey()) { save.daily = { day: todayKey(), done: false }; persist(); }
   return c;
 }
@@ -137,9 +141,9 @@ function onComplete(r) {
   $('cTitle').textContent = tf('{0} fullført!', wname(WORLDS[r.wi]));
   $('cBots').innerHTML = r.bots.map((b, i) => '<i class="' + (b ? 'on' : '') + '" style="animation-delay:' + (i * 0.12) + 's">' + (b ? '🤖' : '?') + '</i>').join('') + (r.stats.golden ? '<i class="on" style="background:#ffe36b">★</i>' : '');
   const mm = Math.floor(r.stats.time / 60), ss = String(Math.floor(r.stats.time % 60)).padStart(2, '0');
-  $('cInfo').innerHTML = tr('Mini-boter reddet: <b>') + r.rescued + '/' + r.total + '</b><br>' + tr('Mynter: <b>+') + r.stats.coins + '</b>' + tr(' · Tid: <b>') + mm + ':' + ss + '</b>' + (r.stats.piece ? '<br>' + tr('✦ Stjerne-puslebit funnet!') : '') + (r.stats.captain ? '<br>⚓ ' + tf('{0} er reddet – takk, helt!', tr(WORLDS[r.wi].boss === 'emperor' ? 'Galakse-Kapteinen' : 'Kapteinen')) : '');
+  $('cInfo').innerHTML = tr('Mini-boter reddet: <b>') + r.rescued + '/' + r.total + '</b><br>' + tr('Gnister: <b>+') + r.stats.coins + '</b>' + tr(' · Tid: <b>') + mm + ':' + ss + '</b>' + (r.stats.piece ? '<br>' + tr('✦ Stjerne-puslebit funnet!') : '') + (r.stats.captain ? '<br>⚓ ' + tf('{0} er reddet – takk, helt!', tr(WORLDS[r.wi].boss === 'emperor' ? 'Galakse-Kapteinen' : 'Kapteinen')) : '');
   const next = r.wi + 1 < WORLDS.length ? r.wi + 1 : -1;
-  let nt = dc ? tr('🎉 Dagens stjerneutfordring klart! +150 mynter') + (dc.streak ? tf(' · 🔥 {0} dager på rad! +{1}', dc.streak.streak, dc.streak.coins) + (dc.streak.gift ? tf(' · 🎁 Overraskelse: {0}!', dc.streak.gift.kind === 'item' ? tr(dc.streak.gift.name) : tf('{0} mynter', dc.streak.gift.n)) : '') : '') : '';
+  let nt = dc ? tr('🎉 Dagens stjerneutfordring klart! +150 gnister') + (dc.streak ? tf(' · 🔥 {0} dager på rad! +{1}', dc.streak.streak, dc.streak.coins) + (dc.streak.gift ? tf(' · 🎁 Overraskelse: {0}!', dc.streak.gift.kind === 'item' ? tr(dc.streak.gift.name) : tf('{0} gnister', dc.streak.gift.n)) : '') : '') : '';
   if (!nt) nt = r.rescued < r.total ? tf('Neste mål: finn de {0} siste mini-botene i {1}!', r.total - r.rescued, wname(WORLDS[r.wi])) : (next >= 0 ? tf('Neste mål: {0} venter!', wname(WORLDS[next])) : tr('Du har reddet hele stjernemannskapet! Pynt boten din i Garderoben.'));
   $('cNext').textContent = nt;
   $('cGo').textContent = tr(next >= 0 ? 'Neste verden ▶' : 'Til Stjernebasen ★');
@@ -164,9 +168,9 @@ function renderHubUI() {
 // ---------- Garderobe ----------
 const SHOP = {
   hat: { name: 'Hatter', items: [['ingen', 'Ingen', 0, '—'], ['blomst', 'Blomsterkrans', 60, '🌸'], ['kaptein', 'Kapteinslue', 90, '⚓'], ['nisse', 'Nisselue', 90, '🎅'], ['propell', 'Propell-lue', 120, '🌀'], ['viking', 'Vikinghjelm', 150, '🪖'], ['krone', 'Krone', 250, '👑'], ['polar', 'Polar-helt', 0, '❄️', 25], ['vulkan', 'Vulkan-ridder', 0, '🌋', 45], ['galakse', 'Galakse-ring', 0, '🪐', 70], ['stjerne', 'Galakse-konge', 0, '🌟', 100], ['kamphjelm', 'Kamp-hjelm', 0, '⚔️', 0, 1], ['lynkrone', 'Lyn-krone', 0, '⚡', 0, 3], ['mester', 'Arena-mester', 0, '🏆', 0, 10]] },
-  visor: { name: 'Visir-farge', items: [['cyan', 'Cyan', 0], ['rosa', 'Rosa', 40], ['lime', 'Lime', 40], ['oransje', 'Oransje', 50], ['gull', 'Gull', 80]] },
-  jet: { name: 'Jet-spor', items: [['blaa', 'Blå laser', 0], ['gronn', 'Grønn', 50], ['flamme', 'Flamme', 60], ['lilla', 'Lilla', 60], ['regnbue', 'Regnbue', 150]] },
-  accent: { name: 'Bot-farge', items: [['kobolt', 'Kobolt', 0], ['mint', 'Mint', 50], ['korall', 'Korall', 60], ['rosa', 'Rosa', 60], ['lilla', 'Lilla', 70], ['gull', 'Gull', 200]] },
+  visor: { name: 'Glød-farge', items: [['cyan', 'Rav', 0], ['rosa', 'Rosa', 40], ['lime', 'Lime', 40], ['oransje', 'Oransje', 50], ['gull', 'Stjernehvit', 80]] },
+  jet: { name: 'Jet-spor', items: [['blaa', 'Rav-gnist', 0], ['gronn', 'Grønn', 50], ['flamme', 'Flamme', 60], ['lilla', 'Lilla', 60], ['regnbue', 'Regnbue', 150]] },
+  accent: { name: 'Bot-farge', items: [['kobolt', 'Gnist-mint', 0], ['mint', 'Mint-bær', 50], ['korall', 'Korall', 60], ['rosa', 'Rosa', 60], ['lilla', 'Stjerne-lavendel', 70], ['gull', 'Gull-gnist', 200]] },
 };
 SHOP.hat.items.push(...SK.shopItems('hat')); SHOP.accent.items.push(...SK.shopItems('accent'));
 SHOP.trail = { name: '✨ Stjernespor', items: SK.shopItems('trail') }; SHOP.win = { name: '🎆 Seiersshow', items: SK.shopItems('win') }; SHOP.rew = { name: '🎁 Belønninger', items: [] };
@@ -189,14 +193,14 @@ function renderWardrobe() {
     if (wreq && !own) return '<button class="item" data-id="' + id + '"><div class="sw" style="background:rgba(255,255,255,.2)">' + ic + '</div>' + tr(nm) + '<div class="pr req">🔒 ' + wins + '/' + wreq + tr(' seire') + '</div></button>';
     if (sec && !own) return '<button class="item sec" data-id="' + id + '" title="' + tr('Hemmelig gave') + '"><div class="sw">🎁</div>' + tr('Hemmelig') + '<div class="pr req">' + tr('Overraskelse!') + '</div></button>';
     if (ms && !own) { const [n, t] = SK.msProgress(save, ms, resc); return '<button class="item lk" data-id="' + id + '" title="' + tr(SK.msById(ms).txt) + '"><div class="sw" style="background:' + swBg(wdTab, id) + ';opacity:.6">' + (SW[wdTab] ? '🔒' : ic) + '</div>' + tr(nm) + '<div class="pr req">🔒 ' + n + '/' + t + '</div></button>'; }
-    return '<button class="item' + (on ? ' on' : '') + '" data-id="' + id + '"><div class="sw" style="background:' + swBg(wdTab, id) + '">' + (ic || '') + '</div>' + tr(nm) + '<div class="pr' + (own ? ' owned' : '') + (rl ? ' req' : '') + '">' + (on ? tr('I bruk') : own ? tr('Eid') : rl ? '🔒 ' + resc + '/' + req + tr(' boter') : req ? tr('🎁 Gratis!') : '◎ ' + pr) + '</div></button>'; }).join('');
+    return '<button class="item' + (on ? ' on' : '') + '" data-id="' + id + '"><div class="sw" style="background:' + swBg(wdTab, id) + '">' + (ic || '') + '</div>' + tr(nm) + '<div class="pr' + (own ? ' owned' : '') + (rl ? ' req' : '') + '">' + (on ? tr('I bruk') : own ? tr('Eid') : rl ? '🔒 ' + resc + '/' + req + tr(' boter') : req ? tr('🎁 Gratis!') : '⚡ ' + pr) + '</div></button>'; }).join('');
   $('wdItems').querySelectorAll('.item').forEach(b => b.onclick = () => {
     const id = b.dataset.id, it = SHOP[wdTab].items.find(x => x[0] === id); const own = save.owned[wdTab].includes(id);
     if (!own && it[5]) { sfx.deny(); toast(tf(it[5] > 1 ? 'Vinn {0} Kaste-kamper for å låse opp {1}! ⚔️' : 'Vinn {0} Kaste-kamp for å låse opp {1}! ⚔️', it[5], tr(it[1])), 2400); return; }
     if (!own && it[7]) { sfx.deny(); toast(tr('Hemmelig gave! Den kan dukke opp som overraskelse etter en kamp 🎁'), 2600); return; }
     if (!own && it[6]) { const [n, t] = SK.msProgress(save, it[6], totalRescued()); sfx.deny(); toast(tf('Slik får du {0}: {1} ({2}/{3})', tr(it[1]), tr(SK.msById(it[6]).txt), n, t), 2800); return; }
     if (!own && it[4] && totalRescued() < it[4]) { sfx.deny(); toast(tf('Redd {0} mini-boter for å låse opp {1}! ({2}/{3})', it[4], tr(it[1]), totalRescued(), it[4]), 2200); return; }
-    if (!own) { if (save.coins < it[2]) { sfx.deny(); toast(tf('Du trenger {0} mynter til – spill Kaste-kamp eller finn dem i verdenene!', it[2] - save.coins), 2200); return; } save.coins -= it[2]; save.owned[wdTab].push(id); sfx.buy(); toast(tf('{0} kjøpt!', tr(it[1])), 1400); }
+    if (!own) { if (save.coins < it[2]) { sfx.deny(); toast(tf('Du trenger {0} gnister til – spill Kaste-kamp eller finn dem i verdenene!', it[2] - save.coins), 2200); return; } save.coins -= it[2]; save.owned[wdTab].push(id); sfx.buy(); toast(tf('{0} kjøpt!', tr(it[1])), 1400); }
     else sfx.click();
     save.eq[wdTab] = id; persist(); Game.setEquipped(save.eq); renderWardrobe(); wardrobeReact(); hubPreview(save.eq, wdTab === 'win' ? id : null);
   });

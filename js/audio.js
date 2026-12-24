@@ -1,6 +1,7 @@
-// Sparkbot – Web Audio synth (ingen lydfiler). Stille til første brukerhandling.
+// Sparkbot – Web Audio synth for effekter + innspilte musikkspor i ./assets/audio. Stille til første brukerhandling.
 let ctx = null, master = null, musicGain = null, sfxGain = null;
 let muted = localStorage.getItem('sparkbot_mute') === '1';
+let extMuted = false; // satt utenfra (f.eks. mens en reklame vises)
 let hoverOsc = null, hoverGain = null, musicTimer = null, musicStep = 0, musicMode = 'none';
 
 export function unlockAudio() {
@@ -8,14 +9,16 @@ export function unlockAudio() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC();
-    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.8; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = muted || extMuted ? 0 : 0.8; master.connect(ctx.destination);
     sfxGain = ctx.createGain(); sfxGain.gain.value = 0.55; sfxGain.connect(master);
     musicGain = ctx.createGain(); musicGain.gain.value = 0.16; musicGain.connect(master);
     if (musicMode !== 'none') startMusic(musicMode);
   } catch (e) { ctx = null; }
 }
 export function isMuted() { return muted; }
-export function setMuted(m) { muted = m; localStorage.setItem('sparkbot_mute', m ? '1' : '0'); if (master) master.gain.setTargetAtTime(m ? 0 : 0.8, ctx.currentTime, 0.03); }
+const applyMute = () => { if (master) master.gain.setTargetAtTime(muted || extMuted ? 0 : 0.8, ctx.currentTime, 0.03); syncTrack(); };
+export function setMuted(m) { muted = m; localStorage.setItem('sparkbot_mute', m ? '1' : '0'); applyMute(); }
+export function setExternalMute(m) { extMuted = !!m; applyMute(); }
 
 function tone(freq, dur, { type = 'sine', vol = 0.3, attack = 0.005, slide = 0, delay = 0, dest } = {}) {
   if (!ctx) return;
@@ -39,19 +42,26 @@ function noise(dur, { vol = 0.25, freq = 1200, q = 1, delay = 0, type = 'bandpas
 }
 const N = n => 440 * Math.pow(2, (n - 69) / 12);
 
+// Små byggeklosser: elektrisk knitring og robot-kvitter
+function crackle(dur = 0.12, vol = 0.1) { for (let i = 0; i < Math.max(2, dur * 28); i++) noise(0.02, { vol: vol * (0.5 + Math.random()), freq: 3500 + Math.random() * 3500, q: 5, delay: Math.random() * dur }); }
+function chirp(delay = 0) { [[1250, 1.5], [1700, 1.3], [1450, 1.7]].forEach(([f, s], i) => tone(f, 0.075, { type: 'sine', vol: 0.09, slide: s, delay: delay + i * 0.085 })); }
+
 export const sfx = {
-  coin() { tone(N(88), 0.09, { type: 'square', vol: 0.08 }); tone(N(93), 0.16, { type: 'square', vol: 0.08, delay: 0.06 }); },
-  jump() { tone(320, 0.16, { type: 'triangle', vol: 0.25, slide: 2.1 }); },
-  boing() { tone(180, 0.35, { type: 'sine', vol: 0.4, slide: 3.2 }); tone(260, 0.3, { type: 'triangle', vol: 0.15, slide: 2.5, delay: 0.03 }); },
-  punch() { noise(0.09, { vol: 0.35, freq: 900, q: 0.8 }); tone(160, 0.08, { type: 'square', vol: 0.12, slide: 0.5 }); },
-  spin() { noise(0.35, { vol: 0.2, freq: 2400, q: 3 }); tone(300, 0.35, { type: 'sawtooth', vol: 0.05, slide: 2 }); },
+  zap() { crackle(0.18, 0.2); tone(1500, 0.16, { type: 'triangle', vol: 0.14, slide: 0.3 }); },
+  chirp() { chirp(); },
+  spark() { crackle(0.1, 0.07); tone(N(96), 0.12, { type: 'sine', vol: 0.07, slide: 1.3 }); },
+  coin() { tone(N(91), 0.07, { type: 'triangle', vol: 0.16 }); tone(N(98), 0.2, { type: 'sine', vol: 0.12, delay: 0.05 }); crackle(0.05, 0.05); },
+  jump() { tone(340, 0.17, { type: 'triangle', vol: 0.24, slide: 2.2 }); tone(680, 0.1, { type: 'sine', vol: 0.07, slide: 1.7, delay: 0.03 }); },
+  boing() { [0, 0.09, 0.17].forEach((d, i) => tone(170 + i * 70, 0.2 - i * 0.04, { type: 'sine', vol: 0.38 - i * 0.1, slide: 2.8 - i * 0.6, delay: d })); tone(260, 0.3, { type: 'triangle', vol: 0.14, slide: 2.6, delay: 0.02 }); },
+  punch() { noise(0.08, { vol: 0.25, freq: 1100, q: 0.8 }); tone(420, 0.12, { type: 'triangle', vol: 0.16, slide: 1.9 }); crackle(0.12, 0.09); },
+  spin() { noise(0.4, { vol: 0.16, freq: 2600, q: 3 }); [0, 0.1, 0.2].forEach((d, i) => tone(330 + i * 110, 0.18, { type: 'triangle', vol: 0.12, slide: 1.8, delay: d })); crackle(0.4, 0.14); },
   crate() { noise(0.22, { vol: 0.45, freq: 500, q: 0.7, type: 'lowpass' }); tone(120, 0.15, { type: 'square', vol: 0.1, slide: 0.6 }); },
-  pop() { tone(600, 0.12, { type: 'sine', vol: 0.3, slide: 0.4 }); noise(0.1, { vol: 0.2, freq: 3000 }); },
-  hurt() { tone(400, 0.3, { type: 'sawtooth', vol: 0.15, slide: 0.4 }); },
+  pop() { tone(520, 0.1, { type: 'sine', vol: 0.32, slide: 2.2 }); tone(900, 0.08, { type: 'sine', vol: 0.12, slide: 0.5, delay: 0.06 }); noise(0.06, { vol: 0.16, freq: 3000 }); },
+  hurt() { tone(560, 0.16, { type: 'triangle', vol: 0.2, slide: 0.6 }); tone(420, 0.28, { type: 'triangle', vol: 0.2, slide: 0.55, delay: 0.13 }); crackle(0.2, 0.08); },
   splash() { noise(0.5, { vol: 0.35, freq: 700, q: 0.5, type: 'lowpass' }); },
   chime() { [84, 88, 91, 96].forEach((n, i) => tone(N(n), 0.5, { type: 'sine', vol: 0.12, delay: i * 0.05 })); },
   ring() { tone(N(84), 0.25, { type: 'triangle', vol: 0.15 }); tone(N(91), 0.4, { type: 'triangle', vol: 0.15, delay: 0.08 }); },
-  rescue() { [72, 76, 79, 84, 88, 91].forEach((n, i) => tone(N(n), 0.35, { type: 'triangle', vol: 0.18, delay: i * 0.07 })); tone(N(96), 0.8, { type: 'sine', vol: 0.15, delay: 0.45 }); },
+  rescue() { [72, 76, 79, 84, 88, 91].forEach((n, i) => tone(N(n), 0.35, { type: 'triangle', vol: 0.18, delay: i * 0.07 })); tone(N(96), 0.8, { type: 'sine', vol: 0.15, delay: 0.45 }); chirp(0.5); },
   gadget() { tone(200, 0.35, { type: 'sawtooth', vol: 0.12, slide: 4 }); noise(0.3, { vol: 0.2, freq: 1800, q: 1.5 }); },
   magnet() { tone(110, 0.6, { type: 'sine', vol: 0.3, slide: 3 }); tone(220, 0.6, { type: 'triangle', vol: 0.1, slide: 3, delay: 0.05 }); },
   shatter() { noise(0.5, { vol: 0.4, freq: 3500, q: 0.6 }); [96, 100, 103].forEach((n, i) => tone(N(n), 0.2, { type: 'sine', vol: 0.06, delay: i * 0.04 })); },
@@ -64,7 +74,7 @@ export const sfx = {
   zip() { tone(260, 0.28, { type: 'sawtooth', vol: 0.1, slide: 5 }); noise(0.22, { vol: 0.22, freq: 3200, q: 2 }); [84, 88, 91, 96].forEach((n, i) => tone(N(n), 0.22, { type: 'triangle', vol: 0.12, delay: 0.22 + i * 0.05 })); },
   marimba(i) { const sc = [60, 62, 64, 67, 69, 72, 74, 76]; const n = sc[i % 8] + 12; tone(N(n), 0.4, { type: 'sine', vol: 0.22 }); tone(N(n + 12), 0.12, { type: 'sine', vol: 0.07 }); tone(N(n + 19), 0.06, { type: 'triangle', vol: 0.03 }); },
   toy(i) { const sc = [72, 74, 76, 79, 81, 84, 86, 88]; const n = sc[i % 8]; tone(N(n), 0.18, { type: 'triangle', vol: 0.15 }); tone(N(n + 12), 0.26, { type: 'sine', vol: 0.08, delay: 0.03 }); },
-  bonk() { tone(240, 0.1, { type: 'sine', vol: 0.1, slide: 0.7 }); },
+  bonk() { tone(300, 0.09, { type: 'triangle', vol: 0.2, slide: 0.6 }); tone(760, 0.12, { type: 'sine', vol: 0.12, slide: 0.8, delay: 0.02 }); },
   grab() { tone(N(72), 0.09, { type: 'triangle', vol: 0.22, slide: 1.5 }); tone(N(79), 0.12, { type: 'sine', vol: 0.18, delay: 0.05 }); },
   toss() { noise(0.2, { vol: 0.2, freq: 1800, q: 0.8 }); tone(N(64), 0.2, { type: 'triangle', vol: 0.16, slide: 2.2 }); },
   thud() { tone(130, 0.14, { type: 'sine', vol: 0.32, slide: 0.5 }); noise(0.08, { vol: 0.14, freq: 700 }); },
@@ -72,7 +82,7 @@ export const sfx = {
   bullseye() { [72, 76, 79, 84, 88].forEach((n, i) => tone(N(n), 0.2, { type: 'triangle', vol: 0.2, delay: i * 0.07 })); },
   crunch() { noise(0.14, { vol: 0.3, freq: 1900, q: 1 }); tone(95, 0.12, { type: 'square', vol: 0.09, slide: 0.5 }); },
   firework() { noise(0.45, { vol: 0.18, freq: 1400, q: 0.7 }); tone(N(91 + Math.floor(Math.random() * 6)), 0.3, { type: 'sine', vol: 0.06, delay: 0.05 }); },
-  click() { tone(N(84), 0.06, { type: 'sine', vol: 0.15 }); },
+  click() { tone(N(84), 0.05, { type: 'triangle', vol: 0.14 }); tone(N(91), 0.07, { type: 'sine', vol: 0.09, delay: 0.035 }); },
   buy() { [79, 84, 88, 91].forEach((n, i) => tone(N(n), 0.25, { type: 'triangle', vol: 0.14, delay: i * 0.06 })); },
   deny() { tone(220, 0.15, { type: 'square', vol: 0.08 }); tone(180, 0.2, { type: 'square', vol: 0.08, delay: 0.1 }); },
 };
@@ -110,10 +120,24 @@ const SONGS = {
   arena: { tempo: 0.13, chords: [[57,60,64],[53,57,60],[55,59,62],[52,56,59]] },
   boss:  { tempo: 0.12, chords: [[52,55,59],[53,56,60],[52,55,59],[50,53,57]] },
 };
+// Innspilte spor (assets/audio). Synthen under er reserve til sporet er klart eller hvis det ikke kan spilles.
+const TRACK = { hub: 'sunny', sunny: 'sunny', sky: 'sunny', coral: 'sunny', jungle: 'sunny', candy: 'sunny', arena: 'battle', boss: 'battle', lava: 'battle', ice: 'stars', cave: 'stars', space: 'stars', clock: 'stars', neon: 'stars' };
+const tracks = {}; let curTrack = null, trackGain = null;
+function syncTrack() { for (const k in tracks) { const a = tracks[k]; if (k === curTrack && !muted && !extMuted && !document.hidden) { if (a.paused) a.play().catch(() => {}); } else if (!a.paused) a.pause(); } }
+document.addEventListener('visibilitychange', syncTrack);
+function playTrack(name) {
+  if (!trackGain) { trackGain = ctx.createGain(); trackGain.gain.value = 0.34; trackGain.connect(master); }
+  curTrack = name; let a = tracks[name];
+  if (!a) { a = tracks[name] = new Audio(new URL('../assets/audio/' + name + '.mp3', import.meta.url).href); a.loop = true; a.preload = 'auto'; a.onerror = () => { a.bad = true; if (curTrack === name) startMusic(musicMode); }; ctx.createMediaElementSource(a).connect(trackGain); }
+  syncTrack(); return !a.bad;
+}
+export const musicInfo = () => ({ mode: musicMode, track: curTrack, playing: !!(curTrack && tracks[curTrack] && !tracks[curTrack].paused), t: curTrack && tracks[curTrack] ? tracks[curTrack].currentTime : 0 });
 export function startMusic(mode) {
   musicMode = mode;
   if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
-  if (!ctx || mode === 'none') return;
+  if (mode === 'none') { curTrack = null; syncTrack(); return; }
+  if (!ctx) return;
+  if (TRACK[mode] && !(tracks[TRACK[mode]] || {}).bad && playTrack(TRACK[mode])) return;
   const song = SONGS[mode] || SONGS.hub; musicStep = 0;
   musicTimer = setInterval(() => {
     if (!ctx || muted || document.hidden) { musicStep++; return; }

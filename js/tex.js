@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { texOf } from './assets.js';
 // Malte, prosedyriske lerret-teksturer og myke geometrier
 export function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return (s % 100000) / 100000; }; }
 function cv(w, h = w) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
@@ -8,6 +9,7 @@ function memo(k, f) { return cache[k] || (cache[k] = f()); }
 export function rep(t, x, y = x) { const c = t.clone(); c.repeat.set(x, y); c.needsUpdate = true; return c; }
 
 export function grassTex(a = '#44d62c', b = '#1fa82a', flowers = ['#fff7a8', '#ff9ccf', '#ffffff']) {
+  if (texOf('grass')) return texOf('grass');
   return memo('grass' + a + b, () => {
     const [c, g] = cv(512); const r = rng(7);
     g.fillStyle = a; g.fillRect(0, 0, 512, 512);
@@ -19,6 +21,7 @@ export function grassTex(a = '#44d62c', b = '#1fa82a', flowers = ['#fff7a8', '#f
   });
 }
 export function sandTex(a = '#ffc54e', b = '#ee9a2a') {
+  if (texOf('sand')) return texOf('sand');
   return memo('sand' + a, () => {
     const [c, g] = cv(512); const r = rng(11);
     g.fillStyle = a; g.fillRect(0, 0, 512, 512);
@@ -30,6 +33,7 @@ export function sandTex(a = '#ffc54e', b = '#ee9a2a') {
   });
 }
 export function rockTex(a = '#b98e6a', b = '#8f6a4f') {
+  if (texOf('rock')) return texOf('rock');
   return memo('rock' + a + b, () => {
     const [c, g] = cv(256); const r = rng(5);
     const grd = g.createLinearGradient(0, 0, 0, 256); grd.addColorStop(0, a); grd.addColorStop(1, b); g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
@@ -39,6 +43,7 @@ export function rockTex(a = '#b98e6a', b = '#8f6a4f') {
   });
 }
 export function woodTex() {
+  if (texOf('wood')) return texOf('wood');
   return memo('wood', () => {
     const [c, g] = cv(512); const r = rng(3);
     for (let p = 0; p < 8; p++) {
