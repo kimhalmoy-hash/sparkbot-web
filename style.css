@@ -307,3 +307,27 @@ body:has(#arenaLobby:not([hidden])) #toast, body:has(#wardrobe:not([hidden])) #t
 #pause .lang-toggle{margin:2px auto 6px}
 
 @media (orientation: portrait) { #title .logo { margin-top: 44px; } }
+/* ---------- Finpuss: mobil, merker og tastelinje ---------- */
+.am-joinrow input { min-width: 92px; } .am-joinrow input::placeholder { letter-spacing: 2px; opacity: .55; }
+@media (orientation: portrait) { .am-btns .am-join { grid-column: span 2; order: 5; } .am-joinrow input { width: auto; flex: 1.2; } .am-joinrow .mid-btn { flex: 1; white-space: nowrap; } }
+.am-btns .mid-btn, .row2 .mid-btn { text-wrap: balance; }
+.title-btns .arena-btn { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.title-btns .arena-btn small { margin-left: 2px; padding: 3px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; letter-spacing: .35px; word-spacing: 1px; line-height: 1.15; }
+.keys { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; font-size: 14px; font-weight: 500; padding: 8px 14px; border-radius: 16px; backdrop-filter: blur(6px); }
+.keys span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.keys kbd { font: 700 12.5px Fredoka, sans-serif; color: #7a3420; background: linear-gradient(180deg, #fffdf5, #ffe6bf); border-radius: 7px; padding: 3px 8px; box-shadow: 0 2px 0 #d99a5c; }
+body.touch .keys.desk-only { display: none; }
+@media (orientation: portrait) { .keys { display: none; } }
+#toast { width: max-content; }
+body:has(#hub:not([hidden])) #toast { top: 74px; }
+@media (orientation: portrait) { body:has(#hub:not([hidden])) #toast { font-size: 15px; padding: 8px 14px; border-radius: 16px; max-width: 92vw; } }
+.galtabs button { overflow: hidden; }
+@media (orientation: portrait) { .galtabs button { padding: 7px 2px; } .galtabs button b { font-size: 12px; letter-spacing: -.1px; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  body:has(#hub:not([hidden])) #toast { left: 18%; max-width: 32vw; font-size: 14px; padding: 8px 12px; }
+  .hub-panel { margin-top: 58px; max-height: calc(100% - 66px); padding: 8px 10px; } .hub-stats { font-size: 13.5px; margin-bottom: 5px; } .worlds .wcard { min-height: 0; padding: 6px 9px; } .wcard .wn { font-size: 15px; } .wcard .wb { margin-top: 4px; }
+  .row2 { margin-top: 8px; gap: 8px; } .row2 .daily { font-size: 12px; padding: 6px 10px; line-height: 1.2; } .row2 .daily b { font-size: 13.5px; } .row2 .daily .dt { display: none; } .row2 .mid-btn { font-size: 15px; padding: 8px 12px; white-space: nowrap; }
+}
+/* Kaste-kamp: tips øverst, så de ikke dekker navneskiltene nederst */
+.ah-tip { bottom: auto; top: 16px; background: rgba(69,28,54,.8); font-weight: 600; }
+@media (orientation: portrait) { .ah-tip { white-space: normal; text-align: center; width: max-content; line-height: 1.25; text-wrap: balance; } }

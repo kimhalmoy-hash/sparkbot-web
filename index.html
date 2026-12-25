@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffb02e">
 <title data-i18n="Sparkbot – Redd mini-botene!">Sparkbot – Redd mini-botene!</title>
-<link rel="icon" href="assets/img/bulb.svg">
+<meta name="description" content="Bli med lyspære-roboten Sparkbot gjennom 20 fargerike verdener. Redd mini-botene, samle gnister og vinn Kaste-kampen!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sparkbot – Redd mini-botene!">
+<meta property="og:description" content="Et gratis 3D-eventyr i nettleseren: 20 verdener, hatter og Kaste-kamp med venner.">
+<meta property="og:url" content="https://kimhalmoy-hash.github.io/sparkbot-web/">
+<meta property="og:image" content="https://kimhalmoy-hash.github.io/sparkbot-web/assets/img/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/bulb.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 </head>
@@ -23,7 +32,7 @@
       <div class="title-chips"><button id="btnFriends" class="chip-btn" data-i18n="👫 Spill med venner">👫 Spill med venner</button><button id="btnDaily" class="chip-btn" data-i18n='📅 Dagens utfordring <b id="tdStreak"></b>'>📅 Dagens utfordring <b id="tdStreak"></b></button><button id="btnGarage" class="chip-btn" data-i18n="🎨 Garderobe">🎨 Garderobe</button></div>
     </div>
     <div class="lang-toggle title-lang" role="group" aria-label="Språk" data-i18n-aria="Språk"><button type="button" data-lang="no">NO</button><button type="button" data-lang="en">EN</button></div>
-    <div class="keys desk-only" data-i18n="WASD / piler · Mellomrom = hopp (hold = svev) · F / klikk = spinn-slag (hold = superspinn) · E = plukk opp / kast (ellers gadget) · F / Shift = kast · H = hint · Q/R = kamera">WASD / piler · Mellomrom = hopp (hold = svev) · F / klikk = spinn-slag (hold = superspinn) · E = plukk opp / kast (ellers gadget) · F / Shift = kast · H = hint · Q/R = kamera</div>
+    <div class="keys desk-only" data-i18n="<span><kbd>WASD</kbd>gå</span><span><kbd>Mellomrom</kbd>hopp · hold = svev</span><span><kbd>F</kbd>spinn-slag</span><span><kbd>E</kbd>plukk opp / kast</span><span><kbd>H</kbd>hint</span><span><kbd>Q R</kbd>kamera</span>"><span><kbd>WASD</kbd>gå</span><span><kbd>Mellomrom</kbd>hopp · hold = svev</span><span><kbd>F</kbd>spinn-slag</span><span><kbd>E</kbd>plukk opp / kast</span><span><kbd>H</kbd>hint</span><span><kbd>Q R</kbd>kamera</span></div>
   </div>
 
   <div id="hud" hidden>

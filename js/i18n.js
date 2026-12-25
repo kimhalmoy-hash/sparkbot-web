@@ -22,6 +22,7 @@ export const EN = {
   '📅 Dagens utfordring <b id="tdStreak"></b>': '📅 Daily challenge <b id="tdStreak"></b>',
   '🎨 Garderobe': '🎨 Wardrobe',
   '🎨 Garderobe<small id="amGarageN"></small>': '🎨 Wardrobe<small id="amGarageN"></small>',
+  '<span><kbd>WASD</kbd>gå</span><span><kbd>Mellomrom</kbd>hopp · hold = svev</span><span><kbd>F</kbd>spinn-slag</span><span><kbd>E</kbd>plukk opp / kast</span><span><kbd>H</kbd>hint</span><span><kbd>Q R</kbd>kamera</span>': '<span><kbd>WASD</kbd>move</span><span><kbd>Space</kbd>jump · hold = hover</span><span><kbd>F</kbd>spin punch</span><span><kbd>E</kbd>pick up / throw</span><span><kbd>H</kbd>hint</span><span><kbd>Q R</kbd>camera</span>',
   'WASD / piler · Mellomrom = hopp (hold = svev) · F / klikk = spinn-slag (hold = superspinn) · E = plukk opp / kast (ellers gadget) · F / Shift = kast · H = hint · Q/R = kamera': 'WASD / arrows · Space = jump (hold = hover) · F / click = spin punch (hold = super spin) · E = pick up / throw (or gadget) · F / Shift = throw · H = hint · Q/R = camera',
   'Lyd': 'Sound',
   'SLAG': 'PUNCH',

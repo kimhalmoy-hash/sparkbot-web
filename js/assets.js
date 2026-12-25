@@ -6,13 +6,14 @@ const MODELS = {
   spark: null,
   toasty: { yaw: Math.PI }, puffer: { yaw: Math.PI * 0.8 + 1.15 }, bumper: { yaw: 0 },
   palm: { trunk: 1 }, tree: { trunk: 1 }, pine: { trunk: 1 }, candytree: { trunk: 1 },
+  windmill: {}, spire: {},
   shroom: { glow: 0.35 }, crystal: { glow: 0.55, rough: 0.25 }, bomb: { yaw: Math.PI }, spring: {}, goal: { glow: 0.3 }, beacon: { glow: 0.2 }, battery: { yaw: Math.PI, glow: 0.4 },
 };
 const TEX = ['grass', 'sand', 'stone', 'snow', 'lava', 'candy', 'cosmic', 'wood', 'rock', 'crate'];
 // Himmel per galakse: tåke/hav-farger er plukket fra det malte bildet slik at horisonten går i ett.
 export const SKIES = {
   sunny: { top: '#1792dd', fog: '#a9dcf0', bot: '#37d2d7' }, ice: { top: '#ada6f3', fog: '#bfe3f2', bot: '#0fd3e4' }, fire: { top: '#8a5f9f', fog: '#ffb482', bot: '#fa9c72' },
-  candy: { top: '#97a9e9', fog: '#ecc4e6', bot: '#abd8fd' }, space: { top: '#392f6d', fog: '#b7a3e2', bot: '#9b7edd' },
+  candy: { top: '#7f95e6', fog: '#e4b0dc', bot: '#abd8fd' }, space: { top: '#392f6d', fog: '#b7a3e2', bot: '#9b7edd' },
 };
 const geo = {}, mat = {}, tex = {}, sky = {}; export const spark = { parts: {}, map: null, mr: null };
 const url = p => new URL('../assets/' + p, import.meta.url).href;

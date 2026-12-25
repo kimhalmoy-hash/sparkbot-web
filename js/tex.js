@@ -167,3 +167,44 @@ export function gearShape(rOut, rIn, teeth) {
 export function puzzleShape() {
   const s = new THREE.Shape(); s.moveTo(-0.5, -0.5); s.lineTo(-0.1, -0.5); s.absarc(0, -0.5, 0.14, Math.PI, 0, false); s.lineTo(0.5, -0.5); s.lineTo(0.5, -0.1); s.absarc(0.5, 0, 0.14, -Math.PI / 2, Math.PI / 2, false); s.lineTo(0.5, 0.5); s.lineTo(0.1, 0.5); s.absarc(0, 0.5, 0.14, 0, Math.PI, true); s.lineTo(-0.5, 0.5); s.lineTo(-0.5, -0.5); return s;
 }
+// ---------- Leketøysklosser og ikoner (lyn, stjerne, hjerte, pære) ----------
+export function iconPath(g, kind, s) {
+  g.beginPath();
+  if (kind === 'bolt') [[0.1, 1], [-0.62, -0.12], [-0.08, -0.12], [-0.26, -1], [0.62, 0.24], [0.06, 0.24], [0.34, 1]].forEach(([x, y], i) => i ? g.lineTo(x * s, -y * s) : g.moveTo(x * s, -y * s));
+  else if (kind === 'star') for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = s * (i % 2 ? 0.46 : 1); g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+  else if (kind === 'heart') { g.moveTo(0, 0.85 * s); g.bezierCurveTo(-1.5 * s, -0.15 * s, -0.75 * s, -1.25 * s, 0, -0.45 * s); g.bezierCurveTo(0.75 * s, -1.25 * s, 1.5 * s, -0.15 * s, 0, 0.85 * s); }
+  else { g.arc(0, -0.2 * s, 0.68 * s, Math.PI * 0.78, Math.PI * 2.22); g.lineTo(0.3 * s, 0.62 * s); g.lineTo(0.3 * s, 0.95 * s); g.lineTo(-0.3 * s, 0.95 * s); g.lineTo(-0.3 * s, 0.62 * s); }
+  g.closePath();
+}
+const ICONS = ['bolt', 'star', 'heart', 'bulb'];
+export function toyBlockMat(color, icon = 0, o = {}) {
+  return memo('toyblk' + color + icon + JSON.stringify(o), () => {
+    const [c, g] = cv(192); const base = new THREE.Color(color), hex = k => '#' + k.getHexString();
+    const dark = hex(base.clone().multiplyScalar(0.62)), lite = hex(base.clone().lerp(new THREE.Color('#fff6e0'), 0.32));
+    g.fillStyle = color; g.fillRect(0, 0, 192, 192);
+    g.lineWidth = 9; g.strokeStyle = '#fff3d6'; g.beginPath(); g.roundRect(20, 20, 152, 152, 24); g.stroke();
+    const gr = g.createLinearGradient(0, 24, 0, 170); gr.addColorStop(0, lite); gr.addColorStop(1, color); g.fillStyle = gr; g.beginPath(); g.roundRect(25, 25, 142, 142, 19); g.fill();
+    g.translate(96, 96); g.lineJoin = 'round';
+    g.save(); g.translate(0, 5); iconPath(g, ICONS[icon % 4], 46); g.fillStyle = dark; g.globalAlpha = 0.55; g.fill(); g.lineWidth = 12; g.strokeStyle = dark; g.stroke(); g.restore();
+    iconPath(g, ICONS[icon % 4], 46); g.lineWidth = 10; g.strokeStyle = '#fff8e6'; g.stroke(); g.fillStyle = '#fff8e6'; g.fill();
+    return new THREE.MeshPhysicalMaterial(Object.assign({ map: finish(c), roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.2 }, o));
+  });
+}
+// Rund, varm brostein (delt geometri)
+export function cobbleGeo() {
+  return cache.cobble || (cache.cobble = (() => { const g = new THREE.SphereGeometry(1, 14, 9); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const sq = 1 / Math.pow(Math.pow(Math.abs(x), 3.2) + Math.pow(Math.abs(y), 3.2) + Math.pow(Math.abs(z), 3.2), 1 / 3.2); const n = 1 + Math.sin(x * 3.1 + z * 2.3) * 0.05; p.setXYZ(i, x * sq * n, y * sq * n, z * sq * n); }
+    g.computeVertexNormals(); return g; })());
+}
+// Avrundede steiner med mosetopp (3 varianter, farge i hjørnene)
+export function boulderGeo(v = 0, moss = '#6fae3c', base = '#fff2e0') {
+  const k = 'bldr' + v + moss + base; return cache[k] || (cache[k] = (() => { let g = new THREE.IcosahedronGeometry(1, 4); const p = g.attributes.position, r = rng(91 + v * 17), n = new THREE.Vector3(), col = new Float32Array(p.count * 3), pl = [];
+    for (let i = 0; i < 9; i++) { n.set(r() - 0.5, (r() - 0.35) * 0.9, r() - 0.5).normalize(); pl.push([n.clone(), 0.74 + r() * 0.16]); }
+    const cb = new THREE.Color(base), cm = new THREE.Color(moss), c = new THREE.Color(), nn = [];
+    for (let i = 0; i < p.count; i++) { n.fromBufferAttribute(p, i).normalize(); let d = 1; for (const [q, h] of pl) { const t = n.dot(q); if (t > 0.05) { const e = h / t; const w = 0.09; d = Math.min(d, e) - Math.max(0, w - Math.abs(d - e)) ** 2 / (4 * w); } } n.multiplyScalar(d); p.setXYZ(i, n.x * 1.12, n.y * 0.86, n.z); nn.push(n.clone()); }
+    // Sfæriske normaler blandet med flatenes egne gir myke kanter uten sømmer
+    g.computeVertexNormals(); const m = new Map(), N = g.attributes.normal; for (let i = 0; i < p.count; i++) { const q = p.getX(i).toFixed(3) + p.getY(i).toFixed(3) + p.getZ(i).toFixed(3); const a = m.get(q) || [0, 0, 0]; a[0] += N.getX(i); a[1] += N.getY(i); a[2] += N.getZ(i); m.set(q, a); }
+    for (let i = 0; i < p.count; i++) { const a = m.get(p.getX(i).toFixed(3) + p.getY(i).toFixed(3) + p.getZ(i).toFixed(3)), l = Math.hypot(...a) || 1; N.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); const y = nn[i].y + Math.sin(nn[i].x * 7 + v) * 0.07 + Math.sin(nn[i].z * 9 + v * 2) * 0.06; const ms = Math.min(1, Math.max(0, (y - 0.42) * 7)); c.copy(cb).multiplyScalar(0.72 + 0.28 * Math.min(1, Math.max(0, (nn[i].y + 0.8) / 1.1))).lerp(cm, ms); col.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; })());
+}
+export function blobTex() { return memo('blob', () => { const [c, g] = cv(128); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.82)'); gr.addColorStop(0.7, 'rgba(255,255,255,.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return finish(c, false); }); }

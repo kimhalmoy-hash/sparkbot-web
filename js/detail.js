@@ -1,6 +1,7 @@
 // Sparkbot – rik verdenspynt per biom (instansiert: få draw calls, null nettverk)
 import * as THREE from 'three';
 import { rng } from './tex.js';
+import { model } from './assets.js';
 import { buildCandy, buildPalm, buildPine, buildLush } from './trees.js';
 
 const GC = {}, MC = {};
@@ -177,10 +178,12 @@ export function landmark(B, seed) {
   const G = c => mm('lmg' + c, () => new THREE.MeshBasicMaterial({ color: c, toneMapped: false }));
   const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
   if (B === 'tropic' || B === 'workshop' || B === 'jungle') {
-    add(new THREE.Mesh(gm('wmT', () => new THREE.CylinderGeometry(0.28, 0.42, 1.9, 10)), M(B === 'jungle' ? '#3a8a8a' : '#fff4e0')), 0, 0.95, 0);
-    add(new THREE.Mesh(gm('wmR', () => new THREE.ConeGeometry(0.42, 0.5, 10)), M('#ff5f7a')), 0, 2.12, 0);
-    const hub = add(new THREE.Group(), 0, 1.6, 0.36); const bl = M('#ffffff');
-    for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(gm('wmB', () => new THREE.BoxGeometry(0.16, 1.1, 0.04).translate(0, 0.55, 0)), i % 2 ? bl : M('#3fd0ff')); b.rotation.z = i * Math.PI / 2; b.castShadow = true; hub.add(b); }
+    const wm = model('windmill', 2.75); g.add(wm);
+    const hub = add(new THREE.Group(), 0, 1.86, 0.78), wd = M('#a86c3c', { roughness: 0.75 }), cl = M('#fff3dc', { roughness: 0.8, side: THREE.DoubleSide }), rd = M('#e8553f', { roughness: 0.8, side: THREE.DoubleSide });
+    { const n = new THREE.Mesh(gm('wmN', () => new THREE.SphereGeometry(0.12, 16, 12)), M('#d8963c', { metalness: 0.6, roughness: 0.35 })); n.castShadow = true; hub.add(n); }
+    for (let i = 0; i < 4; i++) { const b = new THREE.Group(); b.rotation.z = i * Math.PI / 2 + 0.3; hub.add(b);
+      const sp = new THREE.Mesh(gm('wmS', () => new THREE.CylinderGeometry(0.025, 0.035, 1.25, 8).translate(0, 0.62, 0)), wd), sl = new THREE.Mesh(gm('wmC', () => { const q = new THREE.PlaneGeometry(0.34, 0.92, 4, 6), p = q.attributes.position; for (let k = 0; k < p.count; k++) p.setZ(k, Math.sin((p.getX(k) / 0.34 + 0.5) * Math.PI) * 0.05); q.translate(0.19, 0.76, 0.01); q.computeVertexNormals(); return q; }), i % 2 ? rd : cl); b.add(sp, sl);
+      for (let k = 0; k < 4; k++) { const s = new THREE.Mesh(gm('wmL', () => new THREE.BoxGeometry(0.38, 0.03, 0.03)), wd); s.position.set(0.18, 0.32 + k * 0.295, 0.0); b.add(s); } b.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
     anims.push({ o: hub, type: 'spinZ', speed: 1.6 });
   } else if (B === 'ice') {
     add(new THREE.Mesh(gm('lhT', () => new THREE.CylinderGeometry(0.26, 0.4, 2.0, 12)), M('#ffffff')), 0, 1.0, 0);
